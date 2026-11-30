@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     azure_speech_region: str | None = None
     default_voice: Literal["female", "male"] = "female"
     # Start a duplicate TTS request if a clause has produced no audio by then.
-    tts_hedge_after_s: float | None = 0.8
+    tts_hedge_after_s: float | None = 0.5
 
     # --- Email ---
     email_provider: Literal["gmail_api", "smtp"] = "gmail_api"

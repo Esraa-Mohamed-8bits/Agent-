@@ -121,3 +121,152 @@ Issues found live and fixed: (1) the agent claimed "تم إلغاء طلبك" wi
 cancellation. Cancellation is now a confirmation-gated tool, and the system speaks the
 outcome. (2) "أيوه ألغيه" was parsed as *no*. Yes/no parsing now depends on
 the pending action. (3) A missing space between the pre-tool and post-tool text.
+
+## TTS — edge-tts Egyptian voices (2026-11-30)
+
+**Time to first audio.** One clause, measured with the project's `EdgeTTS`
+provider from the dev container. The free endpoint's latency changes over time,
+so repeated probes disagree:
+
+| probe | Salma (ar-EG, f) | Shakir (ar-EG, m) | Hamed (ar-SA, m) | Taim (ar-JO, m) | Zariyah (ar-SA, f) |
+|---|---|---|---|---|---|
+| 9 syntheses, 3 clauses | median 0.42 s, p90 1.7 s | median 1.66 s, p90 7.6 s, max **16 s** | – | – | – |
+| 4 runs, interleaved | 0.41 s | **fail, fail**, 13.6 s, 6.3 s | 0.43 s | 1.9 s | – |
+| 4 runs, ~10 min later | 0.43 s | 0.36 s | 0.45 s | 0.34 s | 0.49 s |
+
+Conclusion: these are *episodes* of extreme latency or failure for one voice on the
+service, not a fixed per-voice cost. A duplicate request to the **same** voice
+during an episode was just as slow. This motivated hedging to a **different**
+same-gender voice (see architecture.md §3.3).
+
+**Intelligibility (TTS → Whisper round trip).** Each clause synthesised and
+transcribed by `whisper-large-v3`. This is a combined TTS+STT measure, not a pure TTS
+quality score. Errors concentrate on the same Egyptian words STT already
+struggles with (`بياخد`, `اتشحن`):
+
+| voice | WER per clause (3 clauses) |
+|---|---|
+| female (Salma) | 0.25, 0.14, 0.25 |
+| male (Shakir) | 0.25, 0.43, 0.17 |
+
+A listening-based MOS sheet with human raters is planned for Phase 6.
+
+## End-to-end voice turns over the real WebSocket (2026-11-30)
+
+**Setup.** `scripts/benchmark_latency.py` against the real server: Groq
+Whisper large-v3-turbo, Qwen on Groq, edge-tts. Each turn is a fresh conversation
+whose first message is one of the 3 synthetic clips, sent as a binary frame.
+**e2e** = upload finished → first reply-audio byte received (client and server
+on localhost, in the dev container). It **excludes** the browser VAD's
+end-of-speech hangover (planned `redemptionMs` ≈ 500 ms) and WebAudio playback
+start (tens of ms). Stage columns are server measurements in ms. n = 9 turns per
+voice per configuration, so the tails are noisy.
+
+**Run A: hedge to the same voice at 0.8 s** (before the backup-voice change)
+
+| clip | run | e2e ms | stt | llm 1st token | 1st clause | tts 1st audio | server→1st audio | reply |
+|---|---|---|---|---|---|---|---|---|
+| eg1 | 1 | 3469 | 708 | 1182 | 120 | 1454 | 3464 | رقم الطلب لازم يكون NV وراه 5 أرقام، اللي قولته NV-1234 فيه 4 أرقام بس |
+| eg1 | 2 | 2880 | 219 | 889 | 79 | 1689 | 2877 | رقم الطلب ده مش بصيغة صحيحة، المفروض NV وراهم 5 أرقام. تقدر تراجعي الر |
+| eg2 | 1 | 2806 | 427 | 781 | 40 | 1555 | 2804 | الشحن للإسكندرية بيخده من 3 لـ 5 أيام عمل، ومصاريفه 75 جنيه. |
+| eg2 | 2 | 1525 | 257 | 259 | 63 | 942 | 1522 | الشحن للإسكندرية بيخُد من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| msa1 | 1 | 2439 | 663 | 285 | 31 | 1456 | 2436 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. |
+| msa1 | 2 | 1082 | 258 | 322 | 25 | 470 | 1076 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. | 
+voice=female turns=6 e2e_ms p50=2623 p90=3469 max=3469
+
+| clip | run | e2e ms | stt | llm 1st token | 1st clause | tts 1st audio | server→1st audio | reply |
+|---|---|---|---|---|---|---|---|---|
+| eg1 | 1 | 15596 | 246 | 892 | 26 | 14422 | 15587 | معلش، رقم الطلب لازم يكون بالشكل NV-XXXXX. ممكن تديني الرقم الصحيح؟ |
+| eg1 | 2 | 18974 | 703 | 900 | 105 | 17260 | 18968 | رقم الطلب لازم يكون NV وبعده 5 أرقام، اللي قلته NV-1234 ناقصه رقم. تقد |
+| eg2 | 1 | 11985 | 700 | 359 | 30 | 10892 | 11982 | الشحن للإسكندرية بيخده من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| eg2 | 2 | 8070 | 368 | 347 | 39 | 7313 | 8067 | الشحن للإسكندرية بياخد من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| msa1 | 1 | 24005 | 436 | 984 | 147 | 22434 | 24002 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. |
+| msa1 | 2 | 3688 | 620 | 745 | 51 | 2270 | 3686 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. | 
+voice=male turns=6 e2e_ms p50=13790 p90=24005 max=24005
+
+**Run B: hedge to a same-gender backup voice at 0.8 s** (backup voice won 8 times, 23 hedges)
+
+| clip | run | e2e ms | stt | llm 1st token | 1st clause | tts 1st audio | server→1st audio | reply |
+|---|---|---|---|---|---|---|---|---|
+| eg1 | 1 | 3871 | 625 | 701 | 27 | 2511 | 3865 | رقم الطلب ده ناقص رقم، المفروض يكون NV وراهم 5 أرقام. تقدر تأكد من الر |
+| eg1 | 2 | 2550 | 359 | 995 | 13 | 1177 | 2544 | رقم الطلب ده ناقص رقم، المفروض NV وبعده 5 أرقام زي NV-12345. تقدر تأكد |
+| eg1 | 3 | 4469 | 383 | 928 | 20 | 3134 | 4465 | محتاج رقم الطلب يكون بالشكل الصحيح: NV-متبوع بخمسة أرقام، مثال NV-1023 |
+| eg2 | 1 | 1794 | 740 | 483 | 40 | 528 | 1791 | الشحن للإسكندرية بياخد من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| eg2 | 2 | 3264 | 328 | 257 | 152 | 2525 | 3262 | الشحن للإسكندرية بيخلف من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| eg2 | 3 | 1490 | 374 | 300 | 36 | 777 | 1488 | الشحن للإسكندرية بياخد من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| msa1 | 1 | 3608 | 312 | 345 | 73 | 2874 | 3605 | أكيد، بس محتاجة رقم الطلب عشان أعمل الإلغاء. |
+| msa1 | 2 | 3500 | 624 | 303 | 134 | 2436 | 3497 | أكيد، بس محتاجة رقم الطلب عشان أشيك عليه. |
+| msa1 | 3 | 1187 | 261 | 416 | 77 | 430 | 1184 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. | 
+voice=male turns=9 e2e_ms p50=3264 p90=4469 max=4469
+
+| clip | run | e2e ms | stt | llm 1st token | 1st clause | tts 1st audio | server→1st audio | reply |
+|---|---|---|---|---|---|---|---|---|
+| eg1 | 1 | 3176 | 248 | 943 | 28 | 1952 | 3171 | ممكن تديني رقم الأوردر بالصيغة الصحيحة، مثال NV-12345؟ |
+| eg1 | 2 | 2629 | 436 | 889 | 24 | 1276 | 2625 | ممكن تأكدلي رقم الأوردر بالشكل الصحيح؟ لازم يكون فيه 5 أرقام بعد الـ N |
+| eg1 | 3 | 2965 | 734 | 1222 | 17 | 988 | 2961 | ممكن تتأكد من رقم الأوردر؟ لازم يكون الشكل NV-XXXXX، مثال NV-12345. |
+| eg2 | 1 | 2748 | 221 | 1014 | 190 | 1319 | 2746 | الشحن للإسكندرية بياخد من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| eg2 | 2 | 2823 | 447 | 317 | 86 | 1969 | 2820 | الشحن للإسكندرية بيخلف من 3 لـ 5 أيام عمل، ومصاريفه 75 جنيه. |
+| eg2 | 3 | 1693 | 218 | 418 | 22 | 1032 | 1691 | مفيش توصيل يوم الجمعة، والشحن للإسكندرية بياخد من 3 إلى 5 أيام عمل وتك |
+| msa1 | 1 | 2353 | 876 | 508 | 52 | 914 | 2350 | أكيد، بس محتاجة رقم الطلب عشان أشيك عليه. |
+| msa1 | 2 | 947 | 207 | 293 | 52 | 392 | 944 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. |
+| msa1 | 3 | 1589 | 208 | 796 | 96 | 486 | 1586 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. | 
+voice=female turns=9 e2e_ms p50=2629 p90=3176 max=3176
+
+**Run C: hedge to a backup voice at 0.5 s, now the default** (backup voice won 8 times, 22 hedges;
+6 LLM rate limits handled by model fallback)
+
+| clip | run | e2e ms | stt | llm 1st token | 1st clause | tts 1st audio | server→1st audio | reply |
+|---|---|---|---|---|---|---|---|---|
+| eg1 | 1 | 5112 | 685 | 1725 | 21 | 2674 | 5108 | رقم الطلب ده ناقص رقم واحد يا فندم، المفروض يكون NV وبعده 5 أرقام. تقد |
+| eg1 | 2 | 3962 | 311 | 943 | 26 | 2674 | 3955 | رقم الطلب لازم يكون NV وراهم 5 أرقام، اللي قلته 4 أرقام بس. تقدر تأكد  |
+| eg1 | 3 | 3272 | 490 | 832 | 19 | 1925 | 3267 | معلش، رقم الأوردر غير صحيح. ممكن تكتب الرقم كامل بالشكل NV-XXXXX؟ |
+| eg2 | 1 | 3062 | 213 | 334 | 224 | 2288 | 3059 | الشحن للإسكندرية بيخده من 3 لـ 5 أيام عمل، ومصاريفه 75 جنيه. |
+| eg2 | 2 | 1711 | 649 | 583 | 40 | 437 | 1708 | الشحن للإسكندرية بياخد من 3 لـ 5 أيام عمل. ومصاريفه 75 جنيه، إلا لو طل |
+| eg2 | 3 | 1719 | 410 | 697 | 72 | 537 | 1716 | الشحن للإسكندرية بياخد من 3 لـ 5 أيام عمل. ومصاريف الشحن 75 جنيه، إلا  |
+| msa1 | 1 | 1444 | 506 | 430 | 78 | 427 | 1440 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. |
+| msa1 | 2 | 987 | 273 | 286 | 30 | 395 | 984 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. |
+| msa1 | 3 | 1804 | 591 | 276 | 34 | 900 | 1802 | أكيد، بس محتاجة رقم الطلب عشان أعمل الإلغاء. | 
+voice=male turns=9 e2e_ms p50=1804 p90=5112 max=5112
+
+| clip | run | e2e ms | stt | llm 1st token | 1st clause | tts 1st audio | server→1st audio | reply |
+|---|---|---|---|---|---|---|---|---|
+| eg1 | 1 | 3484 | 266 | 1072 | 31 | 2106 | 3476 | معلش، رقم الأوردر لازم يكون بالشكل NV-XXXXX. ممكن تكتب الرقم كامل مرة  |
+| eg1 | 2 | 3197 | 217 | 1283 | 29 | 1662 | 3192 | ممكن تكتب رقم الأوردر بالكامل بالشكل NV-XXXXX؟ مثال: NV-12345. |
+| eg1 | 3 | 1485 | 216 | 862 | 16 | 382 | 1477 | ممكن تتأكد من رقم الأوردر؟ لازم يكون الشكل NV-XXXXX، مثال NV-12345. |
+| eg2 | 1 | 1726 | 208 | 936 | 41 | 538 | 1724 | الشحن للإسكندرية بيخُد من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| eg2 | 2 | 2650 | 566 | 276 | 34 | 1771 | 2648 | الشحن للإسكندرية بيخلف من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| eg2 | 3 | 2560 | 221 | 486 | 77 | 1773 | 2558 | الشحن للإسكندرية بيخده من 3 لـ 5 أيام عمل. ومصاريف الشحن بتكون 75 جنيه |
+| msa1 | 1 | 1009 | 206 | 407 | 27 | 365 | 1006 | أكيد، بس محتاجة رقم الطلب عشان أشيك عليه. |
+| msa1 | 2 | 1589 | 353 | 786 | 72 | 374 | 1586 | أكيد، بس محتاجة رقم الطلب عشان أقدر أساعدك. |
+| msa1 | 3 | 2348 | 206 | 418 | 57 | 1663 | 2345 | ممكن تقولّي رقم طلبك (مثلاً NV‑12345) عشان أقدر أشيّك حالة الطلب؟ وبعد | 
+voice=female turns=9 e2e_ms p50=2348 p90=3484 max=3484
+
+**Summary against the < 3 s target**
+
+| run | voice | p50 e2e | turns < 3 s | p50 incl. +0.5 s VAD hangover | turns < 3 s incl. VAD |
+|---|---|---|---|---|---|
+| A | female | 2.62 s | 5/6 | 3.12 s | 3/6 |
+| A | male | **13.8 s** | 0/6 | 14.3 s | 0/6 |
+| B | female | 2.63 s | 8/9 | 3.13 s | 4/9 |
+| B | male | 3.26 s | 4/9 | 3.76 s | 3/9 |
+| C | female | 2.35 s | 7/9 | 2.85 s | 5/9 |
+| C | male | 1.80 s | 5/9 | 2.30 s | 5/9 |
+
+**Verdict (honest).** With the free services, the median turn now meets the
+target. About **half of turns do not**, once the VAD hangover is included.
+
+**Bottleneck.** Measured stage by stage, **TTS first audio** dominates the slow
+turns (often 1.7–3.1 s even with hedging, against 0.4 s when the service is
+healthy). STT (0.2–0.9 s) and LLM first token (0.26–1.7 s) are smaller but not
+negligible. Turns where the model asks to re-check the order number (eg1) have the
+slowest LLM step.
+
+**Levers, in order of expected gain (to test in Phase 6):**
+1. **Official TTS** (Azure, same voices; already implemented). Expected to remove
+   the free endpoint's slow periods. Needs an Azure account (free F0 tier or the
+   student offer).
+2. Reduce the VAD hangover (500 → 300–350 ms) if it does not cut speakers off,
+   measured on human recordings.
+3. Shorter first clause: the prompt already asks for a short opening sentence.
+   The chunker releases ≥ 6 characters at the first punctuation.
+4. Keep `gpt-oss` fallbacks: they avoid long waits on rate limits.

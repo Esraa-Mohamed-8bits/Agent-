@@ -5,9 +5,12 @@ Modern Standard Arabic**. You talk to it; it listens, understands, answers in
 natural spoken Arabic (male or female voice), remembers the conversation,
 and can send confirmed emails and Telegram notifications on your behalf.
 
-> **Project status:** Phase 1 (analysis), Phase 2 (agent backend) and Phase 3
-> (Gmail / Telegram integrations) are implemented. The agent runs live on **Groq's
-> free tier**. Real email/Telegram sends await credentials. Next: Phase 4 (voices).
+> **Project status:** Phases 1–4 are implemented: analysis, agent backend,
+> Gmail/Telegram integrations, and Egyptian male/female voices with streaming speech.
+> Everything runs on free tiers (Groq + Microsoft neural voices). Measured
+> end-to-end latency: median within the 3 s target, but about half of turns are not
+> yet ([`docs/benchmarks.md`](docs/benchmarks.md)). Real email/Telegram sends
+> await credentials. Next: Phase 5 (web UI).
 > See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
 > [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
 
@@ -26,7 +29,7 @@ Full design, technology comparison and latency plan: [`docs/architecture.md`](do
 | Backend | Python, FastAPI, Pydantic v2, Uvicorn, WebSockets |
 | Agent | LangGraph + Groq free tier (`qwen/qwen3.8-27b`, measured choice) with tool use; Claude optional |
 | STT | Groq Whisper large-v3 (default) · Azure ar-EG · faster-whisper (offline) |
-| TTS | Azure Neural ar-EG (default) · ElevenLabs · edge-tts (dev) |
+| TTS | Microsoft ar-EG neural voices (Salma ♀ / Shakir ♂) via edge-tts (free, default) or Azure Speech; streamed PCM, hedged to a backup voice |
 | VAD | Silero VAD (browser, ONNX) |
 | Integrations | Gmail API / SMTP, Telegram Bot API |
 | Frontend | React + TypeScript + Vite |

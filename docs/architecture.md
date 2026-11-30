@@ -207,6 +207,21 @@ selection lives in a `VoiceCatalog` (voice id → provider + provider voice name
 + gender), independent of agent logic, as §5E requires. Previews are short
 cached phrases per voice.
 
+> **Implemented (Phase 4), with no paid budget.** The default provider is
+> **edge-tts**, which serves the same Microsoft `ar-EG` neural voices (Salma /
+> Shakir) without a key, through an *unofficial* endpoint: acceptable for this
+> academic demo, not for production. Azure Speech (official) is implemented
+> behind the same interface (`TTS_PROVIDER=azure`). MP3 from edge-tts is
+> decoded to 24 kHz PCM16 by `ffmpeg` while it downloads. Measured weaknesses
+> of the free endpoint: occasional slow periods for one voice (6–16 s to first
+> audio) and occasional failures before any audio. Mitigations: one automatic
+> retry when a request fails before audio, and a **hedged request to a
+> same-gender backup voice** (`ar-SA-HamedNeural` / `ar-SA-ZariyahNeural`) when
+> the primary has produced no audio within `TTS_HEDGE_AFTER_S`. The first voice
+> to produce audio wins, and the backup is then kept for the rest of that reply. The
+> trade-off is a Saudi accent during the primary voice's slow periods, instead of
+> seconds of silence. ElevenLabs was dropped: no free tier sufficient for the demo.
+
 ### 3.4 Voice activity detection
 **Silero VAD** (MIT licence) runs in the browser via `@ricky0123/vad-web` (ONNX Runtime
 Web) for endpointing and barge-in. The server-side Silero ONNX model or the

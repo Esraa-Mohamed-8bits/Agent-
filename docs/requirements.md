@@ -18,12 +18,12 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-04 | Support Egyptian Arabic dialect | §2, §5A | 2/6 | Egyptian subset WER + dialect text cases | ⬜ |
 | F-05 | Support Modern Standard Arabic (MSA) | §2 | 2/6 | MSA subset WER + response-style tests | ⬜ |
 | F-06 | Generate relevant Arabic responses (LLM) | §2, §5B | 2 | Relevance rubric on scripted dialogues | ✅ live (Groq Qwen through the full workflow; docs/benchmarks.md) |
-| F-07 | Convert responses to spoken Arabic (TTS) | §2 | 4 | Audio produced, duration > 0, MOS listening sheet | ⬜ |
-| F-08 | Male **and** female Arabic voices, selectable | §5E | 4 | API test per voice + preview endpoint | ⬜ |
-| F-09 | Voice persists for whole session; changeable | §5E | 4/5 | Session test: set voice → N turns → same voice | ⬜ |
-| F-10 | Voice preview | §5E | 4 | `GET /api/v1/voices/{id}/preview` returns audio | ⬜ |
+| F-07 | Convert responses to spoken Arabic (TTS) | §2 | 4 | Audio produced, duration > 0, MOS listening sheet | ✅ live (edge-tts ar-EG voices; Whisper round-trip and latency in docs/benchmarks.md) |
+| F-08 | Male **and** female Arabic voices, selectable | §5E | 4 | API test per voice + preview endpoint | ✅ (female Salma / male Shakir, ar-EG; selectable per conversation) |
+| F-09 | Voice persists for whole session; changeable | §5E | 4/5 | Session test: set voice → N turns → same voice | ✅ (tested: same voice across turns; change applies from the next turn) |
+| F-10 | Voice preview | §5E | 4 | `GET /api/v1/voices/{id}/preview` returns audio | ✅ (`GET /api/v1/voices/{id}/preview`, cached) |
 | F-11 | Follow-up questions / multi-turn context | §5A, §5B | 2 | Context-retention test suite | ✅ live (memory turn passed on Qwen) + simulated tests |
-| F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (WS `interrupt` cancels the LLM stream; tested) |
+| F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (WS `interrupt` cancels LLM stream and all TTS requests; tested) |
 | F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ⬜ |
 | F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ⬜ |
 | F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | 🟨 (7/7 scripted checks live on Qwen; broader evaluation in Phase 6) |
@@ -52,12 +52,12 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | A-03 | `POST /api/v1/conversations/{id}/audio` full audio turn (non-streaming fallback) | ✅ |
 | A-04 | `POST /api/v1/stt/transcribe` | ✅ |
 | A-05 | `POST /api/v1/conversations/{id}/messages` text → AI response | ✅ |
-| A-06 | `POST /api/v1/tts/synthesize` | ⬜ |
-| A-07 | `GET /api/v1/voices`, `PUT /api/v1/conversations/{id}/voice`, preview | 🟨 (voice selection stored; catalog + preview in Phase 4) |
+| A-06 | `POST /api/v1/tts/synthesize` | ✅ (`POST /api/v1/tts/synthesize` → WAV) |
+| A-07 | `GET /api/v1/voices`, `PUT /api/v1/conversations/{id}/voice`, preview | ✅ (catalog, per-conversation voice, preview) |
 | A-08 | `POST /api/v1/integrations/email/send` (requires confirmation token) | ✅ (operator endpoint; disabled unless API_KEY set) |
 | A-09 | `POST /api/v1/integrations/telegram/send` | ✅ (operator endpoint; disabled unless API_KEY set) |
 | A-10 | `GET /api/v1/conversations`, `GET /api/v1/conversations/{id}` history | ✅ |
-| A-11 | `WS /ws/conversations/{id}` real-time voice channel | ✅ (text, audio, interrupt, confirm; audio frames out in Phase 4) |
+| A-11 | `WS /ws/conversations/{id}` real-time voice channel | ✅ (text, audio in; text events + binary PCM16 audio out; interrupt; confirm) |
 | A-12 | Pydantic schemas, validation, correct status codes, exception handlers | ✅ |
 | A-13 | API-key authentication | ✅ (X-API-Key / WS `api_key`) |
 | A-14 | Structured JSON logging with PII redaction | ✅ (Phase 1) |
@@ -68,7 +68,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 
 | ID | Requirement | Target / measure | Status |
 |----|-------------|------------------|--------|
-| N-01 | End-of-speech → first audio of reply | **< 3.0 s** p50 under normal conditions; p90 reported too | ⬜ (to be **measured**, not claimed) |
+| N-01 | End-of-speech → first audio of reply | **< 3.0 s** p50 under normal conditions; p90 reported too | 🟨 measured, **not yet met for every case**: see docs/benchmarks.md (server-side p50 female 2.6 s, male 3.3 s, before VAD hangover) |
 | N-02 | Per-stage latency instrumentation | STT, LLM first token, LLM full, TTS first audio, E2E | ✅ tracker implemented (Phase 1) |
 | N-03 | Streaming LLM and TTS; async I/O; connection reuse | Code review + traces | ⬜ |
 | N-04 | Secrets only via env vars; `.env.example`; no secrets in git | `.gitignore`, secret scan | ✅ (Phase 1) |
