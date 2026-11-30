@@ -14,3 +14,6 @@ langchain-core==1.8.5
 # --- Storage & validation ---
 aiosqlite==0.22.1
 email-validator==2.4.0
+
+# --- Text-to-speech (free Microsoft neural voices; needs ffmpeg on PATH) ---
+edge-tts==7.4.2

@@ -58,6 +58,24 @@ class TurnResponse(BaseModel):
     no_speech: bool = False
     errors: list[dict[str, Any]] = Field(default_factory=list)
     metrics: dict[str, float | None] = Field(default_factory=dict)
+    voice: str | None = None
+    audio_wav_base64: str | None = Field(
+        default=None, description="Spoken reply as WAV (only with ?include_audio=true)"
+    )
+
+
+class VoiceOut(BaseModel):
+    id: str
+    gender: str
+    label_ar: str
+    label_en: str
+    provider_voice: str
+    locale: str
+
+
+class SynthesizeRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    voice: VoiceId = "female"
 
 
 class TranscriptionResponse(BaseModel):

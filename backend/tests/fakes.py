@@ -54,3 +54,31 @@ class MemoryEscalations:
 
     async def create_escalation(self, conversation_id, ticket):
         self.tickets.append((conversation_id, ticket))
+
+
+class RecordingTTS:
+    """SIMULATED TTS: emits 3 small PCM chunks per clause and records the voice used."""
+
+    name = "fake"
+
+    def __init__(self, fail=False, delay=0.0):
+        self.calls = []
+        self.fail = fail
+        self.delay = delay
+
+    async def stream(self, text, voice):
+        import asyncio
+
+        from app.core.errors import ExternalServiceError
+
+        self.calls.append((text, voice.id))
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        if self.fail:
+            raise ExternalServiceError("tts down")
+        for _ in range(3):
+            yield b"\x01\x00" * 240
+            await asyncio.sleep(0)
+
+    async def aclose(self):
+        pass

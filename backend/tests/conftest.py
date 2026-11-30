@@ -44,7 +44,7 @@ def make_client(tmp_path):
 
     clients = []
 
-    def _make(llm, stt=None, actions=None, **env):
+    def _make(llm, stt=None, actions=None, tts=None, **env):
         for key, value in env.items():
             os.environ[key.upper()] = str(value)
         get_settings.cache_clear()
@@ -55,6 +55,7 @@ def make_client(tmp_path):
             stt_provider=stt or FakeSTT(),
             actions=actions,
             database_path=str(tmp_path / "test.sqlite3"),
+            tts_provider=tts,  # None: no speech output unless a test passes a fake TTS
         )
         client = TestClient(app)
         client.__enter__()

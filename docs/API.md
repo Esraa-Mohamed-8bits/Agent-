@@ -23,14 +23,22 @@ Errors always have the same shape. `message_ar` is safe to show or speak to the 
 | PUT | `/api/v1/conversations/{id}/voice` | Change the voice: `{"voice": "male"}` |
 | POST | `/api/v1/conversations/{id}/messages` | Text turn: `{"text": "..."}` → `TurnResponse` |
 | POST | `/api/v1/conversations/{id}/audio` | Spoken turn: multipart `audio` = 16-bit PCM WAV → `TurnResponse` |
-| POST | `/api/v1/conversations/{id}/actions/confirm` | Approve/reject the pending email/Telegram: `{"decision": "yes"\|"no"}` |
+| POST | `/api/v1/conversations/{id}/actions/confirm` | Approve/reject the pending email, Telegram message or order cancellation: `{"decision": "yes"\|"no"}` |
 | POST | `/api/v1/stt/transcribe` | Transcription only (multipart `audio`) |
+| GET | `/api/v1/voices` | Voice catalog: `female` (ar-EG-SalmaNeural), `male` (ar-EG-ShakirNeural) |
+| GET | `/api/v1/voices/{id}/preview` | Short spoken sample (`audio/wav`, cached) |
+| POST | `/api/v1/tts/synthesize` | `{"text": "...", "voice": "male"}` → `audio/wav` (24 kHz PCM16) |
+| GET | `/api/v1/integrations/status` | Which outbound integrations are configured |
+| POST | `/api/v1/integrations/email/send` | Operator send (requires `API_KEY` to be configured) |
+| POST | `/api/v1/integrations/telegram/send` | Operator send to an allow-listed chat |
+| GET | `/api/v1/escalations` | Tickets handed to human representatives |
 
 `TurnResponse`: `transcript`, `reply`, `clauses` (the speakable chunks in
 order), `intent`, `dialect`, `pending_action`, `escalation`,
 `customer_profile`, `no_speech`, `errors`, `metrics` (`stt_ms`,
 `llm_first_token_ms`, `llm_total_ms`, `first_clause_ms`, `tts_first_audio_ms`,
-`server_to_first_audio_ms`).
+`server_to_first_audio_ms`), `voice`, and `audio_wav_base64` (the spoken reply as
+WAV, only with `?include_audio=true` on `/messages` and `/audio`).
 
 ## WebSocket `/ws/conversations/{id}`
 
@@ -52,6 +60,11 @@ order), `intent`, `dialect`, `pending_action`, `escalation`,
 `turn_complete` (intent, dialect, profile, metrics) → `state(idle)`.
 On barge-in: `interrupted`, then `state(idle)`. On failure: `error` with `code` + `message_ar`.
 
-Phase 4 adds one binary audio frame sequence per `clause` (PCM16 24 kHz).
+**Audio out.** For each clause, in order: `{"type":"audio_start","index":n,
+"sample_rate":24000,"format":"pcm_s16le"}`, then one or more **binary** frames
+of raw PCM16 mono, then `{"type":"audio_end","index":n}`. If synthesis fails,
+`{"type":"tts_error"}` is sent once and the text events still arrive. The voice
+is the conversation's selected voice (`PUT .../voice`). A change applies from
+the next turn.
 
 Close codes: `4401` unauthorized, `4404` unknown conversation.

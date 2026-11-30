@@ -13,9 +13,10 @@ stream too.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -24,10 +25,12 @@ from app.agents.graph import ActionExecutor, AgentDeps, build_graph
 from app.agents.llm import LLM
 from app.agents.tools import EscalationSink
 from app.core.config import Settings
-from app.core.errors import NeurovaError, NotFoundError
+from app.core.errors import NeurovaError, NotFoundError, ServiceNotConfiguredError
 from app.core.logging import log_event
 from app.memory.store import ConversationStore
 from app.speech.stt.base import STTProvider, Transcription
+from app.speech.tts.base import VOICES, TTSProvider
+from app.speech.tts.pipeline import SpeechPipeline, hedged_stream
 from app.utils import latency as lt
 from app.utils.audio import (
     AudioFormatError,
@@ -60,8 +63,10 @@ class ConversationService:
         actions: ActionExecutor,
         latency_stats: lt.LatencyStats,
         escalations: EscalationSink | None = None,
+        tts: TTSProvider | None = None,
     ) -> None:
         self.settings = settings
+        self.tts = tts
         self.store = store
         self.stt = stt
         self.llm = llm
@@ -130,25 +135,84 @@ class ConversationService:
     async def _run_turn_locked(
         self, conversation_id: str, text: str | None, audio: PcmAudio | None, decision: str | None
     ) -> AsyncIterator[Event]:
-        turn_id = f"turn_{uuid.uuid4().hex[:10]}"
-        tracker = lt.LatencyTracker(turn_id)
+        """Run the turn in a background task and yield its events in order.
+
+        The agent stream and the speech pipeline both feed one queue. Closing
+        this generator (barge-in, disconnect) cancels the LLM stream and every
+        TTS request.
+        """
+        out: asyncio.Queue[Any] = asyncio.Queue()
+        conversation = await self.require_conversation(conversation_id)
+        voice = VOICES.get(conversation["voice"], VOICES[self.settings.default_voice])
+        tracker = lt.LatencyTracker(f"turn_{uuid.uuid4().hex[:10]}")
         tracker.mark(lt.AUDIO_RECEIVED)
-        yield {"type": "state", "state": "processing", "turn_id": turn_id}
+        speech: SpeechPipeline | None = None
+
+        async def emit(event: Event) -> None:
+            await out.put(event)
+
+        async def drive() -> None:
+            nonlocal speech
+            try:
+                if self.tts is not None:
+                    speech = SpeechPipeline(
+                        self.tts,
+                        voice,
+                        emit,
+                        hedge_after_s=self.settings.tts_hedge_after_s,
+                        on_first_audio=lambda: tracker.mark(lt.TTS_FIRST_AUDIO),
+                    )
+                await self._drive_turn(
+                    conversation_id, text, audio, decision, tracker, emit, speech
+                )
+            except NeurovaError as exc:
+                await emit({"type": "error", "code": exc.code, "message_ar": exc.message_ar})
+                await emit({"type": "state", "state": "idle"})
+            finally:
+                await out.put(_DONE)
+
+        task = asyncio.create_task(drive())
+        try:
+            while (event := await out.get()) is not _DONE:
+                if event["type"] == "audio_chunk":
+                    tracker.mark(lt.AUDIO_FIRST_BYTE_SENT)
+                yield event
+            await task
+        finally:
+            if not task.done():
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+            if speech is not None:
+                await speech.cancel()
+
+    async def _drive_turn(
+        self,
+        conversation_id: str,
+        text: str | None,
+        audio: PcmAudio | None,
+        decision: str | None,
+        tracker: lt.LatencyTracker,
+        emit: Callable[[Event], Awaitable[None]],
+        speech: SpeechPipeline | None,
+    ) -> None:
+        turn_id = tracker.turn_id
+        await emit({"type": "state", "state": "processing", "turn_id": turn_id})
 
         transcript_meta: dict[str, Any] = {}
         if audio is not None:
             transcription = await self.transcribe(audio)
             tracker.mark(lt.STT_DONE)
             if transcription is None or not transcription.text:
-                yield {"type": "no_speech", "turn_id": turn_id}
-                yield {"type": "state", "state": "idle"}
+                await emit({"type": "no_speech", "turn_id": turn_id})
+                await emit({"type": "state", "state": "idle"})
                 return
             text = transcription.text
             transcript_meta = {
                 "stt_provider": transcription.provider,
                 "audio_seconds": round(transcription.audio_seconds, 2),
             }
-            yield {"type": "transcript", "text": text, "turn_id": turn_id}
+            await emit({"type": "transcript", "text": text, "turn_id": turn_id})
 
         text = (text or "").strip()[: self.settings.max_text_chars]
         if text:
@@ -157,6 +221,15 @@ class ConversationService:
         chunker = ClauseChunker()
         clause_index = 0
         final_text = ""
+
+        async def release(clause: str) -> None:
+            nonlocal clause_index
+            tracker.mark(lt.FIRST_CLAUSE_READY)
+            await emit({"type": "clause", "index": clause_index, "text": clause})
+            if speech is not None:
+                speech.submit(clause_index, clause)
+            clause_index += 1
+
         async for event in self.graph.astream(
             {"user_text": text, "confirm_decision": decision},
             self._config(conversation_id),
@@ -165,11 +238,9 @@ class ConversationService:
             kind = event.get("type")
             if kind == "text_delta":
                 tracker.mark(lt.LLM_FIRST_TOKEN)
-                yield event
+                await emit(event)
                 for clause in chunker.feed(event["text"]):
-                    tracker.mark(lt.FIRST_CLAUSE_READY)
-                    yield {"type": "clause", "index": clause_index, "text": clause}
-                    clause_index += 1
+                    await release(clause)
             elif kind == "final":
                 tracker.mark(lt.LLM_DONE)
                 remaining = chunker.flush()
@@ -177,15 +248,17 @@ class ConversationService:
                     # Nothing was streamed (e.g. validation fallback): speak the final text.
                     remaining = [event["text"]]
                 for clause in remaining:
-                    tracker.mark(lt.FIRST_CLAUSE_READY)
-                    yield {"type": "clause", "index": clause_index, "text": clause}
-                    clause_index += 1
+                    await release(clause)
                 final_text = event["text"]
-                yield event
+                await emit(event)
             else:
-                yield event
+                await emit(event)
+
+        if speech is not None:
+            await speech.finish()
 
         state = await self.agent_state(conversation_id)
+        tracker.mark(lt.TURN_DONE)
         stages = tracker.stages()
         self.latency_stats.add(stages)
         await self.store.add_message(
@@ -203,14 +276,38 @@ class ConversationService:
             dialect=state.get("dialect"),
             **stages,
         )
-        yield {
-            "type": "turn_complete",
-            "turn_id": turn_id,
-            "intent": state.get("intent"),
-            "dialect": state.get("dialect"),
-            "pending_action": state.get("pending_action"),
-            "escalation": state.get("escalation"),
-            "customer_profile": state.get("customer_profile", {}),
-            "metrics": stages,
-        }
-        yield {"type": "state", "state": "idle"}
+        await emit(
+            {
+                "type": "turn_complete",
+                "turn_id": turn_id,
+                "intent": state.get("intent"),
+                "dialect": state.get("dialect"),
+                "pending_action": state.get("pending_action"),
+                "escalation": state.get("escalation"),
+                "customer_profile": state.get("customer_profile", {}),
+                "voice": voice_id_of(speech),
+                "voice_fallback": bool(speech and speech.used_fallback_voice),
+                "metrics": stages,
+            }
+        )
+        await emit({"type": "state", "state": "idle"})
+
+    # ─── Standalone synthesis (REST /tts, voice previews) ─────────────────
+
+    async def synthesize(self, text: str, voice_id: str) -> bytes:
+        """Full-utterance PCM16 @ OUTPUT_SAMPLE_RATE (not streamed)."""
+        if self.tts is None:
+            raise ServiceNotConfiguredError("text-to-speech is not configured")
+        voice = VOICES[voice_id]
+        chunks = [
+            chunk
+            async for chunk in hedged_stream(self.tts, text, voice, self.settings.tts_hedge_after_s)
+        ]
+        return b"".join(chunks)
+
+
+_DONE = object()
+
+
+def voice_id_of(speech: SpeechPipeline | None) -> str | None:
+    return speech.voice.id if speech is not None else None

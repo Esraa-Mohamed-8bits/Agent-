@@ -53,13 +53,14 @@ class Settings(BaseSettings):
     local_whisper_model: str = "small"
 
     # --- Text-to-speech ---
-    tts_provider: Literal["azure", "elevenlabs", "edge"] = "azure"
+    # edge: free Microsoft neural voices (unofficial endpoint, dev/demo);
+    # azure: the same ar-EG voices through the official keyed API.
+    tts_provider: Literal["edge", "azure"] = "edge"
     azure_speech_key: SecretStr | None = None
     azure_speech_region: str | None = None
-    elevenlabs_api_key: SecretStr | None = None
-    elevenlabs_voice_id_male: str | None = None
-    elevenlabs_voice_id_female: str | None = None
     default_voice: Literal["female", "male"] = "female"
+    # Start a duplicate TTS request if a clause has produced no audio by then.
+    tts_hedge_after_s: float | None = 0.8
 
     # --- Email ---
     email_provider: Literal["gmail_api", "smtp"] = "gmail_api"
@@ -120,11 +121,11 @@ class Settings(BaseSettings):
                 "azure": self.azure_speech_key is not None and bool(self.azure_speech_region),
                 "local": True,
             }[self.stt_provider],
-            "tts": {
-                "azure": self.azure_speech_key is not None and bool(self.azure_speech_region),
-                "elevenlabs": self.elevenlabs_api_key is not None,
-                "edge": True,
-            }[self.tts_provider],
+            "tts": (
+                self.azure_speech_key is not None and bool(self.azure_speech_region)
+                if self.tts_provider == "azure"
+                else True
+            ),
             "email": (
                 self.gmail_refresh_token is not None and self.gmail_sender is not None
                 if self.email_provider == "gmail_api"

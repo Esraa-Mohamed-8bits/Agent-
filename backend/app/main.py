@@ -13,15 +13,16 @@ from app import __version__
 from app.agents.graph import ActionExecutor as ActionExecutorProtocol
 from app.agents.groq_llm import GroqLLM
 from app.agents.llm import LLM, ClaudeLLM
-from app.api.routes import conversations, health, integrations, stt, ws
+from app.api.routes import conversations, health, integrations, stt, voices, ws
 from app.core.config import get_settings
-from app.core.errors import register_exception_handlers
+from app.core.errors import ServiceNotConfiguredError, register_exception_handlers
 from app.core.logging import configure_logging, log_event
 from app.core.security import SlidingWindowLimiter
 from app.integrations.factory import build_integrations
 from app.memory.store import ConversationStore
 from app.services.conversation_service import ConversationService
 from app.speech.stt import STTProvider, create_stt_provider
+from app.speech.tts import TTSProvider, create_tts_provider
 from app.utils.latency import LatencyStats
 
 logger = logging.getLogger("neurova")
@@ -33,8 +34,12 @@ def create_app(
     stt_provider: STTProvider | None = None,
     actions: ActionExecutorProtocol | None = None,
     database_path: str | None = None,
+    tts_provider: TTSProvider | None | bool = True,
 ) -> FastAPI:
-    """Build the app. Arguments override real providers (used by tests)."""
+    """Build the app. Arguments override real providers (used by tests).
+
+    `tts_provider=True` builds the configured provider; `None` disables speech output.
+    """
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_json)
 
@@ -49,6 +54,17 @@ def create_app(
         app.state.latency_stats = LatencyStats()
         app.state.turn_limiter = SlidingWindowLimiter(settings.rate_limit_turns_per_minute, 60.0)
         app.state.integrations = build_integrations(settings, store)
+        app.state.voice_previews = {}
+        app.state.voice_preview_locks = {}
+        real_tts: TTSProvider | None
+        if tts_provider is True:
+            try:
+                real_tts = create_tts_provider(settings)
+            except ServiceNotConfiguredError as exc:
+                log_event(logger, "tts_unavailable", logging.WARNING, detail=exc.detail)
+                real_tts = None
+        else:
+            real_tts = tts_provider or None
         app.state.service = ConversationService(
             settings=settings,
             store=store,
@@ -57,6 +73,7 @@ def create_app(
             actions=actions or app.state.integrations.actions,
             latency_stats=app.state.latency_stats,
             escalations=app.state.integrations.escalations,
+            tts=real_tts,
         )
         log_event(
             logger,
@@ -78,6 +95,8 @@ def create_app(
             if hasattr(real_llm, "aclose"):
                 await real_llm.aclose()
             await real_stt.aclose()
+            if real_tts is not None:
+                await real_tts.aclose()
             await app.state.integrations.aclose()
             await store.close()
             log_event(logger, "shutdown")
@@ -104,6 +123,7 @@ def create_app(
     app.include_router(conversations.router)
     app.include_router(stt.router)
     app.include_router(integrations.router)
+    app.include_router(voices.router)
     app.include_router(ws.router)
     return app
 

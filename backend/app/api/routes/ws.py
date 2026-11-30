@@ -13,7 +13,8 @@ Server → client (JSON)
   state · transcript · no_speech · text_delta · clause · tool_call · pending_action ·
   action_result · escalated · final · turn_complete (with per-stage metrics) ·
   interrupted · error · pong
-  (Phase 4 adds binary audio frames for each clause.)
+  audio_start {index, sample_rate, format} · <binary PCM16 frames> · audio_end {index} ·
+  tts_error (speech failed; text is still delivered)
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from app.core.errors import NeurovaError
 from app.core.logging import log_event
 from app.core.security import UnauthorizedError, check_api_key, client_key, websocket_api_key
 from app.services.conversation_service import ConversationService
+from app.speech.tts.base import OUTPUT_SAMPLE_RATE
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -53,6 +55,11 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
 
     async def send(event: dict[str, Any]) -> None:
         async with send_lock:
+            if event["type"] == "audio_chunk":
+                await websocket.send_bytes(event["data"])
+                return
+            if event["type"] == "audio_start":
+                event = {**event, "sample_rate": OUTPUT_SAMPLE_RATE, "format": "pcm_s16le"}
             await websocket.send_text(json.dumps(event, ensure_ascii=False))
 
     async def run(**kwargs: Any) -> None:
