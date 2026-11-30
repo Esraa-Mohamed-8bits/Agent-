@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+credentials*.json
+token*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime data
+backend/data/
+*.sqlite3
+*.log
+/models/   # downloaded ML model weights
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# LaTeX build
+reports/*.aux
+reports/*.log
+reports/*.out
+reports/*.toc
+reports/*.fls
+reports/*.fdb_latexmk
+reports/*.synctex.gz
+
+# Evaluation audio (large; documented separately)
+evaluation/datasets/**/*.wav
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

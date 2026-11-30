@@ -1,0 +1,94 @@
+# Neurova AI — Requirements Analysis & Checklist
+
+> **Source of truth.** The project specification PDF was **not available** in the
+> working environment when this analysis was written. This checklist is derived
+> from the *Master Prompt* (sections 1–18). Once the PDF is provided, every row
+> below must be re-verified against it and any delta added under
+> "Spec deltas" at the bottom.
+
+Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a test or measurement · ⚠️ blocked (reason given)
+
+## 1. Functional requirements
+
+| ID | Requirement | Source | Phase | Verification method | Status |
+|----|-------------|--------|-------|---------------------|--------|
+| F-01 | Capture microphone audio in the browser | §5A | 5 | Manual + Playwright (fake media device) | ⬜ |
+| F-02 | Detect start/end of speech (VAD) | §5A, §3 | 2/5 | Unit test on WAV fixtures (speech vs silence) | ⬜ |
+| F-03 | Transcribe spoken Arabic (STT) | §5A | 2 | WER on recorded test set | ⬜ |
+| F-04 | Support Egyptian Arabic dialect | §2, §5A | 2/6 | Egyptian subset WER + dialect text cases | ⬜ |
+| F-05 | Support Modern Standard Arabic (MSA) | §2 | 2/6 | MSA subset WER + response-style tests | ⬜ |
+| F-06 | Generate relevant Arabic responses (LLM) | §2, §5B | 2 | Relevance rubric on scripted dialogues | ⬜ |
+| F-07 | Convert responses to spoken Arabic (TTS) | §2 | 4 | Audio produced, duration > 0, MOS listening sheet | ⬜ |
+| F-08 | Male **and** female Arabic voices, selectable | §5E | 4 | API test per voice + preview endpoint | ⬜ |
+| F-09 | Voice persists for whole session; changeable | §5E | 4/5 | Session test: set voice → N turns → same voice | ⬜ |
+| F-10 | Voice preview | §5E | 4 | `GET /api/v1/voices/{id}/preview` returns audio | ⬜ |
+| F-11 | Follow-up questions / multi-turn context | §5A, §5B | 2 | Context-retention test suite | ⬜ |
+| F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ⬜ |
+| F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ⬜ |
+| F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ⬜ |
+| F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | ⬜ |
+| F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | ⬜ |
+| F-17 | Escalation to human for complex/sensitive issues | §5B, §6 | 2 | Escalation test cases + escalation record created | ⬜ |
+| F-18 | Structured system prompt (persona, style, limits); default friendly Egyptian Arabic, MSA on request | §5B | 2 | Prompt file reviewed + style tests | ⬜ |
+| F-19 | Intent classification | §6 | 2 | Labelled intent test set, accuracy | ⬜ |
+| F-20 | Send emails: confirmations, notifications, summaries | §5C | 3 | Mocked unit tests + **real** send test (marked) | ⬜ |
+| F-21 | Email recipient validation | §5C | 3 | Unit tests | ⬜ |
+| F-22 | User confirmation before any external email | §5C | 3 | Agent test: no send without confirm | ⬜ |
+| F-23 | Telegram notifications / updates / summaries via Bot API | §5D | 3 | Mocked tests + **real** send test (marked) | ⬜ |
+| F-24 | Telegram authorization before sending (allow-listed chats + user confirmation) | §5D | 3 | Unit tests | ⬜ |
+| F-25 | Response validation step | §6 | 2 | Unit tests on validator rules | ⬜ |
+| F-26 | Session memory: remembers name, email, order number etc. within a conversation | §5B, §6 | 2 | Context-retention tests | ⬜ |
+| F-27 | New-conversation button; conversation history list | §7 | 5 | UI + API tests | ⬜ |
+| F-28 | Neurova AI branding, responsive, Arabic/English labels, RTL | §7 | 5 | Visual check at desktop + 375px | ⬜ |
+| F-29 | Audio playback controls (replay a response) | §7 | 5 | UI test | ⬜ |
+| F-30 | Error and success notifications in UI | §7 | 5 | UI test | ⬜ |
+
+## 2. Backend API requirements (§8)
+
+| ID | Endpoint / capability | Status |
+|----|-----------------------|--------|
+| A-01 | `GET /health` (liveness) + `GET /health/ready` (dependency readiness) | ✅ (liveness/readiness skeleton, Phase 1) |
+| A-02 | `POST /api/v1/conversations` start conversation | ⬜ |
+| A-03 | `POST /api/v1/conversations/{id}/audio` full audio turn (non-streaming fallback) | ⬜ |
+| A-04 | `POST /api/v1/stt/transcribe` | ⬜ |
+| A-05 | `POST /api/v1/conversations/{id}/messages` text → AI response | ⬜ |
+| A-06 | `POST /api/v1/tts/synthesize` | ⬜ |
+| A-07 | `GET /api/v1/voices`, `PUT /api/v1/conversations/{id}/voice`, preview | ⬜ |
+| A-08 | `POST /api/v1/integrations/email/send` (requires confirmation token) | ⬜ |
+| A-09 | `POST /api/v1/integrations/telegram/send` | ⬜ |
+| A-10 | `GET /api/v1/conversations`, `GET /api/v1/conversations/{id}` history | ⬜ |
+| A-11 | `WS /ws/conversations/{id}` real-time voice channel | ⬜ |
+| A-12 | Pydantic schemas, validation, correct status codes, exception handlers | 🟨 |
+| A-13 | API-key authentication | 🟨 (config only) |
+| A-14 | Structured JSON logging with PII redaction | ✅ (Phase 1) |
+| A-15 | OpenAPI / Swagger docs | ✅ (`/docs`) |
+| A-16 | Business logic separated from routes (services layer) | 🟨 |
+
+## 3. Non-functional requirements
+
+| ID | Requirement | Target / measure | Status |
+|----|-------------|------------------|--------|
+| N-01 | End-of-speech → first audio of reply | **< 3.0 s** p50 under normal conditions; p90 reported too | ⬜ (to be **measured**, not claimed) |
+| N-02 | Per-stage latency instrumentation | STT, LLM first token, LLM full, TTS first audio, E2E | ✅ tracker implemented (Phase 1) |
+| N-03 | Streaming LLM and TTS; async I/O; connection reuse | Code review + traces | ⬜ |
+| N-04 | Secrets only via env vars; `.env.example`; no secrets in git | `.gitignore`, secret scan | ✅ (Phase 1) |
+| N-05 | Rate limiting | 429 on abuse | ⬜ |
+| N-06 | Logs never contain raw credentials, emails or phone numbers | Redaction unit tests | ✅ (Phase 1) |
+| N-07 | Graceful handling of external service failures (STT/LLM/TTS/email/Telegram) | Fault-injection tests | ⬜ |
+| N-08 | Docker + Docker Compose deployment | `docker compose up` smoke test | ⬜ |
+| N-09 | Automated tests; simulated vs real integration tests clearly separated | `pytest -m "not live"` vs `pytest -m live` | 🟨 |
+| N-10 | App runnable at every phase | CI smoke test | ✅ (Phase 1) |
+
+## 4. Deliverables
+
+| ID | Deliverable | Status |
+|----|-------------|--------|
+| D-01 | GitHub repo, professional README (all sections in §15) | 🟨 |
+| D-02 | `docs/architecture.md`, `docs/setup.md`, `docs/API.md` | 🟨 |
+| D-03 | LaTeX report `reports/main.tex` with all 23 sections in §13 | ⬜ |
+| D-04 | Demo video script (2–7 min) with recording sequence | ⬜ |
+| D-05 | Evaluation results: WER, relevance, latency, TTS quality, tool success rate, context retention — **real measurements only** | ⬜ |
+
+## 5. Spec deltas
+
+_To be filled after reading the official specification PDF._

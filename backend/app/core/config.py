@@ -1,0 +1,126 @@
+"""Application settings loaded exclusively from environment variables / `.env`.
+
+No secret has a real default. Secrets are typed as `SecretStr` so they never
+appear in `repr()`, logs or tracebacks.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+        env_ignore_empty=True,  # `KEY=` in .env means "not configured", not an empty secret
+    )
+
+    # --- Application ---
+    app_name: str = "Neurova AI"
+    environment: Literal["development", "test", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_json: bool = True
+    api_key: SecretStr | None = Field(
+        default=None, description="If set, required in the X-API-Key header for /api routes."
+    )
+    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
+
+    # --- LLM ---
+    anthropic_api_key: SecretStr | None = None
+    llm_model: str = "claude-opus-5-5"
+    llm_effort: Literal["low", "medium", "high"] = "low"
+    llm_max_tokens: int = 1024
+    history_max_turns: int = 12
+
+    # --- Speech-to-text ---
+    stt_provider: Literal["groq", "azure", "local"] = "groq"
+    groq_api_key: SecretStr | None = None
+    groq_stt_model: str = "whisper-large-v3-turbo"
+    local_whisper_model: str = "small"
+
+    # --- Text-to-speech ---
+    tts_provider: Literal["azure", "elevenlabs", "edge"] = "azure"
+    azure_speech_key: SecretStr | None = None
+    azure_speech_region: str | None = None
+    elevenlabs_api_key: SecretStr | None = None
+    elevenlabs_voice_id_male: str | None = None
+    elevenlabs_voice_id_female: str | None = None
+    default_voice: Literal["female", "male"] = "female"
+
+    # --- Email ---
+    email_provider: Literal["gmail_api", "smtp"] = "gmail_api"
+    gmail_client_id: str | None = None
+    gmail_client_secret: SecretStr | None = None
+    gmail_refresh_token: SecretStr | None = None
+    gmail_sender: str | None = None
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    email_allowed_domains: list[str] = Field(
+        default_factory=list, description="Empty list = any valid domain allowed."
+    )
+
+    # --- Telegram ---
+    telegram_bot_token: SecretStr | None = None
+    telegram_allowed_chat_ids: list[int] = Field(default_factory=list)
+    telegram_escalation_chat_id: int | None = None
+
+    # --- Limits ---
+    max_audio_seconds: float = 30.0
+    max_text_chars: int = 2000
+    rate_limit_turns_per_minute: int = 30
+    rate_limit_outbound_per_hour: int = 20
+
+    # --- Storage ---
+    database_path: str = "data/neurova.sqlite3"
+
+    @field_validator("cors_origins", "email_allowed_domains", mode="before")
+    @classmethod
+    def _split_csv(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("telegram_allowed_chat_ids", mode="before")
+    @classmethod
+    def _split_ids(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [int(item) for item in value.split(",") if item.strip()]
+        if isinstance(value, int):
+            return [value]
+        return value
+
+    def configured_services(self) -> dict[str, bool]:
+        """Report which external services have credentials, without revealing them."""
+        return {
+            "llm": self.anthropic_api_key is not None,
+            "stt": {
+                "groq": self.groq_api_key is not None,
+                "azure": self.azure_speech_key is not None and bool(self.azure_speech_region),
+                "local": True,
+            }[self.stt_provider],
+            "tts": {
+                "azure": self.azure_speech_key is not None and bool(self.azure_speech_region),
+                "elevenlabs": self.elevenlabs_api_key is not None,
+                "edge": True,
+            }[self.tts_provider],
+            "email": (
+                self.gmail_refresh_token is not None and self.gmail_sender is not None
+                if self.email_provider == "gmail_api"
+                else self.smtp_password is not None and self.smtp_username is not None
+            ),
+            "telegram": self.telegram_bot_token is not None,
+        }
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

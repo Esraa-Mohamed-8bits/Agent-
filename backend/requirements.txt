@@ -1,0 +1,8 @@
+# --- Phase 1: web foundation ---
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+pydantic-settings==2.9.1
+httpx==0.28.1
+# Dependencies for later phases are added when the phase is implemented, so
+# every pinned package is exercised by code and tests.
