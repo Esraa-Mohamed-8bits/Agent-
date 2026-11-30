@@ -115,9 +115,19 @@ nodes that cost milliseconds.
   confirmation token issued by the same flow.
 * **Memory.** The LangGraph checkpointer is keyed by `thread_id = conversation_id`.
   It holds the message history plus a `customer_profile` dict (name, email,
-  order number, issue) that the agent fills through `save_profile`. To bound
-  the prompt, the agent keeps the last *N* turns verbatim plus a rolling
-  summary. A SQLite store keeps transcripts for the history UI and API.
+  order number, issue) that the agent fills through `save_customer_info` and
+  `lookup_order`. A SQLite store keeps transcripts, escalation tickets and an
+  outbound-action audit trail for the history UI and API.
+* **History management and the model's history-editing check.** On Claude
+  Opus 5.5, replayed thinking blocks are bound to the exact conversation
+  prefix, so editing or deleting earlier turns would invalidate them.
+  Removing *all* earlier thinking blocks is allowed. `preprocess` therefore
+  strips thinking blocks from completed turns before every new turn, and only
+  then trims the oldest turns. Trimming happens in batches (once history
+  exceeds 1.5× `HISTORY_MAX_TURNS`), so the prompt-cache prefix stays stable
+  between trims. The system prompt is frozen and contains no per-customer data.
+* **Demo company.** The agent serves *Neurova Electronics*, a **fictional**
+  Egyptian online electronics store invented for this project.
 * **Grounding.** A curated knowledge base (`backend/app/data/knowledge_base.json`)
   sits in the system prompt, so it is **prompt-cached** for lower time-to-first-token
   and cost. The prompt tells the agent to answer only from the KB or the tools,
@@ -143,8 +153,9 @@ Phase 6 benchmarks can compare options on the same test set.
 | OpenAI `gpt-4o-transcribe` | Good | Moderate | Paid | Kept as an option only |
 | faster-whisper (local, CTranslate2) *(offline fallback)* | large-v3 good; small/base weak on dialect | CPU-only here (4 vCPU, no GPU): large-v3 is far too slow for <3 s; small int8 feasible but less accurate | Free, MIT | Fallback when no API key or no network |
 
-**Decision.** Groq Whisper is the default. Azure `ar-EG` and local faster-whisper
-are implemented behind the same `STTProvider` interface. The Phase 6 Egyptian
+**Decision.** Groq Whisper is the default. Local faster-whisper is implemented
+behind the same `STTProvider` interface. Azure `ar-EG` STT will be added with
+the Azure Speech key (Phase 4). The Phase 6 Egyptian
 and MSA **WER** results pick the final default. Whisper gets an Arabic
 `language="ar"` hint and a short domain prompt (product names), which improves
 recognition of brand terms.

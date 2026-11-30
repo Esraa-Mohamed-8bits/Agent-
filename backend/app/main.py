@@ -10,42 +10,75 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api.routes import health
+from app.agents.graph import ActionExecutor as ActionExecutorProtocol
+from app.agents.llm import LLM, ClaudeLLM
+from app.api.routes import conversations, health, stt, ws
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, log_event
+from app.core.security import SlidingWindowLimiter
+from app.integrations.actions import ActionExecutor
+from app.memory.store import ConversationStore
+from app.services.conversation_service import ConversationService
+from app.speech.stt import STTProvider, create_stt_provider
 from app.utils.latency import LatencyStats
 
 logger = logging.getLogger("neurova")
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    settings = get_settings()
-    app.state.latency_stats = LatencyStats()
-    log_event(
-        logger,
-        "startup",
-        environment=settings.environment,
-        llm_model=settings.llm_model,
-        stt_provider=settings.stt_provider,
-        tts_provider=settings.tts_provider,
-        services=settings.configured_services(),
-    )
-    yield
-    log_event(logger, "shutdown")
-
-
-def create_app() -> FastAPI:
+def create_app(
+    *,
+    llm: LLM | None = None,
+    stt_provider: STTProvider | None = None,
+    actions: ActionExecutorProtocol | None = None,
+    database_path: str | None = None,
+) -> FastAPI:
+    """Build the app. Arguments override real providers (used by tests)."""
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_json)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        store = ConversationStore(database_path or settings.database_path)
+        await store.open()
+        real_llm = llm or ClaudeLLM(settings)
+        real_stt = stt_provider or create_stt_provider(settings)
+        app.state.latency_stats = LatencyStats()
+        app.state.turn_limiter = SlidingWindowLimiter(settings.rate_limit_turns_per_minute, 60.0)
+        app.state.service = ConversationService(
+            settings=settings,
+            store=store,
+            stt=real_stt,
+            llm=real_llm,
+            actions=actions or ActionExecutor(senders={}, audit=store),
+            latency_stats=app.state.latency_stats,
+        )
+        log_event(
+            logger,
+            "startup",
+            environment=settings.environment,
+            llm_model=settings.llm_model,
+            llm_effort=settings.llm_effort,
+            stt_provider=settings.stt_provider,
+            tts_provider=settings.tts_provider,
+            services=settings.configured_services(),
+        )
+        try:
+            yield
+        finally:
+            if hasattr(real_llm, "aclose"):
+                await real_llm.aclose()
+            await real_stt.aclose()
+            await store.close()
+            log_event(logger, "shutdown")
 
     app = FastAPI(
         title="Neurova AI — Arabic Voice Agent API",
         version=__version__,
         description=(
-            "Real-time Arabic (Egyptian + MSA) customer-service voice agent. "
-            "REST endpoints for each pipeline stage plus a WebSocket for streaming voice turns."
+            "Real-time Arabic (Egyptian + MSA) customer-service voice agent for the fictional "
+            "demo company Neurova Electronics. REST endpoints for each pipeline stage plus a "
+            "WebSocket (`/ws/conversations/{id}`) for streaming voice turns."
         ),
         lifespan=lifespan,
     )
@@ -58,6 +91,9 @@ def create_app() -> FastAPI:
     )
     register_exception_handlers(app)
     app.include_router(health.router)
+    app.include_router(conversations.router)
+    app.include_router(stt.router)
+    app.include_router(ws.router)
     return app
 
 

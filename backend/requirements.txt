@@ -1,8 +1,16 @@
-# --- Phase 1: web foundation ---
+# --- Web ---
 fastapi==0.115.12
 uvicorn[standard]==0.34.2
 pydantic==2.11.4
 pydantic-settings==2.9.1
+python-multipart==0.0.34
 httpx==0.28.1
-# Dependencies for later phases are added when the phase is implemented, so
-# every pinned package is exercised by code and tests.
+
+# --- Agent / LLM ---
+anthropic==2.14.0
+langgraph==1.2.24
+langchain-core==1.8.5
+
+# --- Storage & validation ---
+aiosqlite==0.22.1
+email-validator==2.4.0

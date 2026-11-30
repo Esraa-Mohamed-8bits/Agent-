@@ -5,7 +5,8 @@ Modern Standard Arabic**. You talk to it; it listens, understands, answers in
 natural spoken Arabic (male or female voice), remembers the conversation,
 and can send confirmed emails and Telegram notifications on your behalf.
 
-> **Project status: Phase 1 complete (analysis + backend foundation).**
+> **Project status: Phase 2 (backend core) implemented and tested with simulated
+> models; real-model runs pending API keys.** Phase 1: analysis + foundation.
 > See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
 > [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
 
@@ -40,16 +41,20 @@ cd backend && uvicorn app.main:app --reload
 ```
 
 Open <http://localhost:8000/docs> for the Swagger UI. `GET /health/ready`
-shows which external services are configured.
+shows which external services are configured. API reference:
+[`docs/API.md`](docs/API.md).
+
+The agent serves **Neurova Electronics**, a fictional demo store (policies and
+demo orders in `backend/app/data/knowledge_base.json`, e.g. order `NV-10234`).
 
 ## Tests
 
 ```bash
 cd backend
-pytest              # unit + simulated tests (default, no network)
+pytest              # unit + SIMULATED tests (scripted LLM/STT, mocked HTTP; no network)
 pytest -m live      # real external calls — needs credentials in .env
 ```
 
 ## Sections to be completed in later phases
-Configuration guide · API reference (`docs/API.md`) · Docker deployment ·
+Configuration guide · Docker deployment ·
 Benchmarks (measured) · Screenshots · Demo video · Team credits · License.

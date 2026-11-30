@@ -25,11 +25,16 @@ _KV_SECRET_RE = re.compile(
 )
 
 
-def redact(text: str) -> str:
-    """Mask credentials and personal data in free text."""
+def redact_secrets(text: str) -> str:
+    """Mask credentials only (API keys, bearer tokens, key=value secrets)."""
     text = _BEARER_RE.sub(r"\1 ***", text)
     text = _SECRET_RE.sub("***", text)
-    text = _KV_SECRET_RE.sub(r"\1\2***", text)
+    return _KV_SECRET_RE.sub(r"\1\2***", text)
+
+
+def redact(text: str) -> str:
+    """Mask credentials and personal data (emails, phone numbers) in free text."""
+    text = redact_secrets(text)
     text = _EMAIL_RE.sub(r"\1***@\2", text)
     text = _PHONE_RE.sub(lambda m: "***" + re.sub(r"\D", "", m.group(1))[-2:], text)
     return text

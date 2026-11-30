@@ -1,0 +1,3 @@
+# Optional offline speech-to-text (STT_PROVIDER=local). Large download; CPU inference.
+-r requirements.txt
+faster-whisper==1.1.1

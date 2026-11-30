@@ -72,13 +72,15 @@ def register_exception_handlers(app: FastAPI) -> None:
             code=exc.code,
             detail=exc.detail,
         )
-        return JSONResponse(exc.status_code, _body(exc.code, exc.detail, exc.message_ar))
+        return JSONResponse(
+            _body(exc.code, exc.detail, exc.message_ar), status_code=exc.status_code
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            422,
-            {
+            status_code=422,
+            content={
                 "error": {
                     "code": "validation_error",
                     "detail": exc.errors(),
@@ -90,4 +92,6 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("unhandled_error path=%s", request.url.path)
-        return JSONResponse(500, _body("internal_error", "internal_error", NeurovaError.message_ar))
+        return JSONResponse(
+            _body("internal_error", "internal_error", NeurovaError.message_ar), status_code=500
+        )
