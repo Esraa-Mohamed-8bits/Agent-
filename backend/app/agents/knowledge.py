@@ -23,18 +23,12 @@ def knowledge_base_prompt_text(kb: dict[str, Any] | None = None) -> str:
     kb = kb or load_knowledge_base()
     company = kb["company"]
     lines = [
-        f"اسم الشركة: {company['name_ar']} ({company['name_en']})",
-        f"نوع النشاط: {company['type']}",
-        f"مواعيد خدمة العملاء: {company['support_hours']}",
-        f"الفروع: {company['branches']}",
-        f"إيميل الدعم: {company['support_email']}",
-        f"الخط الساخن: {company['hotline']}",
-        "",
-        "الأسئلة الشائعة والسياسات:",
+        f"{company['name_ar']} ({company['name_en']}): {company['type']}.",
+        f"المواعيد: {company['support_hours']}. الفروع: {company['branches']}.",
+        f"الدعم: {company['support_email']}، الخط الساخن {company['hotline']}.",
     ]
-    lines += [f"- [{item['id']}] {item['topic']}: {item['answer']}" for item in kb["faq"]]
-    lines += ["", "حالات لازم تتحول لموظف بشري:"]
-    lines += [f"- {rule}" for rule in kb["escalation_policy"]]
+    lines += [f"- {item['topic']}: {item['answer']}" for item in kb["faq"]]
+    lines.append("حالات التحويل لموظف: " + "؛ ".join(kb["escalation_policy"]) + ".")
     return "\n".join(lines)
 
 

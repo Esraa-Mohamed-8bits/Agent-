@@ -49,33 +49,27 @@ def _tool(name: str, description: str, properties: dict[str, Any]) -> dict[str, 
 TOOL_DEFINITIONS: list[dict[str, Any]] = [
     _tool(
         "lookup_order",
-        "Look up the status of a customer's order by its order number (format NV-12345). "
-        "Use whenever the customer asks about a specific order.",
-        {"order_id": {"type": "string", "description": "Order number as said by the customer"}},
+        "Get the status of an order by number (NV-12345).",
+        {"order_id": {"type": "string"}},
     ),
     _tool(
         "save_customer_info",
-        "Remember customer details mentioned in the conversation so they never have to repeat "
-        "them. Pass null for anything not mentioned.",
+        "Remember customer details from the conversation; null for anything not mentioned.",
         {
             "name": _nullable({"type": "string"}),
             "email": _nullable({"type": "string"}),
             "phone": _nullable({"type": "string"}),
             "order_id": _nullable({"type": "string"}),
-            "issue_summary": _nullable(
-                {"type": "string", "description": "One-line summary of the customer's problem"}
-            ),
+            "issue_summary": _nullable({"type": "string"}),
         },
     ),
     _tool(
         "propose_email",
-        "Prepare an email to the customer (confirmation, notification or conversation summary). "
-        "This does NOT send it; the customer is asked to confirm first. Write the subject and "
-        "body in the customer's language.",
+        "Prepare (not send) an email to the customer; the customer confirms before sending.",
         {
-            "to": {"type": "string", "description": "Customer email address"},
+            "to": {"type": "string"},
             "subject": {"type": "string"},
-            "body": {"type": "string", "description": "Plain-text email body"},
+            "body": {"type": "string"},
             "kind": {
                 "type": "string",
                 "enum": ["confirmation", "notification", "summary", "other"],
@@ -84,20 +78,18 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     ),
     _tool(
         "propose_telegram",
-        "Prepare a Telegram message to the customer's linked Telegram chat (updates, "
-        "notifications, summaries). This does NOT send it; the customer is asked to confirm first.",
+        "Prepare (not send) a Telegram message to the customer; the customer confirms first.",
         {
-            "message": {"type": "string", "description": "Plain-text message, max 1000 chars"},
+            "message": {"type": "string"},
             "kind": {"type": "string", "enum": ["update", "notification", "summary", "other"]},
         },
     ),
     _tool(
         "escalate_to_human",
-        "Hand the conversation to a human representative. Use for cases listed in the escalation "
-        "policy, when the customer asks for a human, or when you cannot resolve the issue.",
+        "Hand the case to a human representative.",
         {
             "reason": {"type": "string"},
-            "summary": {"type": "string", "description": "Short summary for the human agent"},
+            "summary": {"type": "string"},
             "priority": {"type": "string", "enum": ["low", "normal", "high"]},
         },
     ),

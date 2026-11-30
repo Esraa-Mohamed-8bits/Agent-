@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.agents.graph import ActionExecutor as ActionExecutorProtocol
+from app.agents.groq_llm import GroqLLM
 from app.agents.llm import LLM, ClaudeLLM
 from app.api.routes import conversations, health, stt, ws
 from app.core.config import get_settings
@@ -41,7 +42,9 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         store = ConversationStore(database_path or settings.database_path)
         await store.open()
-        real_llm = llm or ClaudeLLM(settings)
+        real_llm = llm or (
+            GroqLLM(settings) if settings.llm_provider == "groq" else ClaudeLLM(settings)
+        )
         real_stt = stt_provider or create_stt_provider(settings)
         app.state.latency_stats = LatencyStats()
         app.state.turn_limiter = SlidingWindowLimiter(settings.rate_limit_turns_per_minute, 60.0)
@@ -57,7 +60,10 @@ def create_app(
             logger,
             "startup",
             environment=settings.environment,
-            llm_model=settings.llm_model,
+            llm_provider=settings.llm_provider,
+            llm_model=settings.groq_llm_model
+            if settings.llm_provider == "groq"
+            else settings.llm_model,
             llm_effort=settings.llm_effort,
             stt_provider=settings.stt_provider,
             tts_provider=settings.tts_provider,

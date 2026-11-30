@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
 
     # --- LLM ---
+    llm_provider: Literal["groq", "anthropic"] = "groq"
+    groq_llm_model: str = "openai/gpt-oss-120b"
+    # Each Groq model has its own free-tier tokens-per-minute budget; on a rate
+    # limit the request moves to the next model (before any text is streamed).
+    groq_fallback_models: list[str] = ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+    groq_max_tokens: int = 400
     anthropic_api_key: SecretStr | None = None
     llm_model: str = "claude-opus-5-5"
     llm_effort: Literal["low", "medium", "high"] = "low"
@@ -82,7 +88,7 @@ class Settings(BaseSettings):
     # --- Storage ---
     database_path: str = "data/neurova.sqlite3"
 
-    @field_validator("cors_origins", "email_allowed_domains", mode="before")
+    @field_validator("cors_origins", "email_allowed_domains", "groq_fallback_models", mode="before")
     @classmethod
     def _split_csv(cls, value: object) -> object:
         if isinstance(value, str):
@@ -101,7 +107,11 @@ class Settings(BaseSettings):
     def configured_services(self) -> dict[str, bool]:
         """Report which external services have credentials, without revealing them."""
         return {
-            "llm": self.anthropic_api_key is not None,
+            "llm": (
+                self.groq_api_key is not None
+                if self.llm_provider == "groq"
+                else self.anthropic_api_key is not None
+            ),
             "stt": {
                 "groq": self.groq_api_key is not None,
                 "azure": self.azure_speech_key is not None and bool(self.azure_speech_region),

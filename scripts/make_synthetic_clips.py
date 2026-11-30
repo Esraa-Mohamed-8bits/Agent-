@@ -33,9 +33,23 @@ async def main(out: Path) -> None:
     for name, (voice, text) in SAMPLES.items():
         mp3 = out / f"{name}.mp3"
         await edge_tts.Communicate(text, voice).save(str(mp3))
-        subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp3), "-ac", "1",
-             "-ar", "16000", "-sample_fmt", "s16", str(out / f"{name}.wav")],
+        await asyncio.to_thread(
+            subprocess.run,
+            [
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                str(mp3),
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                "-sample_fmt",
+                "s16",
+                str(out / f"{name}.wav"),
+            ],
             check=True,
         )
         (out / f"{name}.txt").write_text(text, encoding="utf-8")
