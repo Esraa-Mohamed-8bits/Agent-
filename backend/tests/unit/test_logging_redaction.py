@@ -35,3 +35,8 @@ def test_arabic_text_untouched():
 
 def test_log_event_does_not_raise():
     log_event(logging.getLogger("x"), "hello", user="a@b.co")
+
+
+def test_redacts_provider_organisation_ids():
+    detail = "Rate limit reached for model `m` in organization `org_0000example0000aaaa`"
+    assert "org_0000example" not in redact(detail) and "org_***" in redact(detail)

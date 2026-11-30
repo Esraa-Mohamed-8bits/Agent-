@@ -25,8 +25,12 @@ _KV_SECRET_RE = re.compile(
 )
 
 
+_ORG_ID_RE = re.compile(r"\borg_[A-Za-z0-9]{8,}")
+
+
 def redact_secrets(text: str) -> str:
-    """Mask credentials only (API keys, bearer tokens, key=value secrets)."""
+    """Mask credentials and account identifiers (API keys, bearer tokens, org IDs)."""
+    text = _ORG_ID_RE.sub("org_***", text)
     text = _BEARER_RE.sub(r"\1 ***", text)
     text = _SECRET_RE.sub("***", text)
     return _KV_SECRET_RE.sub(r"\1\2***", text)

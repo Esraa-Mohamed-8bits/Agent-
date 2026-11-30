@@ -11,7 +11,7 @@ and can send confirmed emails and Telegram notifications on your behalf.
 > Everything runs on free tiers (Groq + Microsoft neural voices). Measured
 > end-to-end latency: median within the 3 s target, but about half of turns are not
 > yet ([`docs/benchmarks.md`](docs/benchmarks.md)). Real email/Telegram sends
-> await credentials. Next: Phase 6 (evaluation and optimisation).
+> await credentials. Phase 6 (evaluation) done on synthetic audio and typed text; human recordings pending. Next: Phase 7 (Docker deployment).
 > See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
 > [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
 
@@ -62,7 +62,7 @@ The backend serves the built UI from `frontend/dist`.
 `/api` and `/ws` to port 8000).
 
 Configuration (free Groq key, Gmail, Telegram): [`docs/setup.md`](docs/setup.md).
-Measured results: [`docs/benchmarks.md`](docs/benchmarks.md).
+Measured results: [`docs/benchmarks.md`](docs/benchmarks.md) (latency) and [`docs/evaluation.md`](docs/evaluation.md) (WER, agent quality, capacity).
 
 Open <http://localhost:8000/docs> for the Swagger UI. `GET /health/ready`
 shows which external services are configured. API reference:
@@ -77,6 +77,7 @@ demo orders in `backend/app/data/knowledge_base.json`, e.g. order `NV-10234`).
 cd backend
 pytest              # unit + SIMULATED tests (scripted LLM/STT, mocked HTTP; no network)
 pytest -m live      # real external calls — needs credentials in .env
+cd .. && PYTHONPATH=backend python evaluation/run_eval.py intent|agent|stt DIR   # evaluation
 cd ../frontend && npm test          # frontend unit tests
 node e2e/voice-e2e.cjs http://127.0.0.1:8000/ fake_mic.wav .   # real browser voice turn
 ```

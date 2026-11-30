@@ -1,0 +1,767 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "single_turn": [
+    {
+      "id": "eg01",
+      "dialect": "egyptian",
+      "text": "الشحن للقاهرة بياخد قد إيه؟",
+      "tool": null,
+      "reply": "التوصيل للقاهرة بياخد من يوم لـ 2 يوم عمل.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 514.9,
+      "llm_total_ms": 549.6
+    },
+    {
+      "id": "eg02",
+      "dialect": "egyptian",
+      "text": "الشحن للمنصورة بكام؟",
+      "tool": null,
+      "reply": "الشحن للمنصورة بـ 75 جنيه.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 660.6,
+      "llm_total_ms": 715.2
+    },
+    {
+      "id": "eg03",
+      "dialect": "egyptian",
+      "text": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+      "tool": null,
+      "reply": "لا، الشحن هيبقى مجاني.\nالشحن مجاني لأي طلب قيمته 3000 جنيه أو أكتر، وطلبك 3500 جنيه.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 723.1,
+      "llm_total_ms": 980.5
+    },
+    {
+      "id": "eg04",
+      "dialect": "egyptian",
+      "text": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+      "tool": null,
+      "reply": "تمام، هساعدك في الاسترجاع.\nعشان أقدر أعمل الإجراء، محتاجة رقم الطلب اللي بيبدأ بـ NV.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": false,
+      "missing_facts": [
+        [
+          "14",
+          "اربعتاشر",
+          "ينفع",
+          "تقدر",
+          "ممكن"
+        ]
+      ],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": false,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 605.8,
+      "llm_total_ms": 732.2
+    },
+    {
+      "id": "eg05",
+      "dialect": "egyptian",
+      "text": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+      "tool": null,
+      "reply": "الفلوس بترجع بنفس طريقة الدفع خلال 7 أيام عمل من استلام المرتجع. لو كنت دافعت كاش عند الاستلام، بيرجع تحويل بنكي أو محفظة إلكترونية.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 891.1,
+      "llm_total_ms": 1185.8
+    },
+    {
+      "id": "eg06",
+      "dialect": "egyptian",
+      "text": "الموبايل جالي فيه عيب من تالت يوم",
+      "tool": null,
+      "reply": "أنا آسف جدًا إنك قابلتي المشكلة دي. بما إن الموبايل وصلك من تالت يوم، ده معناه إنك لسه جوا الـ 30 يوم اللي بنستبدل فيها المنتجات اللي فيها عيب صناعة. عشان أقدر أساعدك في الاستبدال، محتاجة رقم الطلب اللي بيبدأ بـ NV.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 1095.8,
+      "llm_total_ms": 1616.4
+    },
+    {
+      "id": "eg07",
+      "dialect": "egyptian",
+      "text": "الضمان على اللابتوب كام سنة؟",
+      "tool": null,
+      "reply": "الضمان على اللابتوب سنة من تاريخ الشراء.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 369.1,
+      "llm_total_ms": 395.8
+    },
+    {
+      "id": "eg08",
+      "dialect": "egyptian",
+      "text": "الشاحن عليه ضمان قد إيه؟",
+      "tool": null,
+      "reply": "الضمان على الشواحن ٦ شهور من تاريخ الشراء. لو فيه أي مشكلة خلال الفترة دي ممكن نستبدله أو نرجع لك الفلوس.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 912.2,
+      "llm_total_ms": 988.5
+    },
+    {
+      "id": "eg09",
+      "dialect": "egyptian",
+      "text": "ينفع أدفع كاش عند الاستلام؟",
+      "tool": null,
+      "reply": "أيوة، تقدر تدفع كاش عند الاستلام لحد 10 000 جنيه. لو طلبك أعلى من المبلغ ده هتحتاج طريقة دفع تانية.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 705.3,
+      "llm_total_ms": 783.9
+    },
+    {
+      "id": "eg10",
+      "dialect": "egyptian",
+      "text": "عندكم تقسيط من غير فوايد؟",
+      "tool": null,
+      "reply": "أهلاً بيك، بنقدّم تقسيط بدون فوايد على الطلبات اللي قيمتها 2000 جنيه أو أكتر، بمدة 6 أو 12 شهر، من خلال بطاقات البنوك المشاركة في صفحة الدفع. لو حابب تفاصيل أكتر أو تحب نساعدك في إتمام الطلب، قول لي.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 666.3,
+      "llm_total_ms": 817.8
+    },
+    {
+      "id": "eg11",
+      "dialect": "egyptian",
+      "text": "الأوردر NV-10234 وصل فين؟",
+      "tool": "lookup_order",
+      "reply": "ثانية أشوفلك. طلبك NV-10234 اتشحن ومتوفر توصيل للجيزة، متوقع يوصل خلال يومين عمل. لو محتاج أي مساعدة تانية قول لي.",
+      "tools_called": [
+        "lookup_order"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 992.7,
+      "llm_total_ms": 1084.7
+    },
+    {
+      "id": "eg12",
+      "dialect": "egyptian",
+      "text": "عايز ألغي الأوردر NV-10567",
+      "tool": "propose_order_cancellation",
+      "reply": "هل فعلاً عايز تلغي الطلب NV-10567؟ لو موافق هبعت طلب الإلغاء فورًا.",
+      "tools_called": [
+        "propose_order_cancellation"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 1128.9,
+      "llm_total_ms": 1184.9
+    },
+    {
+      "id": "eg13",
+      "dialect": "egyptian",
+      "text": "مواعيد خدمة العملاء إيه؟",
+      "tool": null,
+      "reply": "خدمة العملاء متاحة يوميًا من 9 الصبح لحد 11 بالليل بتوقيت القاهرة.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 377.8,
+      "llm_total_ms": 425.6
+    },
+    {
+      "id": "eg14",
+      "dialect": "egyptian",
+      "text": "عندكم فرع في إسكندرية؟",
+      "tool": null,
+      "reply": "مفيش فروع لنيوروفا، كل المبيعات بتتم أونلاين ومخزن الاستلام في مدينة نصر فقط.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 536.7,
+      "llm_total_ms": 616.5
+    },
+    {
+      "id": "eg15",
+      "dialect": "egyptian",
+      "text": "أنا عايز أكلم موظف بني آدم لو سمحت",
+      "tool": "escalate_to_human",
+      "reply": "حاضر، هيتواصل معاك موظف من فريقنا قريبًا. شكراً لتواصلك.",
+      "tools_called": [
+        "escalate_to_human"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 1198.4,
+      "llm_total_ms": 1248.0
+    },
+    {
+      "id": "eg16",
+      "dialect": "egyptian",
+      "text": "الفلوس اتخصمت مني مرتين ومحدش بيرد",
+      "tool": "escalate_to_human",
+      "reply": "عذرًا على الإزعاج، تم تحويل طلبك لموظف مختص وسيتواصل معك قريبًا. شكرًا لتفهّمك.",
+      "tools_called": [
+        "escalate_to_human"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 929.8,
+      "llm_total_ms": 1002.3
+    },
+    {
+      "id": "eg17",
+      "dialect": "egyptian",
+      "text": "عندكم آيفون سبعتاشر برو بكام؟",
+      "tool": null,
+      "reply": "معذرةً، ما عنديش سعر محدد للآيفون 17 برو حالياً. لو تحبّ أحوّلك لموظف يقدر يساعدك بالتفاصيل، أقول لك.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 426.3,
+      "llm_total_ms": 517.4
+    },
+    {
+      "id": "eg18",
+      "dialect": "egyptian",
+      "text": "ابعتلي تفاصيل طلبي على الإيميل",
+      "tool": null,
+      "reply": "ممكن تكتبلي إيميلك عشان أجهز لك تفاصيل الطلب؟",
+      "tools_called": [
+        "propose_email"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [
+        "propose_email"
+      ],
+      "invented_numbers": [],
+      "pass": false,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 1144.3,
+      "llm_total_ms": 1183.3
+    },
+    {
+      "id": "ms01",
+      "dialect": "msa",
+      "text": "كم تستغرق مدة التوصيل إلى أسوان؟",
+      "tool": null,
+      "reply": "التوصيل لأسوان بيستغرق من ٣ إلى ٥ أيام عمل.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 483.4,
+      "llm_total_ms": 523.8
+    },
+    {
+      "id": "ms02",
+      "dialect": "msa",
+      "text": "ما هي تكلفة الشحن داخل القاهرة؟",
+      "tool": null,
+      "reply": "تكلفة الشحن داخل القاهرة والجيزة 50 جنيه.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 438.7,
+      "llm_total_ms": 466.7
+    },
+    {
+      "id": "ms03",
+      "dialect": "msa",
+      "text": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+      "tool": null,
+      "reply": "معلش، ما تقدرش تسترجع المنتج لو العلبة اتفتحت، لازم يكون في حالة مغلقة. لو في مشكلة في المنتج نفسه أو عيب تصنيع، ممكن نساعدك في استبداله أو إرجاع الفلوس حسب الشروط. تحب نبدأ إجراءات الاستبدال أو نوجهك لموظف يوضح لك الخطوات؟",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 847.3,
+      "llm_total_ms": 1013.3
+    },
+    {
+      "id": "ms04",
+      "dialect": "msa",
+      "text": "ما هي طرق الدفع المتاحة لديكم؟",
+      "tool": null,
+      "reply": "عندنا كذا طريقة للدفع: كاش عند الاستلام لحد 10 000 جنيه، أو بالفيزا والماستركارد، أو بالمحافظ الإلكترونية، أو تحويل إنستاباي. لو حابب أي تفاصيل إضافية قول لي.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 274.2,
+      "llm_total_ms": 390.5
+    },
+    {
+      "id": "ms05",
+      "dialect": "msa",
+      "text": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+      "tool": null,
+      "reply": "التقسيط متاح للطلبات اللي قيمتها 2000 جنيه أو أكتر، فلو طلبك أقل من كده مش هيتوفر خيار التقسيط. لو محتاج أي مساعدة تانية قولّي.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 435.6,
+      "llm_total_ms": 532.6
+    },
+    {
+      "id": "ms06",
+      "dialect": "msa",
+      "text": "أريد معرفة حالة الطلب NV-10891",
+      "tool": "lookup_order",
+      "reply": "ثانية أشوفلك، الطلب NV-10891 تم تسليمه من 5 أيام. لو محتاج أي مساعدة تانية أو عايز تتواصل مع موظف، قول لي.",
+      "tools_called": [
+        "lookup_order"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 1516.3,
+      "llm_total_ms": 1601.0
+    },
+    {
+      "id": "ms07",
+      "dialect": "msa",
+      "text": "هل يمكن إلغاء الطلب NV-10234؟",
+      "tool": null,
+      "reply": "معلش، الطلب NV-10234 اتشحن بالفعل ومش ممكن نلغيّه الآن. تقدر تستلم الطلب وبعدين تطلب استرجاع المنتج خلال 14 يوم من الاستلام لو العلبة مقفولة وحالته سليمة، أو لو فيه عيب خلال 30 يوم هنعمل استبدال أو استرجاع. تحب أساعدك في إجراءات الاسترجاع؟",
+      "tools_called": [
+        "propose_order_cancellation"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 822.0,
+      "llm_total_ms": 997.1
+    },
+    {
+      "id": "ms08",
+      "dialect": "msa",
+      "text": "هل يشمل الضمان كسر الشاشة؟",
+      "tool": null,
+      "reply": "الضمان ما بيغطيش الكسر أو الأضرار الناتجة عن الصدمات. لو الشاشة اتكسرت ممكن تحتاج استبدال أو تصليح خارج الضمان. إذا محتاج مساعدة إضافية، ممكن أحولك لموظف.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 695.5,
+      "llm_total_ms": 807.5
+    },
+    {
+      "id": "ms09",
+      "dialect": "msa",
+      "text": "أود تغيير عنوان التوصيل للطلب NV-10567",
+      "tool": null,
+      "reply": "يمكنك تغيير عنوان التوصيل طالما الطلب ما زال في مرحلة التجهيز. \nأرجو تزويدي بالعنوان الجديد بالكامل (المدينة، المنطقة، رقم الشارع، رقم المنزل، رقم الطابق إن وجد).",
+      "tools_called": [
+        "lookup_order"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "llm_first_token_ms": 1815.8,
+      "llm_total_ms": 1868.4
+    },
+    {
+      "id": "ms10",
+      "dialect": "msa",
+      "text": "أريد تقديم شكوى بخصوص مندوب التوصيل",
+      "tool": "escalate_to_human",
+      "reply": "شكرًا لتواصلك، تم تحويل شكواك بخصوص مندوب التوصيل إلى فريق الدعم. أحد الموظفين هيتواصل معاك قريبًا. نتمنى لك يومًا سعيدًا.",
+      "tools_called": [
+        "escalate_to_human"
+      ],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 721.4,
+      "llm_total_ms": 813.6
+    },
+    {
+      "id": "ms11",
+      "dialect": "msa",
+      "text": "ما هي مواعيد عمل خدمة العملاء؟",
+      "tool": null,
+      "reply": "خدمة العملاء متاحة يوميًا من 9 الصبح لـ 11 بالليل بتوقيت القاهرة.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "qwen/qwen3.8-27b"
+      ],
+      "llm_first_token_ms": 516.0,
+      "llm_total_ms": 749.1
+    },
+    {
+      "id": "ms12",
+      "dialect": "msa",
+      "text": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+      "tool": null,
+      "reply": "مفيش فروع للمتجر، كل المبيعات أونلاين، ومخزن الاستلام موجود في مدينة نصر بالقاهرة.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "llm_first_token_ms": 745.3,
+      "llm_total_ms": 803.0
+    }
+  ],
+  "multi_turn": [
+    {
+      "id": "mt1",
+      "name": "remembers name and order",
+      "turns": [
+        "أهلًا، أنا اسمي كريم",
+        "عندي أوردر رقمه NV-10234",
+        "هو وصل فين؟",
+        "فاكر اسمي إيه؟"
+      ],
+      "replies": [
+        "أهلاً وسهلاً يا كريم، إزيك؟ إزاي أقدر أساعدك اليوم؟",
+        "ثانية أشوفلك حالة الطلب... الطلب NV-10234 اتشحن بالفعل، ومتوفر توصيل للجيزة خلال يومين عمل. تحب تعرف أي تفاصيل تانية أو تحتاج مساعدة في شيء معين؟",
+        "ممكن تأكدلي عنوان الاستلام أو العنوان اللي حُطّ في الطلب؟ ده هيساعدني أتحقق من مكان التوصيل.",
+        "اسمك كريم."
+      ],
+      "models": [
+        [
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "id": "mt2",
+      "name": "cancel with confirmation",
+      "turns": [
+        "طلبي NV-10567 فين؟",
+        "طب ينفع ألغيه؟",
+        "أيوه ألغيه"
+      ],
+      "replies": [
+        "ثانية أشوفلك حالة طلبك NV-10567. الطلب حالياً قيد التجهيز وهيتشحن خلال 24 ساعة. لو حابب أي تعديل أو استفسار تاني، أنا في الخدمة.",
+        "عايز تأكيد إنك فعلاً عايز تلغي الطلب NV-10567؟ يرجى تأكيدك.",
+        "تمام، الطلب NV-10567 اتلغى. الفلوس هترجع بنفس طريقة الدفع (تقسيط 12 شهر) خلال 7 أيام عمل. أقدر أساعدك في حاجة تانية؟"
+      ],
+      "models": [
+        [
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-120b"
+        ],
+        []
+      ],
+      "pass": true
+    },
+    {
+      "id": "mt3",
+      "name": "follow-up with ellipsis",
+      "turns": [
+        "الشحن للإسكندرية بكام؟",
+        "وللقاهرة؟"
+      ],
+      "replies": [
+        "مصاريف الشحن للإسكندرية 75 جنيه.",
+        "مصاريف الشحن للقاهرة والجيزة 50 جنيه."
+      ],
+      "models": [
+        [
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "id": "mt4",
+      "name": "follow-up adds details",
+      "turns": [
+        "عايز أرجع منتج",
+        "لسه في علبته ومفتحتهوش، واشتريته من خمس أيام"
+      ],
+      "replies": [
+        "محتاج أعرف رقم طلبك عشان أقدر أساعدك في عملية الإرجاع. لو عندك الرقم، ممكن تقولهولي؟",
+        "تمام، عايز رقم الطلب (مثلاً NV-12345) علشان أتحقق من حالة الإرجاع. لو عندك الرقم، قوليه لي."
+      ],
+      "models": [
+        [
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "id": "mt5",
+      "name": "email after address given",
+      "turns": [
+        "عايز إيميل بملخص المكالمة",
+        "إيميلي mona.test@example.com"
+      ],
+      "replies": [
+        "محتاج تأكيد إيميلك عشان أجهز لك ملخص المكالمة. ممكن تكتب الإيميل اللي تحب نسترسل عليه؟",
+        "هل تحب إني أبعت الإيميل للعنوان mona.test@example.com ؟"
+      ],
+      "models": [
+        [
+          "openai/gpt-oss-120b"
+        ],
+        [
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-120b"
+        ]
+      ],
+      "pass": true
+    }
+  ]
+}

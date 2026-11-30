@@ -14,9 +14,9 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 |----|-------------|--------|-------|---------------------|--------|
 | F-01 | Capture microphone audio in the browser | §5A | 5 | Manual + Playwright (fake media device) | ✅ live (browser mic via getUserMedia with echo cancellation; real-browser E2E test) |
 | F-02 | Detect start/end of speech (VAD) | §5A, §3 | 2/5 | Unit test on WAV fixtures (speech vs silence) | ✅ (Silero VAD v5 in the browser + server silence gate) |
-| F-03 | Transcribe spoken Arabic (STT) | §5A | 2 | WER on recorded test set | 🟨 (Groq Whisper client + tests with mocked HTTP; real WER pending a working key) |
-| F-04 | Support Egyptian Arabic dialect | §2, §5A | 2/6 | Egyptian subset WER + dialect text cases | ⬜ |
-| F-05 | Support Modern Standard Arabic (MSA) | §2 | 2/6 | MSA subset WER + response-style tests | ⬜ |
+| F-03 | Transcribe spoken Arabic (STT) | §5A | 2 | WER on recorded test set | ✅ measured (Groq Whisper large-v3; synthetic-set WER in docs/evaluation.md; human set pending) |
+| F-04 | Support Egyptian Arabic dialect | §2, §5A | 2/6 | Egyptian subset WER + dialect text cases | 🟨 measured on synthetic Egyptian audio (corpus WER 0.25 w/o order numbers); human recordings pending |
+| F-05 | Support Modern Standard Arabic (MSA) | §2 | 2/6 | MSA subset WER + response-style tests | ✅ measured on synthetic MSA audio (corpus WER 0.03–0.05 w/o order numbers); human pending |
 | F-06 | Generate relevant Arabic responses (LLM) | §2, §5B | 2 | Relevance rubric on scripted dialogues | ✅ live (Groq Qwen through the full workflow; docs/benchmarks.md) |
 | F-07 | Convert responses to spoken Arabic (TTS) | §2 | 4 | Audio produced, duration > 0, MOS listening sheet | ✅ live (edge-tts ar-EG voices; Whisper round-trip and latency in docs/benchmarks.md) |
 | F-08 | Male **and** female Arabic voices, selectable | §5E | 4 | API test per voice + preview endpoint | ✅ (female Salma / male Shakir, ar-EG; selectable per conversation) |
@@ -26,11 +26,11 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (browser VAD detects speech during playback → stops audio + WS `interrupt`; server cancels LLM + TTS) |
 | F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ✅ (transcript and streamed reply text in chat bubbles) |
 | F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ✅ (status line + animated mic ring: listening / speaking / thinking / Neura speaking / offline) |
-| F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | 🟨 (7/7 scripted checks live on Qwen; broader evaluation in Phase 6) |
-| F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | 🟨 (out-of-KB turn passed live; no-false-action-claims fixed; Phase 6 set) |
+| F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | ✅ (28/30 scripted customer-service checks, docs/evaluation.md) |
+| F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | ✅ (0 invented numbers / prices across runs; false action claims now auto-corrected) |
 | F-17 | Escalation to human for complex/sensitive issues | §5B, §6 | 2 | Escalation test cases + escalation record created | ✅ (ticket stored + Telegram staff alert in background; mocked tests; live alert pending bot token) |
 | F-18 | Structured system prompt (persona, style, limits); default friendly Egyptian Arabic, MSA on request | §5B | 2 | Prompt file reviewed + style tests | ✅ (`app/agents/prompts.py`) |
-| F-19 | Intent classification | §6 | 2 | Labelled intent test set, accuracy | ✅ rule layer (27 test cases EG/MSA/EN); LLM tool selection evaluated in Phase 6 |
+| F-19 | Intent classification | §6 | 2 | Labelled intent test set, accuracy | ✅ rule layer 28/30; LLM tool selection 6/6 in run C |
 | F-20 | Send emails: confirmations, notifications, summaries | §5C | 3 | Mocked unit tests + **real** send test (marked) | 🟨 (Gmail API + SMTP senders, mocked tests; real send pending your Gmail credentials) |
 | F-21 | Email recipient validation | §5C | 3 | Unit tests | ✅ (email-validator in tool input validation) |
 | F-22 | User confirmation before any external email | §5C | 3 | Agent test: no send without confirm | ✅ simulated (propose → confirm flow; no send without yes) |
@@ -87,7 +87,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | D-02 | `docs/architecture.md`, `docs/setup.md`, `docs/API.md` | 🟨 |
 | D-03 | LaTeX report `reports/main.tex` with all 23 sections in §13 | ⬜ |
 | D-04 | Demo video script (2–7 min) with recording sequence | ⬜ |
-| D-05 | Evaluation results: WER, relevance, latency, TTS quality, tool success rate, context retention — **real measurements only** | ⬜ |
+| D-05 | Evaluation results: WER, relevance, latency, TTS quality, tool success rate, context retention — **real measurements only** | 🟨 (all measured on synthetic audio / typed text; human recordings + MOS pending, tooling ready) |
 
 ## 5. Spec deltas
 

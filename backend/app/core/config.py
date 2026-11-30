@@ -40,7 +40,9 @@ class Settings(BaseSettings):
     # Each Groq model has its own free-tier tokens-per-minute budget; on a rate
     # limit the request moves to the next model (before any text is streamed).
     groq_fallback_models: list[str] = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
-    groq_max_tokens: int = 400
+    # Requested tokens (prompt + this cap) count against the free tier's 200k
+    # tokens/day per model (measured), so keep the cap close to real reply sizes.
+    groq_max_tokens: int = 300
     anthropic_api_key: SecretStr | None = None
     llm_model: str = "claude-opus-5-5"
     llm_effort: Literal["low", "medium", "high"] = "low"

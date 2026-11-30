@@ -216,6 +216,7 @@ class GroqLLM:
                     "llm_rate_limited",
                     logging.WARNING,
                     model=model,
+                    detail=exc.detail[:240],
                     next_model=self.models[attempt + 1] if attempt + 1 < len(self.models) else None,
                 )
                 continue

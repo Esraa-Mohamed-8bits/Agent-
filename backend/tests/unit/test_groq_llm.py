@@ -100,7 +100,7 @@ async def test_streams_text_and_maps_stop_reason():
     result, deltas = await _collect(_llm(handler))
     assert "".join(deltas) == "أهلًا بيك في نيوروفا" == result.text
     assert result.stop_reason == "end_turn" and result.usage["model"] == "m1"
-    assert sent["body"]["stream"] is True and sent["body"]["max_completion_tokens"] == 400
+    assert sent["body"]["stream"] is True and sent["body"]["max_completion_tokens"] == 300
     assert sent["body"]["messages"][0]["role"] == "system"
 
 
