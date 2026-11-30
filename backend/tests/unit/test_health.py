@@ -20,3 +20,19 @@ def test_metrics_empty_initially(client):
 def test_openapi_docs_available(client):
     assert client.get("/openapi.json").status_code == 200
     assert client.get("/docs").status_code == 200
+
+
+def test_serves_built_frontend_without_shadowing_api(make_client, tmp_path):
+    from tests.fakes import ScriptedLLM
+
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<!doctype html><title>Neurova AI</title>")
+    client = make_client(ScriptedLLM(), frontend_dist=str(dist))
+    assert "Neurova AI" in client.get("/").text
+    assert client.get("/health").json()["status"] == "ok"
+    assert client.get("/api/v1/voices").status_code == 200
+    # Regression: the catch-all UI mount must not swallow WebSocket connections.
+    conv = client.post("/api/v1/conversations").json()
+    with client.websocket_connect(f"/ws/conversations/{conv['id']}") as ws:
+        assert ws.receive_json()["type"] == "ready"

@@ -101,3 +101,22 @@ def test_ws_bad_message_and_ping(client):
         assert ws.receive_json()["code"] == "bad_message"
         ws.send_json({"type": "ping"})
         assert ws.receive_json()["type"] == "pong"
+
+
+def test_disconnect_mid_turn_cancels_cleanly(make_client):
+    """Regression: closing the socket during a turn must not raise send-after-close."""
+    import time
+
+    llm = SlowLLM()
+    client = make_client(llm)
+    conv = client.post("/api/v1/conversations").json()
+    with client.websocket_connect(f"/ws/conversations/{conv['id']}") as ws:
+        ws.receive_json()
+        ws.send_json({"type": "user_text", "text": "احكيلي حاجة طويلة"})
+        while ws.receive_json()["type"] != "text_delta":
+            pass
+    deadline = time.time() + 2
+    while not llm.cancelled and time.time() < deadline:
+        time.sleep(0.02)
+    assert llm.cancelled
+    assert client.get("/health").status_code == 200

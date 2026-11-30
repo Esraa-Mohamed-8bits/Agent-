@@ -270,3 +270,31 @@ slowest LLM step.
 3. Shorter first clause: the prompt already asks for a short opening sentence.
    The chunker releases ≥ 6 characters at the first punctuation.
 4. Keep `gpt-oss` fallbacks: they avoid long waits on rate limits.
+
+## Real browser, end to end (Phase 5, 2026-11-30)
+
+**Setup.** `frontend/e2e/voice-e2e.cjs`: headless Chromium with a **fake microphone**
+fed from a WAV file (synthetic Egyptian clip `eg2`, wrapped in silence by
+`scripts/make_fake_mic.sh`). The page runs the real Silero VAD (v5,
+`redemptionMs` = 500 ms), sends the utterance over the real WebSocket to the
+real server (Groq Whisper, Qwen, edge-tts female voice), and plays the
+streamed reply with WebAudio. **Latency is the UI's own reading**: the moment
+the first reply sample is scheduled to play, minus (VAD end-of-speech event −
+500 ms). It therefore **includes** the VAD hangover. Browser and server are on the
+same machine, so a real network adds upload/download time.
+
+| run | end of speech → first sound | VAD-event → first sound | transcript |
+|---|---|---|---|
+| 1 | **2.40 s** | 1.91 s | الشحن للإسكندرية بيخقد A وبكام؟ |
+| 2 | **2.27 s** | 1.77 s | (same) |
+
+Two runs only: this verifies the full browser path works and is measured. It is
+not a statistical result. The Whisper error on "بياخد قد إيه" is the same one as in the
+STT benchmark, and the agent still answered correctly from context.
+
+**Bugs found only by this test, now fixed with regression tests:** (1) the static
+UI mount was registered before the WebSocket router and would have swallowed
+every voice connection; (2) a React effect implicitly returned the Promise that
+current Chromium's `scrollIntoView` returns. React called it as a cleanup, crashed
+and unmounted the app, which closed the WebSocket mid-turn; (3) a send-after-close
+error when a client disconnected during a turn.

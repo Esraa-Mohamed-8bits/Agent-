@@ -12,8 +12,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 
 | ID | Requirement | Source | Phase | Verification method | Status |
 |----|-------------|--------|-------|---------------------|--------|
-| F-01 | Capture microphone audio in the browser | §5A | 5 | Manual + Playwright (fake media device) | ⬜ |
-| F-02 | Detect start/end of speech (VAD) | §5A, §3 | 2/5 | Unit test on WAV fixtures (speech vs silence) | 🟨 (server silence gate done; browser Silero VAD in Phase 5) |
+| F-01 | Capture microphone audio in the browser | §5A | 5 | Manual + Playwright (fake media device) | ✅ live (browser mic via getUserMedia with echo cancellation; real-browser E2E test) |
+| F-02 | Detect start/end of speech (VAD) | §5A, §3 | 2/5 | Unit test on WAV fixtures (speech vs silence) | ✅ (Silero VAD v5 in the browser + server silence gate) |
 | F-03 | Transcribe spoken Arabic (STT) | §5A | 2 | WER on recorded test set | 🟨 (Groq Whisper client + tests with mocked HTTP; real WER pending a working key) |
 | F-04 | Support Egyptian Arabic dialect | §2, §5A | 2/6 | Egyptian subset WER + dialect text cases | ⬜ |
 | F-05 | Support Modern Standard Arabic (MSA) | §2 | 2/6 | MSA subset WER + response-style tests | ⬜ |
@@ -23,9 +23,9 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-09 | Voice persists for whole session; changeable | §5E | 4/5 | Session test: set voice → N turns → same voice | ✅ (tested: same voice across turns; change applies from the next turn) |
 | F-10 | Voice preview | §5E | 4 | `GET /api/v1/voices/{id}/preview` returns audio | ✅ (`GET /api/v1/voices/{id}/preview`, cached) |
 | F-11 | Follow-up questions / multi-turn context | §5A, §5B | 2 | Context-retention test suite | ✅ live (memory turn passed on Qwen) + simulated tests |
-| F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (WS `interrupt` cancels LLM stream and all TTS requests; tested) |
-| F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ⬜ |
-| F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ⬜ |
+| F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (browser VAD detects speech during playback → stops audio + WS `interrupt`; server cancels LLM + TTS) |
+| F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ✅ (transcript and streamed reply text in chat bubbles) |
+| F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ✅ (status line + animated mic ring: listening / speaking / thinking / Neura speaking / offline) |
 | F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | 🟨 (7/7 scripted checks live on Qwen; broader evaluation in Phase 6) |
 | F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | 🟨 (out-of-KB turn passed live; no-false-action-claims fixed; Phase 6 set) |
 | F-17 | Escalation to human for complex/sensitive issues | §5B, §6 | 2 | Escalation test cases + escalation record created | ✅ (ticket stored + Telegram staff alert in background; mocked tests; live alert pending bot token) |
@@ -38,10 +38,10 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-24 | Telegram authorization before sending (allow-listed chats + user confirmation) | §5D | 3 | Unit tests | ✅ (chat allow-list + customer confirmation + rate limit) |
 | F-25 | Response validation step | §6 | 2 | Unit tests on validator rules | ✅ (`app/agents/validators.py`) |
 | F-26 | Session memory: remembers name, email, order number etc. within a conversation | §5B, §6 | 2 | Context-retention tests | ✅ simulated (`save_customer_info` → profile in graph state) |
-| F-27 | New-conversation button; conversation history list | §7 | 5 | UI + API tests | ⬜ |
-| F-28 | Neurova AI branding, responsive, Arabic/English labels, RTL | §7 | 5 | Visual check at desktop + 375px | ⬜ |
-| F-29 | Audio playback controls (replay a response) | §7 | 5 | UI test | ⬜ |
-| F-30 | Error and success notifications in UI | §7 | 5 | UI test | ⬜ |
+| F-27 | New-conversation button; conversation history list | §7 | 5 | UI + API tests | ✅ (new-conversation button, history sidebar/drawer) |
+| F-28 | Neurova AI branding, responsive, Arabic/English labels, RTL | §7 | 5 | Visual check at desktop + 375px | ✅ (Arabic RTL default + English toggle; desktop and 375 px verified, no horizontal scroll) |
+| F-29 | Audio playback controls (replay a response) | §7 | 5 | UI test | ✅ (per-reply replay, stop button) |
+| F-30 | Error and success notifications in UI | §7 | 5 | UI test | ✅ (toasts for errors, escalations, TTS fallback, confirmations) |
 
 ## 2. Backend API requirements (§8)
 

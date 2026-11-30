@@ -67,8 +67,10 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
             async for event in service.run_turn(conversation_id, **kwargs):
                 await send(event)
         except asyncio.CancelledError:
-            await send({"type": "interrupted"})
-            await send({"type": "state", "state": "idle"})
+            # The socket may already be closed (client disconnected mid-turn).
+            with contextlib.suppress(Exception):
+                await send({"type": "interrupted"})
+                await send({"type": "state", "state": "idle"})
             raise
         except NeurovaError as exc:
             await send({"type": "error", "code": exc.code, "message_ar": exc.message_ar})

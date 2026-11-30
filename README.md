@@ -5,12 +5,13 @@ Modern Standard Arabic**. You talk to it; it listens, understands, answers in
 natural spoken Arabic (male or female voice), remembers the conversation,
 and can send confirmed emails and Telegram notifications on your behalf.
 
-> **Project status:** Phases 1–4 are implemented: analysis, agent backend,
-> Gmail/Telegram integrations, and Egyptian male/female voices with streaming speech.
+> **Project status:** Phases 1–5 are implemented: analysis, agent backend,
+> Gmail/Telegram integrations, Egyptian male/female voices with streaming
+> speech, and the web UI (real browser voice turn measured at 2.3–2.4 s).
 > Everything runs on free tiers (Groq + Microsoft neural voices). Measured
 > end-to-end latency: median within the 3 s target, but about half of turns are not
 > yet ([`docs/benchmarks.md`](docs/benchmarks.md)). Real email/Telegram sends
-> await credentials. Next: Phase 5 (web UI).
+> await credentials. Next: Phase 6 (evaluation and optimisation).
 > See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
 > [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
 
@@ -32,17 +33,33 @@ Full design, technology comparison and latency plan: [`docs/architecture.md`](do
 | TTS | Microsoft ar-EG neural voices (Salma ♀ / Shakir ♂) via edge-tts (free, default) or Azure Speech; streamed PCM, hedged to a backup voice |
 | VAD | Silero VAD (browser, ONNX) |
 | Integrations | Gmail API / SMTP, Telegram Bot API |
-| Frontend | React + TypeScript + Vite |
+| Frontend | React 19 + TypeScript + Vite; Silero VAD in the browser (`@ricky0123/vad-web`); WebAudio streaming playback |
 | Ops | Docker, Docker Compose, pytest, GitHub Actions |
 
-## Quick start (backend, current phase)
+## Screenshots
+
+| Desktop (Arabic, RTL) | Mobile (English) |
+|---|---|
+| ![Desktop](docs/screenshots/ui-desktop-ar.png) | ![Mobile](docs/screenshots/ui-mobile-en.png) |
+
+## Quick start
+
+Requirements: Python 3.12+, Node 20+, `ffmpeg`, and a free Groq API key.
 
 ```bash
-cp .env.example .env            # fill in keys as phases progress
+cp .env.example .env                       # set GROQ_API_KEY
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
-cd backend && uvicorn app.main:app --reload
+(cd frontend && npm install && npm run build)
+cd backend && uvicorn app.main:app --port 8000
 ```
+
+Open <http://localhost:8000>, allow the microphone, tap the mic and speak.
+The backend serves the built UI from `frontend/dist`.
+
+**UI development with hot reload:** run the backend as above, then
+`cd frontend && npm run dev` and open <http://localhost:5173> (Vite proxies
+`/api` and `/ws` to port 8000).
 
 Configuration (free Groq key, Gmail, Telegram): [`docs/setup.md`](docs/setup.md).
 Measured results: [`docs/benchmarks.md`](docs/benchmarks.md).
@@ -60,8 +77,9 @@ demo orders in `backend/app/data/knowledge_base.json`, e.g. order `NV-10234`).
 cd backend
 pytest              # unit + SIMULATED tests (scripted LLM/STT, mocked HTTP; no network)
 pytest -m live      # real external calls — needs credentials in .env
+cd ../frontend && npm test          # frontend unit tests
+node e2e/voice-e2e.cjs http://127.0.0.1:8000/ fake_mic.wav .   # real browser voice turn
 ```
 
 ## Sections to be completed in later phases
-Configuration guide · Docker deployment ·
-Benchmarks (measured) · Screenshots · Demo video · Team credits · License.
+Docker deployment · Demo video · Team credits.

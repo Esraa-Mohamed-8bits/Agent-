@@ -5,9 +5,11 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.agents.graph import ActionExecutor as ActionExecutorProtocol
@@ -124,7 +126,13 @@ def create_app(
     app.include_router(stt.router)
     app.include_router(integrations.router)
     app.include_router(voices.router)
+
     app.include_router(ws.router)
+    # Serve the built web UI (frontend/dist) from the same origin, if present.
+    # Mounted last so every API, health and WebSocket route takes precedence.
+    frontend = Path(settings.frontend_dist)
+    if frontend.is_dir() and (frontend / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
     return app
 
 

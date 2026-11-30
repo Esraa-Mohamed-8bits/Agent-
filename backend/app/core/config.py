@@ -7,6 +7,7 @@ appear in `repr()`, logs or tracebacks.
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
@@ -91,6 +92,10 @@ class Settings(BaseSettings):
 
     # --- Storage ---
     database_path: str = "data/neurova.sqlite3"
+
+    # --- Web UI ---
+    # Built React app served at "/" (relative to backend/ by default).
+    frontend_dist: str = str(Path(__file__).resolve().parents[3] / "frontend" / "dist")
 
     @field_validator("cors_origins", "email_allowed_domains", "groq_fallback_models", mode="before")
     @classmethod
