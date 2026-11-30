@@ -42,6 +42,13 @@ def normalize_order_id(raw: str) -> str | None:
     return f"NV-{digits}" if len(digits) == 5 else None
 
 
+STATUS_PROCESSING = "قيد التجهيز"
+STATUS_CANCELLED = "اتلغى"
+
+# Demo-only, per-process changes to the demo orders (cancellations made during calls).
+_ORDER_OVERRIDES: dict[str, dict[str, Any]] = {}
+
+
 def lookup_order(raw_order_id: str, kb: dict[str, Any] | None = None) -> dict[str, Any]:
     kb = kb or load_knowledge_base()
     order_id = normalize_order_id(raw_order_id)
@@ -50,4 +57,40 @@ def lookup_order(raw_order_id: str, kb: dict[str, Any] | None = None) -> dict[st
     order = kb["demo_orders"].get(order_id)
     if order is None:
         return {"found": False, "order_id": order_id, "error": "not_found"}
-    return {"found": True, "order_id": order_id, **order}
+    return {"found": True, "order_id": order_id, **order, **_ORDER_OVERRIDES.get(order_id, {})}
+
+
+def cancellation_check(raw_order_id: str) -> dict[str, Any]:
+    """Whether an order can be cancelled now, per the published policy."""
+    order = lookup_order(raw_order_id)
+    if not order["found"]:
+        return {"cancellable": False, **order}
+    if order["status"] == STATUS_PROCESSING:
+        return {"cancellable": True, "order_id": order["order_id"], "status": order["status"]}
+    reasons = {
+        STATUS_CANCELLED: "already_cancelled",
+        "اتشحن": "already_shipped_use_return_after_delivery",
+        "اتسلم": "already_delivered_use_return_policy",
+    }
+    return {
+        "cancellable": False,
+        "order_id": order["order_id"],
+        "status": order["status"],
+        "reason": reasons.get(order["status"], "not_cancellable"),
+    }
+
+
+def cancel_order(raw_order_id: str) -> dict[str, Any]:
+    check = cancellation_check(raw_order_id)
+    if not check["cancellable"]:
+        return {"status": "rejected", **check}
+    order_id = check["order_id"]
+    _ORDER_OVERRIDES[order_id] = {
+        "status": STATUS_CANCELLED,
+        "eta": "الطلب اتلغى، والفلوس بترجع بنفس طريقة الدفع خلال 7 أيام عمل",
+    }
+    return {"status": "done", "order_id": order_id}
+
+
+def reset_demo_orders() -> None:
+    _ORDER_OVERRIDES.clear()

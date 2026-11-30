@@ -162,6 +162,15 @@ recognition of brand terms.
 
 ### 3.2 LLM
 
+> **Decision changed (budget).** The project has no paid API budget, so the
+> default LLM is **Groq's free tier** with `qwen/qwen3.8-27b`, selected by a
+> measured comparison of the free models (see `docs/benchmarks.md`). Claude
+> remains supported (`LLM_PROVIDER=anthropic`). The free tier's 8,000
+> tokens/minute per model is the main constraint. It is mitigated by a shorter
+> prompt (about 1,400 tokens per call), a 400-token reply cap, and automatic fallback to
+> another model on HTTP 429.
+
+
 | Option | Arabic/Egyptian quality | Latency | Notes |
 |---|---|---|---|
 | **Anthropic Claude via official `anthropic` SDK** *(primary)* | Strong Arabic, can write natural Egyptian colloquial | Streaming. Prompt caching cuts time-to-first-token on the large static prefix (persona + KB + tools) | Native tool use with `strict` schemas |

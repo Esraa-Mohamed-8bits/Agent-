@@ -34,10 +34,11 @@ class Settings(BaseSettings):
 
     # --- LLM ---
     llm_provider: Literal["groq", "anthropic"] = "groq"
-    groq_llm_model: str = "openai/gpt-oss-120b"
+    # Chosen from the measured comparison in docs/benchmarks.md.
+    groq_llm_model: str = "qwen/qwen3.8-27b"
     # Each Groq model has its own free-tier tokens-per-minute budget; on a rate
     # limit the request moves to the next model (before any text is streamed).
-    groq_fallback_models: list[str] = ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+    groq_fallback_models: list[str] = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
     groq_max_tokens: int = 400
     anthropic_api_key: SecretStr | None = None
     llm_model: str = "claude-opus-5-5"
@@ -78,6 +79,8 @@ class Settings(BaseSettings):
     telegram_bot_token: SecretStr | None = None
     telegram_allowed_chat_ids: list[int] = Field(default_factory=list)
     telegram_escalation_chat_id: int | None = None
+    # Chat that customer-facing messages go to in the demo (must be allow-listed).
+    telegram_customer_chat_id: int | None = None
 
     # --- Limits ---
     max_audio_seconds: float = 30.0
@@ -127,7 +130,8 @@ class Settings(BaseSettings):
                 if self.email_provider == "gmail_api"
                 else self.smtp_password is not None and self.smtp_username is not None
             ),
-            "telegram": self.telegram_bot_token is not None,
+            "telegram": self.telegram_bot_token is not None
+            and bool(self.telegram_allowed_chat_ids),
         }
 
 

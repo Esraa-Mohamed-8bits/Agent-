@@ -203,3 +203,35 @@ async def test_missing_key():
     llm = GroqLLM(Settings(groq_api_key=None), transport=httpx.MockTransport(lambda r: None))
     with pytest.raises(ServiceNotConfiguredError):
         await _collect(llm)
+
+
+def _guarded(deltas):
+    from app.agents.groq_llm import SpeechTextGuard
+
+    guard = SpeechTextGuard()
+    forwarded = "".join(guard.accept(d) for d in deltas)
+    return forwarded, guard
+
+
+def test_guard_drops_json_tail_observed_from_gpt_oss():
+    forwarded, guard = _guarded(
+        ["الأوردر اتشحن. لو محتاج", " أي مساعدة قول لي. ", "\n\n", "{", ' "name": null, ']
+    )
+    assert forwarded.strip() == "الأوردر اتشحن. لو محتاج أي مساعدة قول لي."
+    assert guard.truncated and "{" not in guard.text
+
+
+def test_guard_keeps_normal_multiline_text_and_braces_mid_line():
+    forwarded, guard = _guarded(["السطر الأول.\n", "السطر التاني فيه {قوس} عادي."])
+    assert forwarded == "السطر الأول.\nالسطر التاني فيه {قوس} عادي."
+    assert not guard.truncated
+
+
+async def test_stream_turn_never_forwards_json_tail():
+    chunks = [
+        {"choices": [{"index": 0, "delta": {"content": c}}]}
+        for c in ["تمام، طلبك اتشحن.", "\n\n", '{ "name": null }']
+    ]
+    chunks.append({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]})
+    result, deltas = await _collect(_llm(lambda r: httpx.Response(200, content=_sse(*chunks))))
+    assert "{" not in "".join(deltas) and result.text == "تمام، طلبك اتشحن."

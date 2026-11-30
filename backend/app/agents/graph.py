@@ -74,7 +74,7 @@ async def preprocess(state: AgentState, config: RunnableConfig) -> dict[str, Any
     intent = classify_intent(text) if text else Intent.OTHER
     if pending:
         confirmation = {"yes": Intent.CONFIRM_YES, "no": Intent.CONFIRM_NO}.get(
-            decision or "", classify_confirmation(text) if text else None
+            decision or "", classify_confirmation(text, pending.get("kind")) if text else None
         )
         if confirmation is not None:
             intent = confirmation
@@ -106,27 +106,46 @@ def _with_user_text(history: list[dict[str, Any]], text: str) -> list[dict[str, 
     return list(addition) if isinstance(addition, ReplaceMessages) else history + addition
 
 
+_ACTION_WORDING: dict[str, dict[str, str]] = {
+    "email": {
+        "done": "تمام، الإيميل اتبعت بنجاح. أقدر أساعدك في حاجة تانية؟",
+        "declined": "تمام، مش هبعت الإيميل. أقدر أساعدك في حاجة تانية؟",
+        "failed": "للأسف ماقدرتش أبعت الإيميل دلوقتي.",
+    },
+    "telegram": {
+        "done": "تمام، رسالة التليجرام اتبعتت بنجاح. أقدر أساعدك في حاجة تانية؟",
+        "declined": "تمام، مش هبعت رسالة التليجرام. أقدر أساعدك في حاجة تانية؟",
+        "failed": "للأسف ماقدرتش أبعت رسالة التليجرام دلوقتي.",
+    },
+    "cancel_order": {
+        "done": "تمام، الطلب اتلغى. أقدر أساعدك في حاجة تانية؟",
+        "declined": "تمام، مش هلغي الطلب. أقدر أساعدك في حاجة تانية؟",
+        "failed": "للأسف ماقدرتش ألغي الطلب دلوقتي.",
+    },
+}
+
+
 async def confirm_action(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
     writer = get_stream_writer()
     action = state["pending_action"] or {}
     profile = state.get("customer_profile", {})
     user_said = state.get("user_text") or ("نعم" if state["intent"] == Intent.CONFIRM_YES else "لا")
-    kind_ar = "الإيميل" if action.get("kind") == "email" else "رسالة التليجرام"
+    wording = _ACTION_WORDING.get(action.get("kind", ""), _ACTION_WORDING["email"])
 
     if state["intent"] == Intent.CONFIRM_NO:
-        reply = f"تمام، مش هبعت {kind_ar}. أقدر أساعدك في حاجة تانية؟"
+        reply = wording["declined"]
         result: dict[str, Any] = {"status": "cancelled"}
     else:
         try:
             result = await _deps(config).actions.execute(action, profile, _conversation_id(config))
-            reply = (
-                f"تمام، {kind_ar} اتبعت بنجاح. أقدر أساعدك في حاجة تانية؟"
-                if result.get("status") == "sent"
-                else f"للأسف ماقدرتش أبعت {kind_ar} دلوقتي. تحب أحولك لموظف؟"
-            )
+            if result.get("status") in ("sent", "done"):
+                # The executor may supply the exact spoken outcome (e.g. refund timing).
+                reply = result.get("message_ar") or wording["done"]
+            else:
+                reply = wording["failed"]
         except NeurovaError as exc:
             result = {"status": "failed", "error": exc.code}
-            reply = f"للأسف ماقدرتش أبعت {kind_ar} دلوقتي. {exc.message_ar}"
+            reply = f"{wording['failed']} {exc.message_ar}"
     log_event(
         logger,
         "action_resolved",
@@ -148,8 +167,16 @@ async def confirm_action(state: AgentState, config: RunnableConfig) -> dict[str,
 
 async def agent(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
     writer = get_stream_writer()
+    previous = state.get("turn_text", "")
+    # A second LLM round (after a tool) continues the spoken text: keep a space between them.
+    separator = " " if previous and not previous[-1].isspace() else ""
+    started = False
 
     async def on_text(delta: str) -> None:
+        nonlocal started
+        if not started and separator:
+            delta = separator + delta
+        started = True
         writer({"type": "text_delta", "text": delta})
 
     try:
@@ -173,7 +200,7 @@ async def agent(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
         }
     return {
         "messages": [{"role": "assistant", "content": result.content}],
-        "turn_text": state.get("turn_text", "") + result.text,
+        "turn_text": previous + (separator if result.text else "") + result.text,
         "stop_reason": result.stop_reason,
     }
 

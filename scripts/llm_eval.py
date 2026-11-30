@@ -17,6 +17,7 @@ import tempfile
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 
 from app.agents.groq_llm import GroqLLM  # noqa: E402
+from app.agents.validators import FALLBACK_REPLY  # noqa: E402
 from app.core.config import Settings  # noqa: E402
 from app.integrations.actions import ActionExecutor  # noqa: E402
 from app.memory.store import ConversationStore  # noqa: E402
@@ -94,7 +95,8 @@ async def evaluate(model: str) -> None:
                 errors.append(event["code"])
             elif event["type"] == "turn_complete":
                 metrics = event["metrics"]
-        ok = not errors and check(reply, tools)
+        # A generic fallback reply is a failure even if the expected tool was called.
+        ok = not errors and reply != FALLBACK_REPLY and check(reply, tools)
         passed += ok
         print(
             f"| {i} | {text} | {reply.replace('|', '/').replace(chr(10), ' ')} | "

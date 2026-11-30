@@ -173,15 +173,26 @@ def _contains(text: str, phrase: str) -> bool:
     return any(_variants(token) & phrase_forms for token in text.split())
 
 
-def classify_confirmation(text: str) -> Intent | None:
+# Words that mean "cancel": a refusal when the pending action is a message
+# ("cancel, don't send it"), but consent when the pending action IS a cancellation.
+_CANCEL_WORDS = frozenset({"الغي", "الغيه", "الغيها", "cancel"})
+_CANCEL_YES_EXTRA = ("الغي", "الغيه", "الغيها", "اه الغيه", "cancel", "cancel it")
+
+
+def classify_confirmation(text: str, action_kind: str | None = None) -> Intent | None:
     """Return CONFIRM_YES / CONFIRM_NO for short replies to a confirmation question."""
     norm = normalize_for_matching(text)
     if not norm or len(norm.split()) > 8:
         return None
+    no_words = _NO
+    yes_words = _YES
+    if action_kind == "cancel_order":
+        no_words = tuple(w for w in _NO if normalize_for_matching(w) not in _CANCEL_WORDS)
+        yes_words = _YES + _CANCEL_YES_EXTRA
     # "No" is checked first: "لا، ابعت بعدين" should never be read as consent.
-    if any(_contains(norm, phrase) for phrase in _NO):
+    if any(_contains(norm, normalize_for_matching(phrase)) for phrase in no_words):
         return Intent.CONFIRM_NO
-    if any(_contains(norm, phrase) for phrase in _YES):
+    if any(_contains(norm, normalize_for_matching(phrase)) for phrase in yes_words):
         return Intent.CONFIRM_YES
     return None
 

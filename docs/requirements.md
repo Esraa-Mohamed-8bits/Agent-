@@ -17,25 +17,25 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-03 | Transcribe spoken Arabic (STT) | §5A | 2 | WER on recorded test set | 🟨 (Groq Whisper client + tests with mocked HTTP; real WER pending a working key) |
 | F-04 | Support Egyptian Arabic dialect | §2, §5A | 2/6 | Egyptian subset WER + dialect text cases | ⬜ |
 | F-05 | Support Modern Standard Arabic (MSA) | §2 | 2/6 | MSA subset WER + response-style tests | ⬜ |
-| F-06 | Generate relevant Arabic responses (LLM) | §2, §5B | 2 | Relevance rubric on scripted dialogues | 🟨 (Claude streaming agent implemented; real-model evaluation pending API key) |
+| F-06 | Generate relevant Arabic responses (LLM) | §2, §5B | 2 | Relevance rubric on scripted dialogues | ✅ live (Groq Qwen through the full workflow; docs/benchmarks.md) |
 | F-07 | Convert responses to spoken Arabic (TTS) | §2 | 4 | Audio produced, duration > 0, MOS listening sheet | ⬜ |
 | F-08 | Male **and** female Arabic voices, selectable | §5E | 4 | API test per voice + preview endpoint | ⬜ |
 | F-09 | Voice persists for whole session; changeable | §5E | 4/5 | Session test: set voice → N turns → same voice | ⬜ |
 | F-10 | Voice preview | §5E | 4 | `GET /api/v1/voices/{id}/preview` returns audio | ⬜ |
-| F-11 | Follow-up questions / multi-turn context | §5A, §5B | 2 | Context-retention test suite | ✅ simulated (scripted-LLM context tests); real-model check pending |
+| F-11 | Follow-up questions / multi-turn context | §5A, §5B | 2 | Context-retention test suite | ✅ live (memory turn passed on Qwen) + simulated tests |
 | F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (WS `interrupt` cancels the LLM stream; tested) |
 | F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ⬜ |
 | F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ⬜ |
-| F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | 🟨 (persona, KB, tools implemented; dialogue evaluation in Phase 6) |
-| F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | 🟨 (prompt grounding + KB-only rule; out-of-KB tests in Phase 6) |
-| F-17 | Escalation to human for complex/sensitive issues | §5B, §6 | 2 | Escalation test cases + escalation record created | ✅ simulated (escalate tool → ticket stored; Telegram staff alert in Phase 3) |
+| F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | 🟨 (7/7 scripted checks live on Qwen; broader evaluation in Phase 6) |
+| F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | 🟨 (out-of-KB turn passed live; no-false-action-claims fixed; Phase 6 set) |
+| F-17 | Escalation to human for complex/sensitive issues | §5B, §6 | 2 | Escalation test cases + escalation record created | ✅ (ticket stored + Telegram staff alert in background; mocked tests; live alert pending bot token) |
 | F-18 | Structured system prompt (persona, style, limits); default friendly Egyptian Arabic, MSA on request | §5B | 2 | Prompt file reviewed + style tests | ✅ (`app/agents/prompts.py`) |
 | F-19 | Intent classification | §6 | 2 | Labelled intent test set, accuracy | ✅ rule layer (27 test cases EG/MSA/EN); LLM tool selection evaluated in Phase 6 |
-| F-20 | Send emails: confirmations, notifications, summaries | §5C | 3 | Mocked unit tests + **real** send test (marked) | ⬜ |
+| F-20 | Send emails: confirmations, notifications, summaries | §5C | 3 | Mocked unit tests + **real** send test (marked) | 🟨 (Gmail API + SMTP senders, mocked tests; real send pending your Gmail credentials) |
 | F-21 | Email recipient validation | §5C | 3 | Unit tests | ✅ (email-validator in tool input validation) |
 | F-22 | User confirmation before any external email | §5C | 3 | Agent test: no send without confirm | ✅ simulated (propose → confirm flow; no send without yes) |
-| F-23 | Telegram notifications / updates / summaries via Bot API | §5D | 3 | Mocked tests + **real** send test (marked) | ⬜ |
-| F-24 | Telegram authorization before sending (allow-listed chats + user confirmation) | §5D | 3 | Unit tests | 🟨 (confirmation gate done; chat allow-list in Phase 3) |
+| F-23 | Telegram notifications / updates / summaries via Bot API | §5D | 3 | Mocked tests + **real** send test (marked) | 🟨 (Bot API sender, mocked tests; real send pending your bot token) |
+| F-24 | Telegram authorization before sending (allow-listed chats + user confirmation) | §5D | 3 | Unit tests | ✅ (chat allow-list + customer confirmation + rate limit) |
 | F-25 | Response validation step | §6 | 2 | Unit tests on validator rules | ✅ (`app/agents/validators.py`) |
 | F-26 | Session memory: remembers name, email, order number etc. within a conversation | §5B, §6 | 2 | Context-retention tests | ✅ simulated (`save_customer_info` → profile in graph state) |
 | F-27 | New-conversation button; conversation history list | §7 | 5 | UI + API tests | ⬜ |
@@ -54,8 +54,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | A-05 | `POST /api/v1/conversations/{id}/messages` text → AI response | ✅ |
 | A-06 | `POST /api/v1/tts/synthesize` | ⬜ |
 | A-07 | `GET /api/v1/voices`, `PUT /api/v1/conversations/{id}/voice`, preview | 🟨 (voice selection stored; catalog + preview in Phase 4) |
-| A-08 | `POST /api/v1/integrations/email/send` (requires confirmation token) | ⬜ |
-| A-09 | `POST /api/v1/integrations/telegram/send` | ⬜ |
+| A-08 | `POST /api/v1/integrations/email/send` (requires confirmation token) | ✅ (operator endpoint; disabled unless API_KEY set) |
+| A-09 | `POST /api/v1/integrations/telegram/send` | ✅ (operator endpoint; disabled unless API_KEY set) |
 | A-10 | `GET /api/v1/conversations`, `GET /api/v1/conversations/{id}` history | ✅ |
 | A-11 | `WS /ws/conversations/{id}` real-time voice channel | ✅ (text, audio, interrupt, confirm; audio frames out in Phase 4) |
 | A-12 | Pydantic schemas, validation, correct status codes, exception handlers | ✅ |

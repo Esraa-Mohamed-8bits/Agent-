@@ -74,3 +74,12 @@ def client(make_client):
     from tests.fakes import ScriptedLLM
 
     return make_client(ScriptedLLM())
+
+
+@pytest.fixture(autouse=True)
+def _reset_demo_orders():
+    from app.agents.knowledge import reset_demo_orders
+
+    reset_demo_orders()
+    yield
+    reset_demo_orders()

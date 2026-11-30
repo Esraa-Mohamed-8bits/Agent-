@@ -52,3 +52,40 @@ def test_classify_intent(text, expected):
 )
 def test_classify_confirmation(text, expected):
     assert classify_confirmation(text) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("أيوه ألغيه", Intent.CONFIRM_YES),
+    ("ألغيه", Intent.CONFIRM_YES),
+    ("تمام", Intent.CONFIRM_YES),
+    ("لا خليه", Intent.CONFIRM_NO),
+    ("لأ مش عايز ألغيه", Intent.CONFIRM_NO),
+])
+def test_confirmation_when_pending_action_is_a_cancellation(text, expected):
+    assert classify_confirmation(text, "cancel_order") == expected
+
+
+def test_cancel_word_still_means_no_for_messages():
+    assert classify_confirmation("ألغيه", "email") == Intent.CONFIRM_NO
+
+
+async def test_graph_uses_action_kind_for_confirmation():
+    from langgraph.checkpoint.memory import InMemorySaver
+
+    from app.agents.graph import AgentDeps, build_graph
+    from app.agents.knowledge import lookup_order
+    from app.integrations.actions import ActionExecutor
+    from app.integrations.orders import OrderCancellationHandler
+    from tests.fakes import ScriptedLLM, text_reply, tool_call
+
+    deps = AgentDeps(
+        llm=ScriptedLLM(tool_call("propose_order_cancellation", {"order_id": "NV-10567"}),
+                        text_reply("ألغيه؟")),
+        actions=ActionExecutor({"cancel_order": OrderCancellationHandler()}),
+    )
+    graph = build_graph(InMemorySaver())
+    config = {"configurable": {"thread_id": "t", "deps": deps}}
+    for text in ("ينفع ألغي NV-10567؟", "أيوه ألغيه"):
+        async for _ in graph.astream({"user_text": text}, config, stream_mode="custom"):
+            pass
+    assert lookup_order("NV-10567")["status"] == "اتلغى"

@@ -13,6 +13,7 @@ from typing import Any, Protocol
 
 from app.core.errors import ActionNotAuthorizedError, NeurovaError, ServiceNotConfiguredError
 from app.core.logging import log_event
+from app.integrations.policy import OutboundPolicy
 
 logger = logging.getLogger(__name__)
 
@@ -33,9 +34,19 @@ class AuditSink(Protocol):
 
 
 class ActionExecutor:
-    def __init__(self, senders: dict[str, Sender], audit: AuditSink | None = None) -> None:
+    def __init__(
+        self,
+        senders: dict[str, Sender],
+        audit: AuditSink | None = None,
+        policy: OutboundPolicy | None = None,
+    ) -> None:
         self._senders = senders
         self._audit = audit
+        self._policy = policy
+
+    @property
+    def configured(self) -> dict[str, bool]:
+        return {kind: kind in self._senders for kind in ("email", "telegram")}
 
     async def execute(
         self, action: dict[str, Any], profile: dict[str, Any], conversation_id: str | None = None
@@ -45,6 +56,8 @@ class ActionExecutor:
         try:
             if sender is None:
                 raise ServiceNotConfiguredError(f"{kind} integration is not configured")
+            if self._policy is not None and kind in ("email", "telegram"):
+                self._policy.check_rate(conversation_id)
             result = await sender.send(action.get("payload", {}), profile)
             status = result.get("status", "sent")
             detail = result.get("message_id")
@@ -65,7 +78,7 @@ class ActionExecutor:
         log_event(
             logger,
             "action_executed",
-            logging.INFO if status == "sent" else logging.WARNING,
+            logging.INFO if status in ("sent", "done") else logging.WARNING,
             kind=action.get("kind"),
             action_id=action.get("id"),
             status=status,

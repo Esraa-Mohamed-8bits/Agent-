@@ -5,8 +5,9 @@ Modern Standard Arabic**. You talk to it; it listens, understands, answers in
 natural spoken Arabic (male or female voice), remembers the conversation,
 and can send confirmed emails and Telegram notifications on your behalf.
 
-> **Project status: Phase 2 (backend core) implemented and tested with simulated
-> models; real-model runs pending API keys.** Phase 1: analysis + foundation.
+> **Project status:** Phase 1 (analysis), Phase 2 (agent backend) and Phase 3
+> (Gmail / Telegram integrations) are implemented. The agent runs live on **Groq's
+> free tier**. Real email/Telegram sends await credentials. Next: Phase 4 (voices).
 > See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
 > [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
 
@@ -23,7 +24,7 @@ Full design, technology comparison and latency plan: [`docs/architecture.md`](do
 | Layer | Technology |
 |---|---|
 | Backend | Python, FastAPI, Pydantic v2, Uvicorn, WebSockets |
-| Agent | LangGraph + Anthropic Claude (official SDK) with tool use |
+| Agent | LangGraph + Groq free tier (`qwen/qwen3.8-27b`, measured choice) with tool use; Claude optional |
 | STT | Groq Whisper large-v3 (default) · Azure ar-EG · faster-whisper (offline) |
 | TTS | Azure Neural ar-EG (default) · ElevenLabs · edge-tts (dev) |
 | VAD | Silero VAD (browser, ONNX) |
@@ -39,6 +40,9 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
 cd backend && uvicorn app.main:app --reload
 ```
+
+Configuration (free Groq key, Gmail, Telegram): [`docs/setup.md`](docs/setup.md).
+Measured results: [`docs/benchmarks.md`](docs/benchmarks.md).
 
 Open <http://localhost:8000/docs> for the Swagger UI. `GET /health/ready`
 shows which external services are configured. API reference:

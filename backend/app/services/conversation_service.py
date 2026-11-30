@@ -22,6 +22,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from app.agents.graph import ActionExecutor, AgentDeps, build_graph
 from app.agents.llm import LLM
+from app.agents.tools import EscalationSink
 from app.core.config import Settings
 from app.core.errors import NeurovaError, NotFoundError
 from app.core.logging import log_event
@@ -58,6 +59,7 @@ class ConversationService:
         llm: LLM,
         actions: ActionExecutor,
         latency_stats: lt.LatencyStats,
+        escalations: EscalationSink | None = None,
     ) -> None:
         self.settings = settings
         self.store = store
@@ -67,7 +69,7 @@ class ConversationService:
         self.deps = AgentDeps(
             llm=llm,
             actions=actions,
-            escalations=store,
+            escalations=escalations or store,
             history_max_turns=settings.history_max_turns,
         )
         self.graph = build_graph(InMemorySaver())

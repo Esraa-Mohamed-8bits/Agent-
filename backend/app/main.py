@@ -13,12 +13,12 @@ from app import __version__
 from app.agents.graph import ActionExecutor as ActionExecutorProtocol
 from app.agents.groq_llm import GroqLLM
 from app.agents.llm import LLM, ClaudeLLM
-from app.api.routes import conversations, health, stt, ws
+from app.api.routes import conversations, health, integrations, stt, ws
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, log_event
 from app.core.security import SlidingWindowLimiter
-from app.integrations.actions import ActionExecutor
+from app.integrations.factory import build_integrations
 from app.memory.store import ConversationStore
 from app.services.conversation_service import ConversationService
 from app.speech.stt import STTProvider, create_stt_provider
@@ -48,13 +48,15 @@ def create_app(
         real_stt = stt_provider or create_stt_provider(settings)
         app.state.latency_stats = LatencyStats()
         app.state.turn_limiter = SlidingWindowLimiter(settings.rate_limit_turns_per_minute, 60.0)
+        app.state.integrations = build_integrations(settings, store)
         app.state.service = ConversationService(
             settings=settings,
             store=store,
             stt=real_stt,
             llm=real_llm,
-            actions=actions or ActionExecutor(senders={}, audit=store),
+            actions=actions or app.state.integrations.actions,
             latency_stats=app.state.latency_stats,
+            escalations=app.state.integrations.escalations,
         )
         log_event(
             logger,
@@ -68,6 +70,7 @@ def create_app(
             stt_provider=settings.stt_provider,
             tts_provider=settings.tts_provider,
             services=settings.configured_services(),
+            integrations=app.state.integrations.actions.configured,
         )
         try:
             yield
@@ -75,6 +78,7 @@ def create_app(
             if hasattr(real_llm, "aclose"):
                 await real_llm.aclose()
             await real_stt.aclose()
+            await app.state.integrations.aclose()
             await store.close()
             log_event(logger, "shutdown")
 
@@ -99,6 +103,7 @@ def create_app(
     app.include_router(health.router)
     app.include_router(conversations.router)
     app.include_router(stt.router)
+    app.include_router(integrations.router)
     app.include_router(ws.router)
     return app
 

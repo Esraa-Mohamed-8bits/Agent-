@@ -20,7 +20,7 @@ from typing import Any, Literal, Protocol
 from email_validator import EmailNotValidError, validate_email
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
-from app.agents.knowledge import lookup_order, normalize_order_id
+from app.agents.knowledge import cancellation_check, lookup_order, normalize_order_id
 from app.core.logging import log_event
 
 logger = logging.getLogger(__name__)
@@ -83,6 +83,11 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "message": {"type": "string"},
             "kind": {"type": "string", "enum": ["update", "notification", "summary", "other"]},
         },
+    ),
+    _tool(
+        "propose_order_cancellation",
+        "Prepare (not perform) cancelling an order; the customer confirms before it happens.",
+        {"order_id": {"type": "string"}},
     ),
     _tool(
         "escalate_to_human",
@@ -224,6 +229,30 @@ async def run_tool(
                     "instruction": "Ask the customer to confirm sending this Telegram message.",
                 },
                 pending_action=action,
+            )
+
+        if name == "propose_order_cancellation":
+            args = LookupOrderInput.model_validate(raw_input)
+            check = cancellation_check(args.order_id)
+            if not check["cancellable"]:
+                return ToolOutcome(
+                    {
+                        **check,
+                        "instruction": "Explain why it cannot be cancelled now and what the "
+                        "customer can do instead.",
+                    }
+                )
+            action = _pending("cancel_order", {"order_id": check["order_id"]})
+            return ToolOutcome(
+                {
+                    "status": "awaiting_customer_confirmation",
+                    "action_id": action["id"],
+                    "order_id": check["order_id"],
+                    "instruction": "Ask the customer to confirm the cancellation. Do not say it "
+                    "is cancelled until the system confirms.",
+                },
+                pending_action=action,
+                profile_update={"order_id": check["order_id"]},
             )
 
         if name == "escalate_to_human":

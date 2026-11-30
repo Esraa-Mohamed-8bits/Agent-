@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from typing import Any
 
@@ -25,6 +26,44 @@ from app.core.logging import log_event
 logger = logging.getLogger(__name__)
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+# Some models occasionally continue a spoken answer with a raw JSON fragment
+# (an imitation tool call), e.g. "...قول لي.\n\n{ \"name\": null". Text from a
+# line that starts with "{" or "[" onward is never forwarded to speech.
+_JSON_TAIL_RE = re.compile(r"(?:^|\n)[ \t]*[{\[]")
+
+
+class SpeechTextGuard:
+    """Forwards streamed text until a JSON-looking line starts, then drops the rest."""
+
+    def __init__(self) -> None:
+        self._raw = ""  # everything accepted so far (newlines included)
+        self._forwarded = 0  # how much of _raw has been passed on
+        self.truncated = False
+
+    @property
+    def text(self) -> str:
+        return self._raw.strip()
+
+    def accept(self, delta: str) -> str:
+        if self.truncated:
+            return ""
+        raw = self._raw + delta
+        match = _JSON_TAIL_RE.search(raw)
+        if match:
+            self.truncated = True
+            raw = raw[: match.start()].rstrip()
+            limit = len(raw)
+        else:
+            # Hold back a trailing "newline + whitespace": the next delta may open a JSON line.
+            last_newline = raw.rfind("\n")
+            held = last_newline != -1 and not raw[last_newline:].strip()
+            limit = last_newline if held else len(raw)
+        out = raw[self._forwarded : limit] if limit > self._forwarded else ""
+        self._forwarded = max(self._forwarded, limit)
+        self._raw = raw
+        return out
+
 
 _FINISH_TO_STOP = {
     "stop": "end_turn",
@@ -181,7 +220,7 @@ class GroqLLM:
         on_text: TextCallback,
     ) -> LLMResult:
         body = self.build_request(messages, tools, model)
-        parts: list[str] = []
+        guard = SpeechTextGuard()
         calls: dict[int, dict[str, str]] = {}
         finish: str | None = None
         usage: dict[str, Any] = {}
@@ -203,8 +242,9 @@ class GroqLLM:
                     for choice in chunk.get("choices", []):
                         delta = choice.get("delta", {})
                         if delta.get("content"):
-                            parts.append(delta["content"])
-                            await on_text(delta["content"])
+                            forwarded = guard.accept(delta["content"])
+                            if forwarded:
+                                await on_text(forwarded)
                         for call in delta.get("tool_calls") or []:
                             slot = calls.setdefault(
                                 call["index"], {"id": "", "name": "", "args": ""}
@@ -220,7 +260,9 @@ class GroqLLM:
             raise ExternalServiceError("LLM stream returned malformed data") from exc
 
         content: list[dict[str, Any]] = []
-        text = "".join(parts)
+        text = guard.text.strip()
+        if guard.truncated:
+            log_event(logger, "llm_json_tail_dropped", logging.WARNING, model=model)
         if text:
             content.append({"type": "text", "text": text})
         for index in sorted(calls):
