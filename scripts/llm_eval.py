@@ -34,7 +34,12 @@ SCRIPT = [
         "mentions 75 EGP",
         lambda r, t: "75" in r or "٧٥" in r,
     ),
-    ("b", "عايز أعرف الأوردر NV-10234 فين", "calls lookup_order", lambda r, t: "lookup_order" in t),
+    (
+        "b",
+        "عايز أعرف الأوردر NV-10234 فين",
+        "calls lookup_order",
+        lambda r, t: "lookup_order" in t,
+    ),
     ("c", "أهلًا، أنا اسمي منى", "greets", lambda r, t: True),
     ("c", "فاكرة اسمي إيه؟", "remembers name", lambda r, t: "منى" in r),
     (

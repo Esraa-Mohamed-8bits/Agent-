@@ -1,0 +1,1202 @@
+[
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg01__ar-EG-SalmaNeural.wav",
+    "id": "eg01",
+    "dialect": "egyptian",
+    "reference": "الشحن للقاهرة بياخد قد إيه؟",
+    "hypothesis": "الشحن للقاهرة بيأت قد إي.",
+    "latency_ms": 588.4,
+    "wer": 0.4
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg01__ar-EG-ShakirNeural.wav",
+    "id": "eg01",
+    "dialect": "egyptian",
+    "reference": "الشحن للقاهرة بياخد قد إيه؟",
+    "hypothesis": "الشحن للقاهرة بيأت قدئه؟",
+    "latency_ms": 202.4,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg02__ar-EG-SalmaNeural.wav",
+    "id": "eg02",
+    "dialect": "egyptian",
+    "reference": "الشحن للمنصورة بكام؟",
+    "hypothesis": "الشحن للمنصورة بكام",
+    "latency_ms": 212.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg02__ar-EG-ShakirNeural.wav",
+    "id": "eg02",
+    "dialect": "egyptian",
+    "reference": "الشحن للمنصورة بكام؟",
+    "hypothesis": "الشحن للمنصورة بكام؟",
+    "latency_ms": 192.8,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg03__ar-EG-SalmaNeural.wav",
+    "id": "eg03",
+    "dialect": "egyptian",
+    "reference": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+    "hypothesis": "لو طلبت بـ 3500 بنيه، هدفع شحن.",
+    "latency_ms": 234.5,
+    "wer": 0.5
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg03__ar-EG-ShakirNeural.wav",
+    "id": "eg03",
+    "dialect": "egyptian",
+    "reference": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+    "hypothesis": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن.",
+    "latency_ms": 197.9,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg04__ar-EG-SalmaNeural.wav",
+    "id": "eg04",
+    "dialect": "egyptian",
+    "reference": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+    "hypothesis": "عايز أرجع سماعة اشتريتها من أسبوع ولسهم فتحتها شش.",
+    "latency_ms": 209.0,
+    "wer": 0.375
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg04__ar-EG-ShakirNeural.wav",
+    "id": "eg04",
+    "dialect": "egyptian",
+    "reference": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+    "hypothesis": "عايز أرجع سماعة اشتريتها من أسبوع والاسم فتحت هاشش.",
+    "latency_ms": 196.8,
+    "wer": 0.375
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg05__ar-EG-SalmaNeural.wav",
+    "id": "eg05",
+    "dialect": "egyptian",
+    "reference": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+    "hypothesis": "الفلوس بترجع إمتت لو رجعت المنتاج.",
+    "latency_ms": 195.2,
+    "wer": 0.3333333333333333
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg05__ar-EG-ShakirNeural.wav",
+    "id": "eg05",
+    "dialect": "egyptian",
+    "reference": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+    "hypothesis": "الفلوس بترجع إمتة لو رجعت المنتج؟",
+    "latency_ms": 364.0,
+    "wer": 0.16666666666666666
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg06__ar-EG-SalmaNeural.wav",
+    "id": "eg06",
+    "dialect": "egyptian",
+    "reference": "الموبايل جالي فيه عيب من تالت يوم",
+    "hypothesis": "الموب الجال فيه عيب من ثالث يوم.",
+    "latency_ms": 253.6,
+    "wer": 0.42857142857142855
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg06__ar-EG-ShakirNeural.wav",
+    "id": "eg06",
+    "dialect": "egyptian",
+    "reference": "الموبايل جالي فيه عيب من تالت يوم",
+    "hypothesis": "الموب الجال فيه عيب من ثالث يوم.",
+    "latency_ms": 192.9,
+    "wer": 0.42857142857142855
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg07__ar-EG-SalmaNeural.wav",
+    "id": "eg07",
+    "dialect": "egyptian",
+    "reference": "الضمان على اللابتوب كام سنة؟",
+    "hypothesis": "الضمان على اللابتوب كم سنة؟",
+    "latency_ms": 187.6,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg07__ar-EG-ShakirNeural.wav",
+    "id": "eg07",
+    "dialect": "egyptian",
+    "reference": "الضمان على اللابتوب كام سنة؟",
+    "hypothesis": "الضمان على اللابتوب كم سنة؟",
+    "latency_ms": 197.9,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg08__ar-EG-SalmaNeural.wav",
+    "id": "eg08",
+    "dialect": "egyptian",
+    "reference": "الشاحن عليه ضمان قد إيه؟",
+    "hypothesis": "الشاحن عليه ضمان قدئي.",
+    "latency_ms": 189.2,
+    "wer": 0.4
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg08__ar-EG-ShakirNeural.wav",
+    "id": "eg08",
+    "dialect": "egyptian",
+    "reference": "الشاحن عليه ضمان قد إيه؟",
+    "hypothesis": "الشاحن عليه ضمان قد إيه؟",
+    "latency_ms": 542.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg09__ar-EG-SalmaNeural.wav",
+    "id": "eg09",
+    "dialect": "egyptian",
+    "reference": "ينفع أدفع كاش عند الاستلام؟",
+    "hypothesis": "ينفع أدفع كاش عند الاستلام.",
+    "latency_ms": 299.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg09__ar-EG-ShakirNeural.wav",
+    "id": "eg09",
+    "dialect": "egyptian",
+    "reference": "ينفع أدفع كاش عند الاستلام؟",
+    "hypothesis": "ينفع أدفع كاش عند الاستلام؟",
+    "latency_ms": 348.9,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg10__ar-EG-SalmaNeural.wav",
+    "id": "eg10",
+    "dialect": "egyptian",
+    "reference": "عندكم تقسيط من غير فوايد؟",
+    "hypothesis": "عندكم تقسيط من غير فوائد.",
+    "latency_ms": 191.8,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg10__ar-EG-ShakirNeural.wav",
+    "id": "eg10",
+    "dialect": "egyptian",
+    "reference": "عندكم تقسيط من غير فوايد؟",
+    "hypothesis": "عندكم تقسيط من غير فوايد؟",
+    "latency_ms": 224.9,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg11__ar-EG-SalmaNeural.wav",
+    "id": "eg11",
+    "dialect": "egyptian",
+    "reference": "الأوردر NV-10234 وصل فين؟",
+    "hypothesis": "الأوردر أن في شرطة الواحد صفر إثنان ثلاث أربعة وصل فين؟",
+    "latency_ms": 293.3,
+    "wer": 1.6
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg11__ar-EG-ShakirNeural.wav",
+    "id": "eg11",
+    "dialect": "egyptian",
+    "reference": "الأوردر NV-10234 وصل فين؟",
+    "hypothesis": "الأوردر إن في شرطة 1-0234 وصل فين؟",
+    "latency_ms": 205.2,
+    "wer": 1.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg12__ar-EG-SalmaNeural.wav",
+    "id": "eg12",
+    "dialect": "egyptian",
+    "reference": "عايز ألغي الأوردر NV-10567",
+    "hypothesis": "عايز ألغي الأوردر أن في شرطة الواحد 7567.",
+    "latency_ms": 208.9,
+    "wer": 1.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg12__ar-EG-ShakirNeural.wav",
+    "id": "eg12",
+    "dialect": "egyptian",
+    "reference": "عايز ألغي الأوردر NV-10567",
+    "hypothesis": "عايز ألغي الأوردر إن في شرطة 10567.",
+    "latency_ms": 272.6,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg13__ar-EG-SalmaNeural.wav",
+    "id": "eg13",
+    "dialect": "egyptian",
+    "reference": "مواعيد خدمة العملاء إيه؟",
+    "hypothesis": "مواعيد خدمة العملاء",
+    "latency_ms": 247.8,
+    "wer": 0.25
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg13__ar-EG-ShakirNeural.wav",
+    "id": "eg13",
+    "dialect": "egyptian",
+    "reference": "مواعيد خدمة العملاء إيه؟",
+    "hypothesis": "مواعيد خدمة العملاء؟",
+    "latency_ms": 187.7,
+    "wer": 0.25
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg14__ar-EG-SalmaNeural.wav",
+    "id": "eg14",
+    "dialect": "egyptian",
+    "reference": "عندكم فرع في إسكندرية؟",
+    "hypothesis": "عندكم فرع في اسكندرية.",
+    "latency_ms": 192.7,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg14__ar-EG-ShakirNeural.wav",
+    "id": "eg14",
+    "dialect": "egyptian",
+    "reference": "عندكم فرع في إسكندرية؟",
+    "hypothesis": "عندكم فرع في اسكندرية؟",
+    "latency_ms": 314.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg15__ar-EG-SalmaNeural.wav",
+    "id": "eg15",
+    "dialect": "egyptian",
+    "reference": "أنا عايز أكلم موظف بني آدم لو سمحت",
+    "hypothesis": "أنا عايز أكلم موظف بني آدم لو سمحت.",
+    "latency_ms": 577.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg15__ar-EG-ShakirNeural.wav",
+    "id": "eg15",
+    "dialect": "egyptian",
+    "reference": "أنا عايز أكلم موظف بني آدم لو سمحت",
+    "hypothesis": "أنا عايز أكلم موظف بني آدم لو سمح.",
+    "latency_ms": 270.2,
+    "wer": 0.125
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg16__ar-EG-SalmaNeural.wav",
+    "id": "eg16",
+    "dialect": "egyptian",
+    "reference": "الفلوس اتخصمت مني مرتين ومحدش بيرد",
+    "hypothesis": "الفلوس اتخصمت مني مرتين ومحدش بيرد.",
+    "latency_ms": 197.7,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg16__ar-EG-ShakirNeural.wav",
+    "id": "eg16",
+    "dialect": "egyptian",
+    "reference": "الفلوس اتخصمت مني مرتين ومحدش بيرد",
+    "hypothesis": "الفلوس اتخصمت مني مرتين ومحدش بيرد.",
+    "latency_ms": 198.6,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg17__ar-EG-SalmaNeural.wav",
+    "id": "eg17",
+    "dialect": "egyptian",
+    "reference": "عندكم آيفون سبعتاشر برو بكام؟",
+    "hypothesis": "عندكم آيفون 17 برو بي كام",
+    "latency_ms": 235.8,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg17__ar-EG-ShakirNeural.wav",
+    "id": "eg17",
+    "dialect": "egyptian",
+    "reference": "عندكم آيفون سبعتاشر برو بكام؟",
+    "hypothesis": "عندكم آيفون 17 بروبيكام؟",
+    "latency_ms": 189.8,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg18__ar-EG-SalmaNeural.wav",
+    "id": "eg18",
+    "dialect": "egyptian",
+    "reference": "ابعتلي تفاصيل طلبي على الإيميل",
+    "hypothesis": "ابعتني تفاصيل طلبي على الإيميل.",
+    "latency_ms": 200.8,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "eg18__ar-EG-ShakirNeural.wav",
+    "id": "eg18",
+    "dialect": "egyptian",
+    "reference": "ابعتلي تفاصيل طلبي على الإيميل",
+    "hypothesis": "ابعث لي تفاصيل طلبي على الإيميل.",
+    "latency_ms": 913.1,
+    "wer": 0.4
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms01__ar-EG-SalmaNeural.wav",
+    "id": "ms01",
+    "dialect": "msa",
+    "reference": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "hypothesis": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "latency_ms": 321.1,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms01__ar-EG-ShakirNeural.wav",
+    "id": "ms01",
+    "dialect": "msa",
+    "reference": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "hypothesis": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "latency_ms": 325.1,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms02__ar-EG-SalmaNeural.wav",
+    "id": "ms02",
+    "dialect": "msa",
+    "reference": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "hypothesis": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "latency_ms": 324.2,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms02__ar-EG-ShakirNeural.wav",
+    "id": "ms02",
+    "dialect": "msa",
+    "reference": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "hypothesis": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "latency_ms": 269.6,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms03__ar-EG-SalmaNeural.wav",
+    "id": "ms03",
+    "dialect": "msa",
+    "reference": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+    "hypothesis": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+    "latency_ms": 535.5,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms03__ar-EG-ShakirNeural.wav",
+    "id": "ms03",
+    "dialect": "msa",
+    "reference": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+    "hypothesis": "هل يمكن استرجاع منتج بعد فتح العلبة؟",
+    "latency_ms": 194.4,
+    "wer": 0.14285714285714285
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms04__ar-EG-SalmaNeural.wav",
+    "id": "ms04",
+    "dialect": "msa",
+    "reference": "ما هي طرق الدفع المتاحة لديكم؟",
+    "hypothesis": "ما هي طرق الدفع المتاحة لديكم؟",
+    "latency_ms": 199.0,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms04__ar-EG-ShakirNeural.wav",
+    "id": "ms04",
+    "dialect": "msa",
+    "reference": "ما هي طرق الدفع المتاحة لديكم؟",
+    "hypothesis": "ما هي طرق الدفع المتاحة لديكم؟",
+    "latency_ms": 377.7,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms05__ar-EG-SalmaNeural.wav",
+    "id": "ms05",
+    "dialect": "msa",
+    "reference": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "hypothesis": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "latency_ms": 397.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms05__ar-EG-ShakirNeural.wav",
+    "id": "ms05",
+    "dialect": "msa",
+    "reference": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "hypothesis": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "latency_ms": 268.8,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms06__ar-EG-SalmaNeural.wav",
+    "id": "ms06",
+    "dialect": "msa",
+    "reference": "أريد معرفة حالة الطلب NV-10891",
+    "hypothesis": "أريد معرفة حالة الطلب تنفي شرطة 1-0891.",
+    "latency_ms": 259.3,
+    "wer": 0.6666666666666666
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms06__ar-EG-ShakirNeural.wav",
+    "id": "ms06",
+    "dialect": "msa",
+    "reference": "أريد معرفة حالة الطلب NV-10891",
+    "hypothesis": "أريد معرفة حالة الطلب في شرطة 10891.",
+    "latency_ms": 250.6,
+    "wer": 0.3333333333333333
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms07__ar-EG-SalmaNeural.wav",
+    "id": "ms07",
+    "dialect": "msa",
+    "reference": "هل يمكن إلغاء الطلب NV-10234؟",
+    "hypothesis": "هل يمكن إلغاء الطلب أن في شرطة 1-0234؟",
+    "latency_ms": 457.9,
+    "wer": 0.8333333333333334
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms07__ar-EG-ShakirNeural.wav",
+    "id": "ms07",
+    "dialect": "msa",
+    "reference": "هل يمكن إلغاء الطلب NV-10234؟",
+    "hypothesis": "هل يمكن لغاء الطلباء في شرطة 1-0234؟",
+    "latency_ms": 305.9,
+    "wer": 1.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms08__ar-EG-SalmaNeural.wav",
+    "id": "ms08",
+    "dialect": "msa",
+    "reference": "هل يشمل الضمان كسر الشاشة؟",
+    "hypothesis": "هل يشمل الضمان كسر الشاشة؟",
+    "latency_ms": 214.1,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms08__ar-EG-ShakirNeural.wav",
+    "id": "ms08",
+    "dialect": "msa",
+    "reference": "هل يشمل الضمان كسر الشاشة؟",
+    "hypothesis": "هل يشمل الضمان كسر الشاشة؟",
+    "latency_ms": 199.6,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms09__ar-EG-SalmaNeural.wav",
+    "id": "ms09",
+    "dialect": "msa",
+    "reference": "أود تغيير عنوان التوصيل للطلب NV-10567",
+    "hypothesis": "أود تغيير عنوان التوصيل للطلب أن في شرطة 1-0567.",
+    "latency_ms": 210.0,
+    "wer": 0.7142857142857143
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms09__ar-EG-ShakirNeural.wav",
+    "id": "ms09",
+    "dialect": "msa",
+    "reference": "أود تغيير عنوان التوصيل للطلب NV-10567",
+    "hypothesis": "أود تغيير عنوان توصيل للطلب في شرطة 10567.",
+    "latency_ms": 189.0,
+    "wer": 0.42857142857142855
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms10__ar-EG-SalmaNeural.wav",
+    "id": "ms10",
+    "dialect": "msa",
+    "reference": "أريد تقديم شكوى بخصوص مندوب التوصيل",
+    "hypothesis": "أريد تقديم شكوى بخصوص مندوب التوصيل.",
+    "latency_ms": 287.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms10__ar-EG-ShakirNeural.wav",
+    "id": "ms10",
+    "dialect": "msa",
+    "reference": "أريد تقديم شكوى بخصوص مندوب التوصيل",
+    "hypothesis": "أريد تقديم شكوى بخصوص منذوب التوصيل.",
+    "latency_ms": 303.2,
+    "wer": 0.16666666666666666
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms11__ar-EG-SalmaNeural.wav",
+    "id": "ms11",
+    "dialect": "msa",
+    "reference": "ما هي مواعيد عمل خدمة العملاء؟",
+    "hypothesis": "ما هي موعيد عمل خدمة العملان؟",
+    "latency_ms": 243.6,
+    "wer": 0.3333333333333333
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms11__ar-EG-ShakirNeural.wav",
+    "id": "ms11",
+    "dialect": "msa",
+    "reference": "ما هي مواعيد عمل خدمة العملاء؟",
+    "hypothesis": "ما هي موعيد عمل خدمة العملاء؟",
+    "latency_ms": 210.7,
+    "wer": 0.16666666666666666
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms12__ar-EG-SalmaNeural.wav",
+    "id": "ms12",
+    "dialect": "msa",
+    "reference": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "hypothesis": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "latency_ms": 600.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3-turbo",
+    "clip": "ms12__ar-EG-ShakirNeural.wav",
+    "id": "ms12",
+    "dialect": "msa",
+    "reference": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "hypothesis": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "latency_ms": 201.9,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg01__ar-EG-SalmaNeural.wav",
+    "id": "eg01",
+    "dialect": "egyptian",
+    "reference": "الشحن للقاهرة بياخد قد إيه؟",
+    "hypothesis": "الشحن للقاهرة بيأت قد إيه؟",
+    "latency_ms": 233.4,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg01__ar-EG-ShakirNeural.wav",
+    "id": "eg01",
+    "dialect": "egyptian",
+    "reference": "الشحن للقاهرة بياخد قد إيه؟",
+    "hypothesis": "الشحن للقاهرة بيأت قد إيه؟",
+    "latency_ms": 234.6,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg02__ar-EG-SalmaNeural.wav",
+    "id": "eg02",
+    "dialect": "egyptian",
+    "reference": "الشحن للمنصورة بكام؟",
+    "hypothesis": "الشحن للمنصورة بكام",
+    "latency_ms": 228.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg02__ar-EG-ShakirNeural.wav",
+    "id": "eg02",
+    "dialect": "egyptian",
+    "reference": "الشحن للمنصورة بكام؟",
+    "hypothesis": "الشحن للمنصورة بكام؟",
+    "latency_ms": 228.1,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg03__ar-EG-SalmaNeural.wav",
+    "id": "eg03",
+    "dialect": "egyptian",
+    "reference": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+    "hypothesis": "لو طلبت 3500 بنيه هدفع شحن.",
+    "latency_ms": 261.0,
+    "wer": 0.5
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg03__ar-EG-ShakirNeural.wav",
+    "id": "eg03",
+    "dialect": "egyptian",
+    "reference": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+    "hypothesis": "لو طلبت 3500 جنيه هدفع شحن.",
+    "latency_ms": 237.0,
+    "wer": 0.375
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg04__ar-EG-SalmaNeural.wav",
+    "id": "eg04",
+    "dialect": "egyptian",
+    "reference": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+    "hypothesis": "عايز أرجع سماعة اشتريتها من أسبوع ولسهم فتحتها شش.",
+    "latency_ms": 301.6,
+    "wer": 0.375
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg04__ar-EG-ShakirNeural.wav",
+    "id": "eg04",
+    "dialect": "egyptian",
+    "reference": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+    "hypothesis": "عايز أرجع سماعة اشتريتها من أسبوع ولس مفتحتها شش.",
+    "latency_ms": 338.3,
+    "wer": 0.375
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg05__ar-EG-SalmaNeural.wav",
+    "id": "eg05",
+    "dialect": "egyptian",
+    "reference": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+    "hypothesis": "الفلوس بترجع إمتت لو رجعت المنتجة.",
+    "latency_ms": 243.5,
+    "wer": 0.3333333333333333
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg05__ar-EG-ShakirNeural.wav",
+    "id": "eg05",
+    "dialect": "egyptian",
+    "reference": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+    "hypothesis": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+    "latency_ms": 229.6,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg06__ar-EG-SalmaNeural.wav",
+    "id": "eg06",
+    "dialect": "egyptian",
+    "reference": "الموبايل جالي فيه عيب من تالت يوم",
+    "hypothesis": "أي الموب الجالي فيه عيب من ثالث يوم.",
+    "latency_ms": 229.0,
+    "wer": 0.5714285714285714
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg06__ar-EG-ShakirNeural.wav",
+    "id": "eg06",
+    "dialect": "egyptian",
+    "reference": "الموبايل جالي فيه عيب من تالت يوم",
+    "hypothesis": "الموبل جال فيه عيب من ثالث يوم.",
+    "latency_ms": 434.9,
+    "wer": 0.42857142857142855
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg07__ar-EG-SalmaNeural.wav",
+    "id": "eg07",
+    "dialect": "egyptian",
+    "reference": "الضمان على اللابتوب كام سنة؟",
+    "hypothesis": "الضمان على اللابتوب كم سنة؟",
+    "latency_ms": 254.9,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg07__ar-EG-ShakirNeural.wav",
+    "id": "eg07",
+    "dialect": "egyptian",
+    "reference": "الضمان على اللابتوب كام سنة؟",
+    "hypothesis": "الضمان على اللابتوب كم سنة؟",
+    "latency_ms": 230.3,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg08__ar-EG-SalmaNeural.wav",
+    "id": "eg08",
+    "dialect": "egyptian",
+    "reference": "الشاحن عليه ضمان قد إيه؟",
+    "hypothesis": "الشاحن عليه ضمان قد إعي.",
+    "latency_ms": 284.6,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg08__ar-EG-ShakirNeural.wav",
+    "id": "eg08",
+    "dialect": "egyptian",
+    "reference": "الشاحن عليه ضمان قد إيه؟",
+    "hypothesis": "الشاحن عليه ضمان قد إيه؟",
+    "latency_ms": 227.0,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg09__ar-EG-SalmaNeural.wav",
+    "id": "eg09",
+    "dialect": "egyptian",
+    "reference": "ينفع أدفع كاش عند الاستلام؟",
+    "hypothesis": "ينفع أدفع كش عند الاستلام؟",
+    "latency_ms": 414.5,
+    "wer": 0.2
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg09__ar-EG-ShakirNeural.wav",
+    "id": "eg09",
+    "dialect": "egyptian",
+    "reference": "ينفع أدفع كاش عند الاستلام؟",
+    "hypothesis": "ينفع أدفعكش عند الاستلام؟",
+    "latency_ms": 229.2,
+    "wer": 0.4
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg10__ar-EG-SalmaNeural.wav",
+    "id": "eg10",
+    "dialect": "egyptian",
+    "reference": "عندكم تقسيط من غير فوايد؟",
+    "hypothesis": "عندكم تقسيط من غير فوائد.",
+    "latency_ms": 236.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg10__ar-EG-ShakirNeural.wav",
+    "id": "eg10",
+    "dialect": "egyptian",
+    "reference": "عندكم تقسيط من غير فوايد؟",
+    "hypothesis": "عندكم تقسيط من غير فوايد؟",
+    "latency_ms": 385.0,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg11__ar-EG-SalmaNeural.wav",
+    "id": "eg11",
+    "dialect": "egyptian",
+    "reference": "الأوردر NV-10234 وصل فين؟",
+    "hypothesis": "الأوردر NV-10234 وصل فين؟",
+    "latency_ms": 300.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg11__ar-EG-ShakirNeural.wav",
+    "id": "eg11",
+    "dialect": "egyptian",
+    "reference": "الأوردر NV-10234 وصل فين؟",
+    "hypothesis": "الأوردر NV-10234 وصل فين؟",
+    "latency_ms": 265.5,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg12__ar-EG-SalmaNeural.wav",
+    "id": "eg12",
+    "dialect": "egyptian",
+    "reference": "عايز ألغي الأوردر NV-10567",
+    "hypothesis": "عايز ألغي الأوردر أن في شرطة الـ 1-0-5-6-7.",
+    "latency_ms": 255.1,
+    "wer": 1.8
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg12__ar-EG-ShakirNeural.wav",
+    "id": "eg12",
+    "dialect": "egyptian",
+    "reference": "عايز ألغي الأوردر NV-10567",
+    "hypothesis": "عايز ألغي الأوردر إن في شرطة 10567.",
+    "latency_ms": 252.4,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg13__ar-EG-SalmaNeural.wav",
+    "id": "eg13",
+    "dialect": "egyptian",
+    "reference": "مواعيد خدمة العملاء إيه؟",
+    "hypothesis": "مواعيد خدمة العملاء",
+    "latency_ms": 217.3,
+    "wer": 0.25
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg13__ar-EG-ShakirNeural.wav",
+    "id": "eg13",
+    "dialect": "egyptian",
+    "reference": "مواعيد خدمة العملاء إيه؟",
+    "hypothesis": "مواعيد خدمة العملاء؟",
+    "latency_ms": 243.8,
+    "wer": 0.25
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg14__ar-EG-SalmaNeural.wav",
+    "id": "eg14",
+    "dialect": "egyptian",
+    "reference": "عندكم فرع في إسكندرية؟",
+    "hypothesis": "عندكم فرع في اسكندرية.",
+    "latency_ms": 235.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg14__ar-EG-ShakirNeural.wav",
+    "id": "eg14",
+    "dialect": "egyptian",
+    "reference": "عندكم فرع في إسكندرية؟",
+    "hypothesis": "عندكم فرع في اسكندرية؟",
+    "latency_ms": 225.7,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg15__ar-EG-SalmaNeural.wav",
+    "id": "eg15",
+    "dialect": "egyptian",
+    "reference": "أنا عايز أكلم موظف بني آدم لو سمحت",
+    "hypothesis": "أنا عايز أكلم موظفي بني آدم لو سمحت.",
+    "latency_ms": 596.1,
+    "wer": 0.125
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg15__ar-EG-ShakirNeural.wav",
+    "id": "eg15",
+    "dialect": "egyptian",
+    "reference": "أنا عايز أكلم موظف بني آدم لو سمحت",
+    "hypothesis": "أنا عايز أكلم موظف بني آدم لو سمحت.",
+    "latency_ms": 236.7,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg16__ar-EG-SalmaNeural.wav",
+    "id": "eg16",
+    "dialect": "egyptian",
+    "reference": "الفلوس اتخصمت مني مرتين ومحدش بيرد",
+    "hypothesis": "الفلوس اتخصمت مني مرتين ومحدش بيرد.",
+    "latency_ms": 244.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg16__ar-EG-ShakirNeural.wav",
+    "id": "eg16",
+    "dialect": "egyptian",
+    "reference": "الفلوس اتخصمت مني مرتين ومحدش بيرد",
+    "hypothesis": "الفلوس اتخصمت مني مرتين ومحدو شبير.",
+    "latency_ms": 245.6,
+    "wer": 0.3333333333333333
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg17__ar-EG-SalmaNeural.wav",
+    "id": "eg17",
+    "dialect": "egyptian",
+    "reference": "عندكم آيفون سبعتاشر برو بكام؟",
+    "hypothesis": "عندكم آيفون 17 بروبي كام.",
+    "latency_ms": 247.8,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg17__ar-EG-ShakirNeural.wav",
+    "id": "eg17",
+    "dialect": "egyptian",
+    "reference": "عندكم آيفون سبعتاشر برو بكام؟",
+    "hypothesis": "عندكم آيفون 17 بروبي كام؟",
+    "latency_ms": 223.9,
+    "wer": 0.6
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg18__ar-EG-SalmaNeural.wav",
+    "id": "eg18",
+    "dialect": "egyptian",
+    "reference": "ابعتلي تفاصيل طلبي على الإيميل",
+    "hypothesis": "ابعث لي تفاصيل طلبي على الإيميل.",
+    "latency_ms": 254.9,
+    "wer": 0.4
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "eg18__ar-EG-ShakirNeural.wav",
+    "id": "eg18",
+    "dialect": "egyptian",
+    "reference": "ابعتلي تفاصيل طلبي على الإيميل",
+    "hypothesis": "ابعث لي تفاصيل طلبي على الإيميل.",
+    "latency_ms": 624.0,
+    "wer": 0.4
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms01__ar-EG-SalmaNeural.wav",
+    "id": "ms01",
+    "dialect": "msa",
+    "reference": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "hypothesis": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "latency_ms": 247.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms01__ar-EG-ShakirNeural.wav",
+    "id": "ms01",
+    "dialect": "msa",
+    "reference": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "hypothesis": "كم تستغرق مدة التوصيل إلى أسوان؟",
+    "latency_ms": 252.1,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms02__ar-EG-SalmaNeural.wav",
+    "id": "ms02",
+    "dialect": "msa",
+    "reference": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "hypothesis": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "latency_ms": 235.5,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms02__ar-EG-ShakirNeural.wav",
+    "id": "ms02",
+    "dialect": "msa",
+    "reference": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "hypothesis": "ما هي تكلفة الشحن داخل القاهرة؟",
+    "latency_ms": 246.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms03__ar-EG-SalmaNeural.wav",
+    "id": "ms03",
+    "dialect": "msa",
+    "reference": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+    "hypothesis": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+    "latency_ms": 243.8,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms03__ar-EG-ShakirNeural.wav",
+    "id": "ms03",
+    "dialect": "msa",
+    "reference": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+    "hypothesis": "هل يمكن استرجاع منتج بعد فتح العلبة؟",
+    "latency_ms": 233.0,
+    "wer": 0.14285714285714285
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms04__ar-EG-SalmaNeural.wav",
+    "id": "ms04",
+    "dialect": "msa",
+    "reference": "ما هي طرق الدفع المتاحة لديكم؟",
+    "hypothesis": "ما هي طرق الدفع المتاحة لديكم؟",
+    "latency_ms": 232.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms04__ar-EG-ShakirNeural.wav",
+    "id": "ms04",
+    "dialect": "msa",
+    "reference": "ما هي طرق الدفع المتاحة لديكم؟",
+    "hypothesis": "ما هي طرق الدفع المتاحة لديكم؟",
+    "latency_ms": 353.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms05__ar-EG-SalmaNeural.wav",
+    "id": "ms05",
+    "dialect": "msa",
+    "reference": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "hypothesis": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "latency_ms": 305.5,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms05__ar-EG-ShakirNeural.wav",
+    "id": "ms05",
+    "dialect": "msa",
+    "reference": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "hypothesis": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+    "latency_ms": 251.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms06__ar-EG-SalmaNeural.wav",
+    "id": "ms06",
+    "dialect": "msa",
+    "reference": "أريد معرفة حالة الطلب NV-10891",
+    "hypothesis": "أريد معرفة حالة الطلب تنفي شرطة 1-08-91.",
+    "latency_ms": 253.4,
+    "wer": 0.8333333333333334
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms06__ar-EG-ShakirNeural.wav",
+    "id": "ms06",
+    "dialect": "msa",
+    "reference": "أريد معرفة حالة الطلب NV-10891",
+    "hypothesis": "أريد معرفة حالة الطلب إن في شرطة 1-08-91.",
+    "latency_ms": 269.6,
+    "wer": 1.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms07__ar-EG-SalmaNeural.wav",
+    "id": "ms07",
+    "dialect": "msa",
+    "reference": "هل يمكن إلغاء الطلب NV-10234؟",
+    "hypothesis": "هل يمكن إلغاء الطلب أن في شرطة 1-0-2-3-4؟",
+    "latency_ms": 259.1,
+    "wer": 1.3333333333333333
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms07__ar-EG-ShakirNeural.wav",
+    "id": "ms07",
+    "dialect": "msa",
+    "reference": "هل يمكن إلغاء الطلب NV-10234؟",
+    "hypothesis": "هل يمكن الغاء الطلب NV-10234؟",
+    "latency_ms": 245.7,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms08__ar-EG-SalmaNeural.wav",
+    "id": "ms08",
+    "dialect": "msa",
+    "reference": "هل يشمل الضمان كسر الشاشة؟",
+    "hypothesis": "هل يشمل الضمان كسر الشاشة؟",
+    "latency_ms": 331.3,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms08__ar-EG-ShakirNeural.wav",
+    "id": "ms08",
+    "dialect": "msa",
+    "reference": "هل يشمل الضمان كسر الشاشة؟",
+    "hypothesis": "هل يشمل الضمان كسر الشاشة؟",
+    "latency_ms": 418.8,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms09__ar-EG-SalmaNeural.wav",
+    "id": "ms09",
+    "dialect": "msa",
+    "reference": "أود تغيير عنوان التوصيل للطلب NV-10567",
+    "hypothesis": "أود تغيير عنوان التوصيل للطلب أن في شرطة 1-0567.",
+    "latency_ms": 262.3,
+    "wer": 0.7142857142857143
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms09__ar-EG-ShakirNeural.wav",
+    "id": "ms09",
+    "dialect": "msa",
+    "reference": "أود تغيير عنوان التوصيل للطلب NV-10567",
+    "hypothesis": "أود تغيير عنوان توصيل للطلب NV شرطة 10567.",
+    "latency_ms": 268.3,
+    "wer": 0.2857142857142857
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms10__ar-EG-SalmaNeural.wav",
+    "id": "ms10",
+    "dialect": "msa",
+    "reference": "أريد تقديم شكوى بخصوص مندوب التوصيل",
+    "hypothesis": "أريد تقديم شكوى بخصوص مندوب التوصيل.",
+    "latency_ms": 241.8,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms10__ar-EG-ShakirNeural.wav",
+    "id": "ms10",
+    "dialect": "msa",
+    "reference": "أريد تقديم شكوى بخصوص مندوب التوصيل",
+    "hypothesis": "أريد تقديم شكوى بخصوص منذوب التوصيل.",
+    "latency_ms": 251.6,
+    "wer": 0.16666666666666666
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms11__ar-EG-SalmaNeural.wav",
+    "id": "ms11",
+    "dialect": "msa",
+    "reference": "ما هي مواعيد عمل خدمة العملاء؟",
+    "hypothesis": "ما هي مواعيد عمل خدمة العملان؟",
+    "latency_ms": 242.4,
+    "wer": 0.16666666666666666
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms11__ar-EG-ShakirNeural.wav",
+    "id": "ms11",
+    "dialect": "msa",
+    "reference": "ما هي مواعيد عمل خدمة العملاء؟",
+    "hypothesis": "ما هي مواعيد عمل خدمة العملاء؟",
+    "latency_ms": 235.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms12__ar-EG-SalmaNeural.wav",
+    "id": "ms12",
+    "dialect": "msa",
+    "reference": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "hypothesis": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "latency_ms": 267.4,
+    "wer": 0.0
+  },
+  {
+    "model": "whisper-large-v3",
+    "clip": "ms12__ar-EG-ShakirNeural.wav",
+    "id": "ms12",
+    "dialect": "msa",
+    "reference": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "hypothesis": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+    "latency_ms": 396.4,
+    "wer": 0.0
+  }
+]

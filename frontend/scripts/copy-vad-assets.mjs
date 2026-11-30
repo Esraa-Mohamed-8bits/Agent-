@@ -21,3 +21,9 @@ for (const file of readdirSync(ortDist)) {
   }
 }
 console.log(`VAD assets copied to public/vad (${count} ONNX Runtime files)`);
+
+// The recorder page (public/recorder.html) reads the evaluation sentences.
+const evalOut = join(root, "public", "eval");
+mkdirSync(evalOut, { recursive: true });
+copyFileSync(join(root, "..", "evaluation", "datasets", "testset.json"), join(evalOut, "testset.json"));
+console.log("Evaluation test set copied to public/eval");

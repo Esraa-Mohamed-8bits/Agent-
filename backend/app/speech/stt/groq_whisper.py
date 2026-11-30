@@ -10,6 +10,7 @@ import httpx
 from app.core.errors import ExternalServiceError, ServiceNotConfiguredError
 from app.core.logging import log_event
 from app.speech.stt.base import DOMAIN_PROMPT, Transcription
+from app.utils.http import KEEPALIVE
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,7 @@ class GroqWhisperSTT:
         self.model = model
         self._api_key = api_key
         self._client = httpx.AsyncClient(
+            limits=KEEPALIVE,
             base_url=base_url,
             timeout=httpx.Timeout(timeout_s, connect=5.0),
             transport=transport,
@@ -78,6 +80,14 @@ class GroqWhisperSTT:
             latency_ms=latency_ms,
             language="ar",
         )
+
+    async def warmup(self) -> None:
+        """Open the TLS connection before the first user turn (best effort)."""
+        if self._api_key:
+            try:
+                await self._client.get("/models")
+            except httpx.HTTPError:
+                pass
 
     async def aclose(self) -> None:
         await self._client.aclose()

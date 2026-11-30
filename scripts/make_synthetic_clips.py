@@ -22,7 +22,10 @@ import edge_tts.communicate as communicate
 SAMPLES = {
     "eg1": ("ar-EG-SalmaNeural", "عايز أعرف الأوردر بتاعي رقم NV-10234 اتأخر ليه؟"),
     "eg2": ("ar-EG-ShakirNeural", "الشحن للإسكندرية بياخد قد إيه وبكام؟"),
-    "msa1": ("ar-SA-HamedNeural", "أريد إلغاء الطلب من فضلك، هل يمكنني استرداد المبلغ؟"),
+    "msa1": (
+        "ar-SA-HamedNeural",
+        "أريد إلغاء الطلب من فضلك، هل يمكنني استرداد المبلغ؟",
+    ),
 }
 
 
@@ -57,4 +60,8 @@ async def main(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(Path(sys.argv[1] if len(sys.argv) > 1 else "evaluation/datasets/synthetic")))
+    asyncio.run(
+        main(
+            Path(sys.argv[1] if len(sys.argv) > 1 else "evaluation/datasets/synthetic")
+        )
+    )

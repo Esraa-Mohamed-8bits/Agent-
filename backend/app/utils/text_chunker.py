@@ -16,8 +16,27 @@ _MARKDOWN_RE = re.compile(r"[*_#`>|~]+|\[(.*?)\]\(.*?\)")
 _SPACES_RE = re.compile(r"[ \t]+")
 
 
+_INVISIBLE_RE = re.compile("[\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]")
+_ORDER_ID_SPEECH_RE = re.compile(r"\bNV[\s\-‐-―_]*(\d{5})\b", re.IGNORECASE)
+
+
+def strip_invisible(text: str) -> str:
+    """Zero-width and bidi control characters (seen in a fallback model's output)."""
+    return _INVISIBLE_RE.sub("", text)
+
+
+def speakable(text: str) -> str:
+    """Text as it should be *spoken*: order numbers read letter-by-letter and digit-by-digit.
+
+    Measured: the TTS read "NV-10234" as "إن في شرطة عشرة آلاف…" (the hyphen as
+    "شرطة"). Digit-by-digit is also what customers repeat back most reliably.
+    """
+    return _ORDER_ID_SPEECH_RE.sub(lambda m: "إن في، " + " ".join(m.group(1)) + "،", text)
+
+
 def sanitize_for_speech(text: str) -> str:
     """Remove markdown artefacts and emojis that TTS would read aloud or mispronounce."""
+    text = strip_invisible(text)
     text = _MARKDOWN_RE.sub(lambda m: m.group(1) or " ", text)
     text = "".join(
         ch for ch in text if not (0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF)

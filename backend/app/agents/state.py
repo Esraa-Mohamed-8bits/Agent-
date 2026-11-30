@@ -37,6 +37,8 @@ class AgentState(TypedDict, total=False):
     stop_reason: str | None
     response_text: str
     validation_issues: list[str]
+    models_used: list[str]
+    escalated_this_turn: bool
 
 
 ALLOWED_HISTORY_BLOCKS = frozenset({"text", "tool_use", "tool_result"})

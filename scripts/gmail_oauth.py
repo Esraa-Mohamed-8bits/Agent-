@@ -28,7 +28,9 @@ SCOPE = "https://www.googleapis.com/auth/gmail.send"
 
 def main(client_id: str, client_secret: str) -> None:
     verifier = secrets.token_urlsafe(64)
-    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=")
+    challenge = base64.urlsafe_b64encode(
+        hashlib.sha256(verifier.encode()).digest()
+    ).rstrip(b"=")
     state = secrets.token_urlsafe(16)
     result: dict[str, str] = {}
 
@@ -68,7 +70,9 @@ def main(client_id: str, client_secret: str) -> None:
     server.handle_request()
 
     if result.get("state") != state or "code" not in result:
-        sys.exit(f"Authorization failed: {result.get('error', 'missing code or state mismatch')}")
+        sys.exit(
+            f"Authorization failed: {result.get('error', 'missing code or state mismatch')}"
+        )
     body = urllib.parse.urlencode(
         {
             "code": result["code"],
@@ -79,7 +83,9 @@ def main(client_id: str, client_secret: str) -> None:
             "code_verifier": verifier,
         }
     ).encode()
-    with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=body)) as response:
+    with urllib.request.urlopen(
+        urllib.request.Request(TOKEN_URL, data=body)
+    ) as response:
         tokens = json.load(response)
     if "refresh_token" not in tokens:
         sys.exit(

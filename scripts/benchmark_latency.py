@@ -68,7 +68,9 @@ async def one_turn(base: str, ws_base: str, pcm: bytes, voice: str) -> dict:
                 result["errors"].append(event.get("code"))
             elif kind == "turn_complete":
                 result["metrics"] = event["metrics"]
-            elif kind == "state" and event.get("state") == "idle" and "metrics" in result:
+            elif (
+                kind == "state" and event.get("state") == "idle" and "metrics" in result
+            ):
                 break
             elif kind == "no_speech":
                 result["errors"].append("no_speech")
@@ -79,7 +81,9 @@ async def one_turn(base: str, ws_base: str, pcm: bytes, voice: str) -> dict:
 
 def _pctl(values: list[float], q: float) -> float:
     ordered = sorted(values)
-    return ordered[max(0, min(len(ordered) - 1, int(round(q * len(ordered) + 0.5)) - 1))]
+    return ordered[
+        max(0, min(len(ordered) - 1, int(round(q * len(ordered) + 0.5)) - 1))
+    ]
 
 
 async def main(data: Path, runs: int, voice: str, base: str) -> None:

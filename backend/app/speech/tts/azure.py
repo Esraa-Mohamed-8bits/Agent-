@@ -9,6 +9,7 @@ import httpx
 
 from app.core.errors import ExternalServiceError, ServiceNotConfiguredError
 from app.speech.tts.base import Voice
+from app.utils.http import KEEPALIVE
 
 OUTPUT_FORMAT = "raw-24khz-16bit-mono-pcm"
 
@@ -33,6 +34,7 @@ class AzureTTS:
         if not key or not region:
             raise ServiceNotConfiguredError("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION not set")
         self._client = httpx.AsyncClient(
+            limits=KEEPALIVE,
             base_url=f"https://{region}.tts.speech.microsoft.com",
             timeout=httpx.Timeout(15.0, connect=5.0),
             transport=transport,

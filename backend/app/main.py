@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -91,9 +92,17 @@ def create_app(
             services=settings.configured_services(),
             integrations=app.state.integrations.actions.configured,
         )
+        # Warm provider connections in the background; never delays startup.
+        warmups = [
+            asyncio.create_task(component.warmup())
+            for component in (real_llm, real_stt)
+            if hasattr(component, "warmup")
+        ]
         try:
             yield
         finally:
+            for task in warmups:
+                task.cancel()
             if hasattr(real_llm, "aclose"):
                 await real_llm.aclose()
             await real_stt.aclose()

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "eg01",
+    "dialect": "egyptian",
+    "expected": "shipping",
+    "predicted": "shipping",
+    "ok": true
+  },
+  {
+    "id": "eg02",
+    "dialect": "egyptian",
+    "expected": "shipping",
+    "predicted": "shipping",
+    "ok": true
+  },
+  {
+    "id": "eg03",
+    "dialect": "egyptian",
+    "expected": "shipping",
+    "predicted": "shipping",
+    "ok": true
+  },
+  {
+    "id": "eg04",
+    "dialect": "egyptian",
+    "expected": "return_refund",
+    "predicted": "return_refund",
+    "ok": true
+  },
+  {
+    "id": "eg05",
+    "dialect": "egyptian",
+    "expected": "return_refund",
+    "predicted": "other",
+    "ok": false
+  },
+  {
+    "id": "eg06",
+    "dialect": "egyptian",
+    "expected": "warranty",
+    "predicted": "warranty",
+    "ok": true
+  },
+  {
+    "id": "eg07",
+    "dialect": "egyptian",
+    "expected": "warranty",
+    "predicted": "warranty",
+    "ok": true
+  },
+  {
+    "id": "eg08",
+    "dialect": "egyptian",
+    "expected": "warranty",
+    "predicted": "warranty",
+    "ok": true
+  },
+  {
+    "id": "eg09",
+    "dialect": "egyptian",
+    "expected": "payment",
+    "predicted": "payment",
+    "ok": true
+  },
+  {
+    "id": "eg10",
+    "dialect": "egyptian",
+    "expected": "payment",
+    "predicted": "payment",
+    "ok": true
+  },
+  {
+    "id": "eg11",
+    "dialect": "egyptian",
+    "expected": "order_status",
+    "predicted": "order_status",
+    "ok": true
+  },
+  {
+    "id": "eg12",
+    "dialect": "egyptian",
+    "expected": "cancel_order",
+    "predicted": "cancel_order",
+    "ok": true
+  },
+  {
+    "id": "eg13",
+    "dialect": "egyptian",
+    "expected": "other",
+    "predicted": "other",
+    "ok": true
+  },
+  {
+    "id": "eg14",
+    "dialect": "egyptian",
+    "expected": "other",
+    "predicted": "other",
+    "ok": true
+  },
+  {
+    "id": "eg15",
+    "dialect": "egyptian",
+    "expected": "human_agent_request",
+    "predicted": "human_agent_request",
+    "ok": true
+  },
+  {
+    "id": "eg16",
+    "dialect": "egyptian",
+    "expected": "other",
+    "predicted": "other",
+    "ok": true
+  },
+  {
+    "id": "eg17",
+    "dialect": "egyptian",
+    "expected": "other",
+    "predicted": "other",
+    "ok": true
+  },
+  {
+    "id": "eg18",
+    "dialect": "egyptian",
+    "expected": "send_email",
+    "predicted": "send_email",
+    "ok": true
+  },
+  {
+    "id": "ms01",
+    "dialect": "msa",
+    "expected": "shipping",
+    "predicted": "shipping",
+    "ok": true
+  },
+  {
+    "id": "ms02",
+    "dialect": "msa",
+    "expected": "shipping",
+    "predicted": "shipping",
+    "ok": true
+  },
+  {
+    "id": "ms03",
+    "dialect": "msa",
+    "expected": "return_refund",
+    "predicted": "return_refund",
+    "ok": true
+  },
+  {
+    "id": "ms04",
+    "dialect": "msa",
+    "expected": "payment",
+    "predicted": "payment",
+    "ok": true
+  },
+  {
+    "id": "ms05",
+    "dialect": "msa",
+    "expected": "payment",
+    "predicted": "payment",
+    "ok": true
+  },
+  {
+    "id": "ms06",
+    "dialect": "msa",
+    "expected": "order_status",
+    "predicted": "order_status",
+    "ok": true
+  },
+  {
+    "id": "ms07",
+    "dialect": "msa",
+    "expected": "cancel_order",
+    "predicted": "cancel_order",
+    "ok": true
+  },
+  {
+    "id": "ms08",
+    "dialect": "msa",
+    "expected": "warranty",
+    "predicted": "warranty",
+    "ok": true
+  },
+  {
+    "id": "ms09",
+    "dialect": "msa",
+    "expected": "shipping",
+    "predicted": "order_status",
+    "ok": false
+  },
+  {
+    "id": "ms10",
+    "dialect": "msa",
+    "expected": "complaint",
+    "predicted": "complaint",
+    "ok": true
+  },
+  {
+    "id": "ms11",
+    "dialect": "msa",
+    "expected": "other",
+    "predicted": "other",
+    "ok": true
+  },
+  {
+    "id": "ms12",
+    "dialect": "msa",
+    "expected": "other",
+    "predicted": "other",
+    "ok": true
+  }
+]

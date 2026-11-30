@@ -22,6 +22,7 @@ from app.agents.prompts import build_system_prompt
 from app.core.config import Settings
 from app.core.errors import ExternalServiceError, ServiceNotConfiguredError
 from app.core.logging import log_event
+from app.utils.http import KEEPALIVE
 
 logger = logging.getLogger(__name__)
 
@@ -165,6 +166,7 @@ class GroqLLM:
             m for m in settings.groq_fallback_models if m != settings.groq_llm_model
         ]
         self._client = httpx.AsyncClient(
+            limits=KEEPALIVE,
             base_url=base_url,
             timeout=httpx.Timeout(30.0, connect=5.0),
             transport=transport,
@@ -173,6 +175,14 @@ class GroqLLM:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+
+    async def warmup(self) -> None:
+        """Open the TLS connection before the first user turn (best effort)."""
+        if self._api_key:
+            try:
+                await self._client.get("/models")
+            except httpx.HTTPError:
+                pass
 
     def build_request(
         self, messages: list[dict[str, Any]], tools: list[dict[str, Any]], model: str | None = None
@@ -195,9 +205,10 @@ class GroqLLM:
         if not self._api_key:
             raise ServiceNotConfiguredError("GROQ_API_KEY is not set")
         last_detail = ""
+        empty: LLMResult | None = None
         for attempt, model in enumerate(self.models):
             try:
-                return await self._stream_once(model, messages, tools, on_text)
+                result = await self._stream_once(model, messages, tools, on_text)
             except _RateLimited as exc:
                 last_detail = exc.detail
                 log_event(
@@ -207,6 +218,15 @@ class GroqLLM:
                     model=model,
                     next_model=self.models[attempt + 1] if attempt + 1 < len(self.models) else None,
                 )
+                continue
+            if result.text or result.tool_uses or result.stop_reason != "end_turn":
+                return result
+            # Measured: some models (gpt-oss) occasionally return an empty answer after a
+            # tool result. Nothing was spoken, so asking the next model is safe.
+            empty = empty or result
+            log_event(logger, "llm_empty_reply", logging.WARNING, model=model)
+        if empty is not None:
+            return empty
         raise ExternalServiceError(
             f"Groq rate limit reached on all models (free tier): {last_detail[:160]}",
             message_ar="الخدمة عليها ضغط دلوقتي، ممكن تحاول تاني بعد دقيقة؟",

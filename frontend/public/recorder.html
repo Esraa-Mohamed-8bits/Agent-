@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Neurova AI — Test-set recorder</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --border:#dfe3ee; --text:#0f172a; --muted:#5b6478; --brand:#4f46e5; --ok:#15803d; --rec:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1020; --card:#121a2f; --border:#26324f; --text:#e6eaf5; --muted:#97a1b8; --brand:#818cf8; --ok:#4ade80; --rec:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif; line-height:1.6; }
+  main { max-width:820px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.3rem; margin:8px 0; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin:10px 0; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .text { font-size:1.15rem; font-weight:600; flex:1 1 300px; }
+  .meta { color:var(--muted); font-size:.8rem; }
+  button { font:inherit; padding:6px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+  button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  button.recording { background:var(--rec); border-color:var(--rec); color:#fff; }
+  input { font:inherit; padding:6px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+  .done { color:var(--ok); font-weight:700; }
+  ol { padding-inline-start:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>مسجل جمل التقييم – Neurova AI</h1>
+  <div class="card">
+    <ol>
+      <li>اكتب كود المتحدث (مثلاً <b>s01</b>) — من غير اسمك الحقيقي.</li>
+      <li>لكل جملة: دوس «سجل»، اقرا الجملة بطريقتك الطبيعية (المصري بالمصري، والفصحى بالفصحى)، ودوس «وقف».</li>
+      <li>اسمع التسجيل، ولو تمام دوس «حفظ». الملفات بتتحفظ باسم <code>id__speaker.wav</code>.</li>
+      <li>حط الملفات كلها في <code>evaluation/datasets/human/</code> وشغّل التقييم.</li>
+    </ol>
+    <p class="meta">Speaker code only (no real names). Recordings stay on this computer: nothing is uploaded.</p>
+    <div class="row"><label>كود المتحدث <input id="speaker" value="s01" size="8" dir="ltr" /></label>
+      <span id="progress" class="meta"></span></div>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+const TARGET_RATE = 16000;
+let stream = null, ctx = null;
+const takes = {};
+
+function encodeWav(samples, rate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buffer);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data");
+  v.setUint32(40, samples.length * 2, true);
+  samples.forEach((s, i) => { s = Math.max(-1, Math.min(1, s)); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); });
+  return new Blob([buffer], { type: "audio/wav" });
+}
+
+function downsample(chunks, fromRate) {
+  const total = chunks.reduce((n, c) => n + c.length, 0), all = new Float32Array(total);
+  let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const ratio = fromRate / TARGET_RATE, out = new Float32Array(Math.floor(total / ratio));
+  for (let i = 0; i < out.length; i++) {            // simple averaging low-pass + decimation
+    const start = Math.floor(i * ratio), end = Math.min(total, Math.floor((i + 1) * ratio));
+    let sum = 0; for (let j = start; j < end; j++) sum += all[j]; out[i] = sum / Math.max(1, end - start);
+  }
+  return out;
+}
+
+async function record(item, button, status) {
+  if (button.dataset.state === "rec") { button.stopRecording(); return; }
+  stream ??= await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  ctx ??= new AudioContext();
+  await ctx.resume();
+  const source = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+  proc.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  source.connect(proc); proc.connect(ctx.destination);
+  button.dataset.state = "rec"; button.textContent = "⏹ وقف"; button.className = "recording";
+  button.stopRecording = () => {
+    source.disconnect(); proc.disconnect();
+    takes[item.id] = encodeWav(downsample(chunks, ctx.sampleRate), TARGET_RATE);
+    button.dataset.state = ""; button.textContent = "🎙 سجل تاني"; button.className = "";
+    status.textContent = `${(takes[item.id].size / 32000).toFixed(1)}s`;
+  };
+}
+
+function render(items) {
+  const list = document.getElementById("list");
+  for (const item of items) {
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = `<div class="row"><span class="meta" dir="ltr">${item.id} · ${item.dialect}</span></div>
+      <div class="row"><div class="text"></div></div>
+      <div class="row"><button class="primary">🎙 سجل</button><button disabled>▶ اسمع</button>
+      <button disabled>💾 حفظ</button><span class="meta status"></span></div>`;
+    card.querySelector(".text").textContent = item.text;
+    const [rec, play, save] = card.querySelectorAll("button"), status = card.querySelector(".status");
+    rec.onclick = async () => { await record(item, rec, status); play.disabled = save.disabled = !takes[item.id]; };
+    play.onclick = () => new Audio(URL.createObjectURL(takes[item.id])).play();
+    save.onclick = () => {
+      const speaker = document.getElementById("speaker").value.trim().replace(/[^\w-]/g, "") || "s01";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(takes[item.id]); a.download = `${item.id}__${speaker}.wav`; a.click();
+      status.innerHTML = '<span class="done">✓</span>'; card.dataset.saved = "1"; updateProgress(items.length);
+    };
+    list.appendChild(card);
+  }
+  updateProgress(items.length);
+}
+function updateProgress(total) {
+  document.getElementById("progress").textContent = `${document.querySelectorAll('[data-saved="1"]').length} / ${total}`;
+}
+fetch("/eval/testset.json").then((r) => r.json()).then((d) => render(d.single_turn))
+  .catch(() => document.getElementById("list").textContent = "Could not load /eval/testset.json (run npm run build).");
+</script>
+</body>
+</html>

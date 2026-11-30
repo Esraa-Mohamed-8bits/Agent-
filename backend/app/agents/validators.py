@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.core.logging import redact_secrets
+from app.utils.arabic import normalize_for_matching
 from app.utils.text_chunker import sanitize_for_speech
 
 FALLBACK_REPLY = "عذرًا، مش قادرة أجاوب على ده دلوقتي. تحب أحولك لموظف من خدمة العملاء؟"
@@ -45,3 +46,14 @@ def validate_response(text: str) -> ValidationResult:
     if _PROMPT_LEAK_RE.search(cleaned):
         issues.append("internal_detail_leak")
     return ValidationResult(cleaned, issues)
+
+
+# "I transferred / will transfer you to an employee/specialist/human" in EG and MSA.
+_ESCALATION_CLAIM_RE = re.compile(
+    r"(حولت|هحول|هحولك|حولتك|حولنا|هنحول|سيتم تحويل|تم تحويل|سأحول|ساحول|حوّلت|هحوّل)"
+    r".{0,40}(موظف|مختص|متخصص|فريق|المسؤول|بشري|الدعم)"
+)
+
+
+def claims_escalation(text: str) -> bool:
+    return bool(_ESCALATION_CLAIM_RE.search(normalize_for_matching(text)))

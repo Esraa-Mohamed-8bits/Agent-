@@ -29,7 +29,7 @@ from app.agents.state import (
     trim_history,
 )
 from app.agents.tools import TOOL_DEFINITIONS, EscalationSink, run_tool
-from app.agents.validators import FALLBACK_REPLY, validate_response
+from app.agents.validators import FALLBACK_REPLY, claims_escalation, validate_response
 from app.core.errors import NeurovaError
 from app.core.logging import log_event
 from app.utils.arabic import clean_transcript, detect_dialect
@@ -88,6 +88,8 @@ async def preprocess(state: AgentState, config: RunnableConfig) -> dict[str, Any
         "dialect": detect_dialect(text) if text else "unknown",
         "route": route,
         "turn_text": "",
+        "models_used": [],
+        "escalated_this_turn": False,
         "tool_rounds": 0,
         "stop_reason": None,
         "response_text": "",
@@ -202,6 +204,7 @@ async def agent(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
         "messages": [{"role": "assistant", "content": result.content}],
         "turn_text": previous + (separator if result.text else "") + result.text,
         "stop_reason": result.stop_reason,
+        "models_used": [*state.get("models_used", []), str(result.usage.get("model", "?"))],
     }
 
 
@@ -229,6 +232,7 @@ async def tools(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
             writer({"type": "pending_action", "action": outcome.pending_action})
         if outcome.escalation:
             update["escalation"] = outcome.escalation
+            update["escalated_this_turn"] = True
             writer({"type": "escalated", "ticket": outcome.escalation})
         content = outcome.content
         results.append(
@@ -247,13 +251,32 @@ async def tools(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
     return update
 
 
-async def validate(state: AgentState) -> dict[str, Any]:
+async def validate(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
     writer = get_stream_writer()
     result = validate_response(state.get("turn_text", ""))
+    update: dict[str, Any] = {}
+    if claims_escalation(result.text) and not state.get("escalated_this_turn"):
+        # Measured: a model said "I've transferred you to a specialist" without calling
+        # the tool. The words were already spoken, so make them true: file the ticket.
+        result.issues.append("escalation_claim_without_tool")
+        outcome = await run_tool(
+            "escalate_to_human",
+            {
+                "reason": "agent told the customer they were escalated",
+                "summary": (state.get("user_text") or "")[:1500] or "(no text)",
+                "priority": "normal",
+            },
+            conversation_id=_conversation_id(config),
+            profile=state.get("customer_profile", {}),
+            escalations=_deps(config).escalations,
+        )
+        if outcome.escalation:
+            update["escalation"] = outcome.escalation
+            writer({"type": "escalated", "ticket": outcome.escalation, "auto": True})
     if result.issues:
         log_event(logger, "response_validation", logging.WARNING, issues=result.issues)
     writer({"type": "final", "text": result.text, "issues": result.issues})
-    return {"response_text": result.text, "validation_issues": result.issues}
+    return {**update, "response_text": result.text, "validation_issues": result.issues}
 
 
 # ─── Routing ──────────────────────────────────────────────────────────────

@@ -235,3 +235,19 @@ async def test_stream_turn_never_forwards_json_tail():
     chunks.append({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]})
     result, deltas = await _collect(_llm(lambda r: httpx.Response(200, content=_sse(*chunks))))
     assert "{" not in "".join(deltas) and result.text == "تمام، طلبك اتشحن."
+
+
+async def test_empty_reply_falls_back_to_next_model():
+    models = []
+
+    def handler(request):
+        model = json.loads(request.content)["model"]
+        models.append(model)
+        if model == "m1":
+            return httpx.Response(
+                200, content=_sse({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]})
+            )
+        return httpx.Response(200, content=_sse(*_text_chunks("طلبك اتشحن.")))
+
+    result, deltas = await _collect(_llm(handler))
+    assert models == ["m1", "m2"] and result.text == "طلبك اتشحن."

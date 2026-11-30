@@ -145,3 +145,67 @@ def word_error_rate(reference: str, hypothesis: str) -> float:
             current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
         previous = current
     return previous[-1] / len(ref)
+
+
+_DIGIT_WORDS = {
+    "صفر": "0",
+    "زيرو": "0",
+    "واحد": "1",
+    "الواحد": "1",
+    "اتنين": "2",
+    "اثنين": "2",
+    "اثنان": "2",
+    "إثنين": "2",
+    "إثنان": "2",
+    "تلاته": "3",
+    "تلاتة": "3",
+    "ثلاث": "3",
+    "ثلاثه": "3",
+    "ثلاثة": "3",
+    "اربعه": "4",
+    "أربعة": "4",
+    "اربعة": "4",
+    "أربع": "4",
+    "خمسه": "5",
+    "خمسة": "5",
+    "خمس": "5",
+    "سته": "6",
+    "ستة": "6",
+    "ست": "6",
+    "سبعه": "7",
+    "سبعة": "7",
+    "سبع": "7",
+    "تمانيه": "8",
+    "تمانية": "8",
+    "ثمانية": "8",
+    "ثماني": "8",
+    "تسعه": "9",
+    "تسعة": "9",
+    "تسع": "9",
+}
+_EASTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+# "إن في" / "ان في" / "NV" (Whisper's rendering of the spoken letters), optional "شرطة",
+# then digits or digit words separated by spaces, dashes or commas.
+_SPOKEN_ID_RE = re.compile(
+    r"(?:\b[إأا]ن\s*في\b|\bNV\b|\bN\s*V\b|\b[إأ]ن\s*ڤي\b|\S*في\s+(?=شرط[ةه]))"
+    r"[\s،,\-]*(?:شرط[ةه][\s،,\-]*)?(?:الـ?\s*)?"
+    r"((?:(?:\d|[\u0660-\u0669]|"
+    + "|".join(sorted(map(re.escape, _DIGIT_WORDS), key=len, reverse=True))
+    + r")[\s،,.\-]*){5,12})",
+    re.IGNORECASE,
+)
+
+
+def normalize_spoken_order_ids(text: str) -> str:
+    """Rewrite spoken/garbled order numbers (e.g. «أن في شرطة الواحد صفر اتنين تلاتة أربعة»)
+    as canonical NV-10234. Only rewrites when exactly five digits are recovered."""
+
+    def fix(match: re.Match[str]) -> str:
+        tokens = re.findall(r"\d|[\u0660-\u0669]|[^\s،,.\-\d]+", match.group(1))
+        digits = "".join(_DIGIT_WORDS.get(t, t.translate(_EASTERN)) for t in tokens)
+        if len(digits) == 5 and digits.isdigit():
+            trailing = match.group(0)[len(match.group(0).rstrip(" ،,.-")) :]
+            return f"NV-{digits}{trailing}"
+        return match.group(0)
+
+    return _SPOKEN_ID_RE.sub(fix, text)

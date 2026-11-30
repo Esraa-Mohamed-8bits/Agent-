@@ -20,6 +20,7 @@ from typing import Any
 from app.core.errors import NeurovaError
 from app.core.logging import log_event
 from app.speech.tts.base import TTSProvider, Voice
+from app.utils.text_chunker import speakable
 
 logger = logging.getLogger(__name__)
 
@@ -139,7 +140,7 @@ class SpeechPipeline:
     def submit(self, index: int, text: str) -> None:
         audio: asyncio.Queue[Any] = asyncio.Queue()
         self._clauses.put_nowait((index, audio))
-        self._producers.append(asyncio.create_task(self._produce(text, audio)))
+        self._producers.append(asyncio.create_task(self._produce(speakable(text), audio)))
 
     async def _produce(self, text: str, audio: asyncio.Queue[Any]) -> None:
         async with self._semaphore:

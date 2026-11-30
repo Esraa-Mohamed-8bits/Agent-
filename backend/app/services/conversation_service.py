@@ -32,6 +32,7 @@ from app.speech.stt.base import STTProvider, Transcription
 from app.speech.tts.base import VOICES, TTSProvider
 from app.speech.tts.pipeline import SpeechPipeline, hedged_stream
 from app.utils import latency as lt
+from app.utils.arabic import normalize_spoken_order_ids
 from app.utils.audio import (
     AudioFormatError,
     PcmAudio,
@@ -207,7 +208,7 @@ class ConversationService:
                 await emit({"type": "no_speech", "turn_id": turn_id})
                 await emit({"type": "state", "state": "idle"})
                 return
-            text = transcription.text
+            text = normalize_spoken_order_ids(transcription.text)
             transcript_meta = {
                 "stt_provider": transcription.provider,
                 "audio_seconds": round(transcription.audio_seconds, 2),
@@ -287,6 +288,7 @@ class ConversationService:
                 "customer_profile": state.get("customer_profile", {}),
                 "voice": voice_id_of(speech),
                 "voice_fallback": bool(speech and speech.used_fallback_voice),
+                "models": state.get("models_used", []),
                 "metrics": stages,
             }
         )

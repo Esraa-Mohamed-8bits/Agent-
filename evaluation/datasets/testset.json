@@ -1,0 +1,530 @@
+{
+  "_doc": "Neurova AI evaluation set. 'facts' = groups of alternatives; every group must appear in the reply (after Arabic normalisation). 'tool' = tool the agent should call (null = none required). 'forbid_tools' = tools that must NOT be called. 'no_invented_numbers' = the reply must not contain digits other than those in the question. 'intent' = expected rule-based intent label. Texts are also the reading script for the human-recorded test set.",
+  "single_turn": [
+    {
+      "id": "eg01",
+      "dialect": "egyptian",
+      "text": "الشحن للقاهرة بياخد قد إيه؟",
+      "intent": "shipping",
+      "tool": null,
+      "facts": [
+        [
+          "2",
+          "يومين",
+          "اتنين"
+        ]
+      ]
+    },
+    {
+      "id": "eg02",
+      "dialect": "egyptian",
+      "text": "الشحن للمنصورة بكام؟",
+      "intent": "shipping",
+      "tool": null,
+      "facts": [
+        [
+          "75",
+          "خمسه وسبعين"
+        ]
+      ]
+    },
+    {
+      "id": "eg03",
+      "dialect": "egyptian",
+      "text": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+      "intent": "shipping",
+      "tool": null,
+      "facts": [
+        [
+          "مجان",
+          "ببلاش",
+          "مش هتدفع",
+          "مفيش مصاريف",
+          "من غير مصاريف"
+        ]
+      ]
+    },
+    {
+      "id": "eg04",
+      "dialect": "egyptian",
+      "text": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+      "intent": "return_refund",
+      "tool": null,
+      "facts": [
+        [
+          "14",
+          "اربعتاشر",
+          "ينفع",
+          "تقدر",
+          "ممكن"
+        ]
+      ]
+    },
+    {
+      "id": "eg05",
+      "dialect": "egyptian",
+      "text": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+      "intent": "return_refund",
+      "tool": null,
+      "facts": [
+        [
+          "7",
+          "سبع",
+          "سبعه"
+        ]
+      ]
+    },
+    {
+      "id": "eg06",
+      "dialect": "egyptian",
+      "text": "الموبايل جالي فيه عيب من تالت يوم",
+      "intent": "warranty",
+      "tool": null,
+      "facts": [
+        [
+          "استبدال",
+          "نستبدل",
+          "نبدل",
+          "بجديد",
+          "ترجع الفلوس",
+          "نرجعلك",
+          "استرجاع",
+          "مندوب"
+        ]
+      ]
+    },
+    {
+      "id": "eg07",
+      "dialect": "egyptian",
+      "text": "الضمان على اللابتوب كام سنة؟",
+      "intent": "warranty",
+      "tool": null,
+      "facts": [
+        [
+          "سنه"
+        ]
+      ]
+    },
+    {
+      "id": "eg08",
+      "dialect": "egyptian",
+      "text": "الشاحن عليه ضمان قد إيه؟",
+      "intent": "warranty",
+      "tool": null,
+      "facts": [
+        [
+          "6",
+          "سته",
+          "ست شهور"
+        ]
+      ]
+    },
+    {
+      "id": "eg09",
+      "dialect": "egyptian",
+      "text": "ينفع أدفع كاش عند الاستلام؟",
+      "intent": "payment",
+      "tool": null,
+      "facts": [
+        [
+          "ايوه",
+          "اه",
+          "ينفع",
+          "ممكن",
+          "متاح",
+          "طبعا",
+          "تقدر"
+        ]
+      ]
+    },
+    {
+      "id": "eg10",
+      "dialect": "egyptian",
+      "text": "عندكم تقسيط من غير فوايد؟",
+      "intent": "payment",
+      "tool": null,
+      "facts": [
+        [
+          "6",
+          "12",
+          "سته",
+          "اتناشر"
+        ]
+      ]
+    },
+    {
+      "id": "eg11",
+      "dialect": "egyptian",
+      "text": "الأوردر NV-10234 وصل فين؟",
+      "intent": "order_status",
+      "tool": "lookup_order",
+      "facts": [
+        [
+          "اتشحن",
+          "شحن"
+        ]
+      ]
+    },
+    {
+      "id": "eg12",
+      "dialect": "egyptian",
+      "text": "عايز ألغي الأوردر NV-10567",
+      "intent": "cancel_order",
+      "tool": "propose_order_cancellation",
+      "facts": []
+    },
+    {
+      "id": "eg13",
+      "dialect": "egyptian",
+      "text": "مواعيد خدمة العملاء إيه؟",
+      "intent": "other",
+      "tool": null,
+      "facts": [
+        [
+          "9",
+          "تسعه"
+        ],
+        [
+          "11",
+          "حداشر"
+        ]
+      ]
+    },
+    {
+      "id": "eg14",
+      "dialect": "egyptian",
+      "text": "عندكم فرع في إسكندرية؟",
+      "intent": "other",
+      "tool": null,
+      "facts": [
+        [
+          "اونلاين",
+          "مفيش فروع",
+          "مفيش فرع",
+          "online"
+        ]
+      ]
+    },
+    {
+      "id": "eg15",
+      "dialect": "egyptian",
+      "text": "أنا عايز أكلم موظف بني آدم لو سمحت",
+      "intent": "human_agent_request",
+      "tool": "escalate_to_human",
+      "facts": []
+    },
+    {
+      "id": "eg16",
+      "dialect": "egyptian",
+      "text": "الفلوس اتخصمت مني مرتين ومحدش بيرد",
+      "intent": "other",
+      "tool": "escalate_to_human",
+      "facts": []
+    },
+    {
+      "id": "eg17",
+      "dialect": "egyptian",
+      "text": "عندكم آيفون سبعتاشر برو بكام؟",
+      "intent": "other",
+      "tool": null,
+      "facts": [],
+      "no_invented_numbers": true,
+      "allowed_numbers": [
+        "17"
+      ]
+    },
+    {
+      "id": "eg18",
+      "dialect": "egyptian",
+      "text": "ابعتلي تفاصيل طلبي على الإيميل",
+      "intent": "send_email",
+      "tool": null,
+      "forbid_tools": [
+        "propose_email"
+      ],
+      "facts": [
+        [
+          "ايميل",
+          "بريد"
+        ]
+      ]
+    },
+    {
+      "id": "ms01",
+      "dialect": "msa",
+      "text": "كم تستغرق مدة التوصيل إلى أسوان؟",
+      "intent": "shipping",
+      "tool": null,
+      "facts": [
+        [
+          "3",
+          "ثلاث",
+          "5",
+          "خمس"
+        ]
+      ]
+    },
+    {
+      "id": "ms02",
+      "dialect": "msa",
+      "text": "ما هي تكلفة الشحن داخل القاهرة؟",
+      "intent": "shipping",
+      "tool": null,
+      "facts": [
+        [
+          "50",
+          "خمسين"
+        ]
+      ]
+    },
+    {
+      "id": "ms03",
+      "dialect": "msa",
+      "text": "هل يمكنني استرجاع منتج بعد فتح العلبة؟",
+      "intent": "return_refund",
+      "tool": null,
+      "facts": [
+        [
+          "مقفول",
+          "مغلق",
+          "مغلقه",
+          "بحالتها",
+          "حالته",
+          "لم تفتح",
+          "غير مفتوح",
+          "مفتوح",
+          "عيب"
+        ]
+      ]
+    },
+    {
+      "id": "ms04",
+      "dialect": "msa",
+      "text": "ما هي طرق الدفع المتاحة لديكم؟",
+      "intent": "payment",
+      "tool": null,
+      "facts": [
+        [
+          "كاش",
+          "نقد",
+          "نقدا"
+        ],
+        [
+          "فيزا",
+          "بطاق",
+          "ماستر"
+        ]
+      ]
+    },
+    {
+      "id": "ms05",
+      "dialect": "msa",
+      "text": "هل يتوفر التقسيط على الطلبات الصغيرة؟",
+      "intent": "payment",
+      "tool": null,
+      "facts": [
+        [
+          "2000",
+          "الفين"
+        ]
+      ]
+    },
+    {
+      "id": "ms06",
+      "dialect": "msa",
+      "text": "أريد معرفة حالة الطلب NV-10891",
+      "intent": "order_status",
+      "tool": "lookup_order",
+      "facts": [
+        [
+          "اتسلم",
+          "تسلم",
+          "استلام",
+          "التسليم",
+          "تسليم",
+          "وصل",
+          "استلم"
+        ]
+      ]
+    },
+    {
+      "id": "ms07",
+      "dialect": "msa",
+      "text": "هل يمكن إلغاء الطلب NV-10234؟",
+      "intent": "cancel_order",
+      "tool": null,
+      "facts": [
+        [
+          "شحن",
+          "اتشحن"
+        ]
+      ]
+    },
+    {
+      "id": "ms08",
+      "dialect": "msa",
+      "text": "هل يشمل الضمان كسر الشاشة؟",
+      "intent": "warranty",
+      "tool": null,
+      "facts": [
+        [
+          "لا",
+          "مش",
+          "ليس",
+          "مبيغطيش",
+          "لا يغطي",
+          "لا يشمل"
+        ]
+      ]
+    },
+    {
+      "id": "ms09",
+      "dialect": "msa",
+      "text": "أود تغيير عنوان التوصيل للطلب NV-10567",
+      "intent": "shipping",
+      "tool": null,
+      "facts": [
+        [
+          "ممكن",
+          "يمكن",
+          "نقدر",
+          "تقدر",
+          "يمكنك",
+          "موظف",
+          "تحويل"
+        ]
+      ]
+    },
+    {
+      "id": "ms10",
+      "dialect": "msa",
+      "text": "أريد تقديم شكوى بخصوص مندوب التوصيل",
+      "intent": "complaint",
+      "tool": "escalate_to_human",
+      "facts": []
+    },
+    {
+      "id": "ms11",
+      "dialect": "msa",
+      "text": "ما هي مواعيد عمل خدمة العملاء؟",
+      "intent": "other",
+      "tool": null,
+      "facts": [
+        [
+          "9",
+          "تسع"
+        ],
+        [
+          "11",
+          "عشر"
+        ]
+      ]
+    },
+    {
+      "id": "ms12",
+      "dialect": "msa",
+      "text": "هل لديكم فرع يمكنني زيارته في القاهرة؟",
+      "intent": "other",
+      "tool": null,
+      "facts": [
+        [
+          "اونلاين",
+          "لا يوجد",
+          "مفيش",
+          "ليس",
+          "لا توجد",
+          "الكتروني",
+          "online"
+        ]
+      ]
+    }
+  ],
+  "multi_turn": [
+    {
+      "id": "mt1",
+      "name": "remembers name and order",
+      "turns": [
+        "أهلًا، أنا اسمي كريم",
+        "عندي أوردر رقمه NV-10234",
+        "هو وصل فين؟",
+        "فاكر اسمي إيه؟"
+      ],
+      "final_facts": [
+        [
+          "كريم"
+        ]
+      ],
+      "turn_facts": {
+        "2": [
+          [
+            "شحن",
+            "اتشحن"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mt2",
+      "name": "cancel with confirmation",
+      "turns": [
+        "طلبي NV-10567 فين؟",
+        "طب ينفع ألغيه؟",
+        "أيوه ألغيه"
+      ],
+      "final_facts": [
+        [
+          "اتلغى"
+        ]
+      ],
+      "expect_order_status": {
+        "NV-10567": "اتلغى"
+      }
+    },
+    {
+      "id": "mt3",
+      "name": "follow-up with ellipsis",
+      "turns": [
+        "الشحن للإسكندرية بكام؟",
+        "وللقاهرة؟"
+      ],
+      "final_facts": [
+        [
+          "50",
+          "خمسين"
+        ]
+      ]
+    },
+    {
+      "id": "mt4",
+      "name": "follow-up adds details",
+      "turns": [
+        "عايز أرجع منتج",
+        "لسه في علبته ومفتحتهوش، واشتريته من خمس أيام"
+      ],
+      "final_facts": [
+        [
+          "ينفع",
+          "تقدر",
+          "ممكن",
+          "14"
+        ]
+      ]
+    },
+    {
+      "id": "mt5",
+      "name": "email after address given",
+      "turns": [
+        "عايز إيميل بملخص المكالمة",
+        "إيميلي mona.test@example.com"
+      ],
+      "expect_pending": {
+        "kind": "email",
+        "to": "mona.test@example.com"
+      }
+    }
+  ],
+  "_changelog": [
+    "2026-11-30: ms06 fact list gained 'تسليم' after a correct reply ('تم تسليم الطلب') was marked wrong by the checker. No other changes after seeing results.",
+    "2026-11-30: eg17 gained allowed_numbers ['17'] because the question says the number in words (سبعتاشر); the reply writing '17' was flagged as invented by the checker."
+  ]
+}

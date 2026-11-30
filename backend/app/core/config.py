@@ -50,7 +50,8 @@ class Settings(BaseSettings):
     # --- Speech-to-text ---
     stt_provider: Literal["groq", "azure", "local"] = "groq"
     groq_api_key: SecretStr | None = None
-    groq_stt_model: str = "whisper-large-v3-turbo"
+    # Measured on 60 synthetic clips: corpus WER 0.249 vs 0.263 for -turbo (docs/benchmarks.md).
+    groq_stt_model: str = "whisper-large-v3"
     local_whisper_model: str = "small"
 
     # --- Text-to-speech ---
