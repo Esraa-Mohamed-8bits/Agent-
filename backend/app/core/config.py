@@ -6,12 +6,18 @@ appear in `repr()`, logs or tracebacks.
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# Lists are written comma-separated in .env (A,B,C). NoDecode stops
+# pydantic-settings from JSON-decoding them first; the validators below split them.
+CsvStr = Annotated[list[str], NoDecode]
+CsvInt = Annotated[list[int], NoDecode]
 
 
 class Settings(BaseSettings):
@@ -31,7 +37,7 @@ class Settings(BaseSettings):
     api_key: SecretStr | None = Field(
         default=None, description="If set, required in the X-API-Key header for /api routes."
     )
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
+    cors_origins: CsvStr = ["http://localhost:5173", "http://localhost:8080"]
 
     # --- LLM ---
     llm_provider: Literal["groq", "anthropic"] = "groq"
@@ -39,7 +45,7 @@ class Settings(BaseSettings):
     groq_llm_model: str = "qwen/qwen3.8-27b"
     # Each Groq model has its own free-tier tokens-per-minute budget; on a rate
     # limit the request moves to the next model (before any text is streamed).
-    groq_fallback_models: list[str] = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+    groq_fallback_models: CsvStr = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
     # Requested tokens (prompt + this cap) count against the free tier's 200k
     # tokens/day per model (measured), so keep the cap close to real reply sizes.
     groq_max_tokens: int = 300
@@ -76,13 +82,13 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
-    email_allowed_domains: list[str] = Field(
+    email_allowed_domains: CsvStr = Field(
         default_factory=list, description="Empty list = any valid domain allowed."
     )
 
     # --- Telegram ---
     telegram_bot_token: SecretStr | None = None
-    telegram_allowed_chat_ids: list[int] = Field(default_factory=list)
+    telegram_allowed_chat_ids: CsvInt = Field(default_factory=list)
     telegram_escalation_chat_id: int | None = None
     # Chat that customer-facing messages go to in the demo (must be allow-listed).
     telegram_customer_chat_id: int | None = None
@@ -104,6 +110,8 @@ class Settings(BaseSettings):
     @classmethod
     def _split_csv(cls, value: object) -> object:
         if isinstance(value, str):
+            if value.strip().startswith("["):
+                return json.loads(value)  # JSON list form is accepted too
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
 
@@ -111,6 +119,8 @@ class Settings(BaseSettings):
     @classmethod
     def _split_ids(cls, value: object) -> object:
         if isinstance(value, str):
+            if value.strip().startswith("["):
+                return json.loads(value)
             return [int(item) for item in value.split(",") if item.strip()]
         if isinstance(value, int):
             return [value]
