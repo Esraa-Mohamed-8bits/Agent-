@@ -204,5 +204,6 @@ The voice engine receives Arabic without vowel marks and falls back to formal
 marks; Egyptian spelling with ق → ء) and judged the **Egyptian spelling closest**.
 `backend/app/speech/pronunciation.py` maps those four words to that spelling. It
 applies only to the text sent to the voice engine; the chat shows normal spelling.
-Entries are added only after a listener confirms them. Refinements (finer vowels,
-slower rate) are being compared.
+Entries are added only after a listener confirms them. A second comparison
+(version 3 / finer Egyptian vowels without case endings / the same 8% slower) chose
+**finer vowels at normal speed for both voices**, which is now the lexicon spelling.

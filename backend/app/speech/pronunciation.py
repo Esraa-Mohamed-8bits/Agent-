@@ -13,17 +13,18 @@ from __future__ import annotations
 
 import re
 
-# written form → spelling for the voice. Confirmed by a native listener:
-# version 3 ("Egyptian spelling") was judged closest (2026-12-01).
+# written form → spelling for the voice. Confirmed by a native listener (2026-12-01):
+# variant "B" (Egyptian vowels, ق → ء, no case endings) judged best for both voices,
+# over the plain spelling, MSA vowel marks, and the same spelling spoken slower.
 LEXICON: dict[str, str] = {
-    "أقدر": "أَأْدَر",
-    "اقدر": "أَأْدَر",
-    "أساعدك": "أَساعْدَك",
-    "اساعدك": "أَساعْدَك",
-    "إزاي": "إِزَّاي",
-    "ازاي": "إِزَّاي",
-    "النهارده": "النَّهارْدَه",
-    "النهاردة": "النَّهارْدَه",
+    "أقدر": "أَأْدَرْ",
+    "اقدر": "أَأْدَرْ",
+    "أساعدك": "أَسَاعْدَكْ",
+    "اساعدك": "أَسَاعْدَكْ",
+    "إزاي": "إِزَّايْ",
+    "ازاي": "إِزَّايْ",
+    "النهارده": "إِنَّهَارْدَهْ",
+    "النهاردة": "إِنَّهَارْدَهْ",
 }
 
 # Whole words, optionally preceded by the conjunction و / ف (e.g. «وأقدر»).

@@ -3,11 +3,11 @@ from app.utils.text_chunker import speakable
 
 
 def test_confirmed_words_use_egyptian_spelling():
-    assert apply_lexicon("أقدر أساعدك إزاي النهارده؟") == "أَأْدَر أَساعْدَك إِزَّاي النَّهارْدَه؟"
+    assert apply_lexicon("أقدر أساعدك إزاي النهارده؟") == "أَأْدَرْ أَسَاعْدَكْ إِزَّايْ إِنَّهَارْدَهْ؟"
 
 
 def test_conjunction_prefix_and_punctuation():
-    assert apply_lexicon("وأقدر، أساعدك.") == "وأَأْدَر، أَساعْدَك."
+    assert apply_lexicon("وأقدر، أساعدك.") == "وأَأْدَرْ، أَسَاعْدَكْ."
 
 
 def test_only_whole_words_are_replaced():
@@ -25,4 +25,4 @@ def test_spoken_text_only_display_text_unchanged():
 
     reply = "أهلًا بيك! أقدر أساعدك إزاي النهارده؟"
     assert validate_response(reply).text == reply  # chat shows normal spelling
-    assert "أَأْدَر" in speakable(reply)  # voice gets the respelling
+    assert "أَأْدَرْ" in speakable(reply)  # voice gets the respelling
