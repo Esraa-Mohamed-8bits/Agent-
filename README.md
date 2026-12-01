@@ -11,7 +11,7 @@ and can send confirmed emails and Telegram notifications on your behalf.
 > Everything runs on free tiers (Groq + Microsoft neural voices). Measured
 > end-to-end latency: median within the 3 s target, but about half of turns are not
 > yet ([`docs/benchmarks.md`](docs/benchmarks.md)). Real email/Telegram sends
-> await credentials. Phase 6 (evaluation) done on synthetic audio and typed text; human recordings pending. Next: Phase 7 (Docker deployment).
+> await credentials. Phase 6 (evaluation) done on synthetic audio and typed text; human recordings pending. Phase 7 (Docker, Compose, CI, Codespaces) done. Next: Phase 8 (report, demo video).
 > See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
 > [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
 
@@ -43,6 +43,19 @@ Full design, technology comparison and latency plan: [`docs/architecture.md`](do
 | ![Desktop](docs/screenshots/ui-desktop-ar.png) | ![Mobile](docs/screenshots/ui-mobile-en.png) |
 
 ## Quick start
+
+**With Docker** (only Docker needed):
+
+```bash
+cp .env.example .env                       # set GROQ_API_KEY
+docker compose up --build -d
+```
+
+Open <http://localhost:8000>. Deployment details, HTTPS and CI: [`docs/deployment.md`](docs/deployment.md).
+In **GitHub Codespaces**, the dev container installs everything; put the key in `.env` and run the last line below.
+
+**Without Docker:**
+
 
 Requirements: Python 3.12–3.14 (tested on 3.12, 3.13 and 3.14), Node 22+, `ffmpeg`, and a free Groq API key.
 
@@ -83,4 +96,4 @@ node e2e/voice-e2e.cjs http://127.0.0.1:8000/ fake_mic.wav .   # real browser vo
 ```
 
 ## Sections to be completed in later phases
-Docker deployment · Demo video · Team credits.
+Demo video · Team credits.

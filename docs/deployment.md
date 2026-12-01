@@ -1,0 +1,107 @@
+# Neurova AI — Deployment (Phase 7)
+
+One container serves everything: the REST API, the voice WebSocket and the
+built React UI, all on port 8000 and the same origin. The browser therefore needs no
+CORS exception, and the microphone works on any HTTPS host.
+
+## 1. Docker Compose (recommended)
+
+```bash
+cp .env.example .env          # set GROQ_API_KEY (free); email/Telegram optional
+docker compose up --build -d
+```
+
+Open <http://localhost:8000>. `docker compose ps` shows `healthy` after about 20 s.
+Change the host port with `NEUROVA_PORT=9000 docker compose up -d`.
+
+| What | Where |
+|---|---|
+| Configuration and secrets | `.env`, read at **run time** only; never copied into the image (`.dockerignore`) |
+| Conversations, escalations, action log | named volume `neurova-data` → `/app/data` (survives restarts and rebuilds) |
+| Health | `GET /health` (liveness, used by the Docker `HEALTHCHECK`) · `GET /health/ready` (which services are configured) |
+| Logs | JSON lines on stdout (`docker compose logs -f`); secrets are redacted |
+
+Back up the data: `docker run --rm -v agent-_neurova-data:/d -v "$PWD":/b busybox tar czf /b/neurova-data.tgz -C /d .`
+(the volume name is prefixed with the compose project name; see `docker volume ls`).
+
+## 2. Plain Docker
+
+```bash
+docker build -t neurova-ai .
+docker run -d --name neurova --env-file .env -p 8000:8000 -v neurova-data:/app/data neurova-ai
+```
+
+## 3. The image
+
+`Dockerfile` has two stages:
+
+1. **frontend**: `node:22-bookworm-slim` runs `npm ci` and `npm run build`. The build
+   also copies the Silero VAD model, the ONNX Runtime WASM files and the
+   evaluation sentences for `/recorder.html`.
+2. **runtime**: `python:3.12-slim-bookworm`, plus `ffmpeg` (the free TTS voice
+   streams MP3, which is converted to PCM), the backend's runtime requirements only
+   (no test tools), and the built UI.
+
+It runs as a non-root user (uid 10001). Secrets are never build arguments or
+image layers.
+
+## 4. HTTPS (needed for the microphone)
+
+Browsers allow the microphone only on `https://` or `localhost`. In production,
+put a TLS reverse proxy in front of port 8000 that forwards WebSocket upgrades.
+Example (Caddy, automatic certificates):
+
+```
+voice.example.com {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+Uvicorn runs with `--proxy-headers`, so the client address used for rate limiting
+comes from the proxy's `X-Forwarded-For`. Set `API_KEY` in `.env` to require the
+`X-API-Key` header, and set `CORS_ORIGINS` if a UI on another origin calls the API.
+In GitHub Codespaces, the forwarded port is already HTTPS.
+
+## 5. GitHub Codespaces
+
+`.devcontainer/devcontainer.json` installs Python 3.12, Node 22, ffmpeg and all
+dependencies, builds the UI and creates `.env` from `.env.example`. After the
+Codespace opens, put `GROQ_API_KEY` in `.env` (or add it as a Codespaces secret)
+and run:
+
+```bash
+cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+## 6. Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+| job | steps |
+|---|---|
+| Backend (Python 3.12 and 3.13) | `ruff check`, `ruff format --check`, `pytest` (simulated tests only; CI has no secrets) |
+| Frontend | `npm ci`, type check, unit tests, production build |
+| Docker image | builds the real `Dockerfile`, starts it **without credentials**, and checks `/health`, the UI, `/recorder.html`, the VAD model, ffmpeg and the Docker health status |
+
+Tests marked `live` (real Groq, Gmail and Telegram calls) never run in CI; run them
+locally with your keys (`pytest -m live`).
+
+## 7. What was verified (2026-12-01)
+
+In the development container, an image built from this Dockerfile was checked as
+follows: `/health` ok, `/health/ready` correct with and without keys (`degraded`
+without), UI, `/recorder.html` and the VAD model served, a real voice preview
+synthesised inside the container (356 KB WAV in 0.64 s, so edge-tts and ffmpeg
+work), the WebSocket handshake (`ready` event), the Docker health status
+`healthy`, the process running as uid 10001, conversations kept across a
+container restart (volume), no `.env`, credential or database files in the image,
+and `docker compose up` healthy.
+
+**Not verified here:** the development container's network blocks the Debian
+package mirror and Docker Hub. The local test build therefore pulled the same base
+images through Google's Docker Hub mirror and substituted a static ffmpeg for the
+`apt-get install ffmpeg` line. The unmodified Dockerfile, including that line, is
+built and smoke-tested by the CI `Docker image` job on GitHub's runners. No full
+voice turn (STT + LLM) was run against the container, to save the shared free
+Groq daily budget. The same code path is covered by the latency benchmarks
+(`docs/benchmarks.md`).

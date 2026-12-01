@@ -13,6 +13,8 @@ pip install -r backend/requirements-dev.txt
 cd backend && uvicorn app.main:app --reload
 ```
 
+With Docker instead: `docker compose up --build -d` (see [deployment.md](deployment.md), which also covers HTTPS, CI and GitHub Codespaces).
+
 `GET http://localhost:8000/health/ready` shows which services are configured.
 `GET /api/v1/integrations/status` shows email and Telegram.
 

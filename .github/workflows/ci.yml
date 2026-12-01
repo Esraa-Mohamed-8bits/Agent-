@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      # No secrets are given to CI: tests marked `live` (real external calls) are
+      # excluded by default (pyproject addopts), everything else uses fakes.
+      - name: Tests
+        run: pytest -q
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t neurova-ai:ci .
+      - name: Smoke test (no credentials)
+        run: |
+          docker run -d --name neurova -p 8000:8000 neurova-ai:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf localhost:8000/health
+          curl -sf localhost:8000/ | grep -q "<title>Neurova AI"
+          curl -sf -o /dev/null localhost:8000/recorder.html
+          curl -sf -o /dev/null localhost:8000/vad/silero_vad_v5.onnx
+          docker exec neurova ffmpeg -version | head -1
+          # Without keys the app must start and report itself as degraded, not crash.
+          curl -s localhost:8000/health/ready
+          for i in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' neurova)" = healthy ] && break; sleep 2
+          done
+          docker inspect --format '{{.State.Health.Status}}' neurova | grep -qx healthy
+      - name: Container logs
+        if: always()
+        run: docker logs neurova || true

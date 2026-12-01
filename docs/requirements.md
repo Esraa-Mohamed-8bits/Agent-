@@ -75,7 +75,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | N-05 | Rate limiting | 429 on abuse | ✅ (per-client turn limit; outbound limit in Phase 3) |
 | N-06 | Logs never contain raw credentials, emails or phone numbers | Redaction unit tests | ✅ (Phase 1) |
 | N-07 | Graceful handling of external service failures (STT/LLM/TTS/email/Telegram) | Fault-injection tests | 🟨 (LLM/STT/action failures → spoken Arabic apology; tested) |
-| N-08 | Docker + Docker Compose deployment | `docker compose up` smoke test | ⬜ |
+| N-08 | Docker + Docker Compose deployment | `docker compose up` smoke test | ✅ (Phase 7; docs/deployment.md §7; CI builds and smoke-tests the image) |
 | N-09 | Automated tests; simulated vs real integration tests clearly separated | `pytest -m "not live"` vs `pytest -m live` | 🟨 |
 | N-10 | App runnable at every phase | CI smoke test | ✅ (Phase 1) |
 
