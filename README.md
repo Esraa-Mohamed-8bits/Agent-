@@ -1,6 +1,6 @@
-# Neurova AI — Arabic AI Voice Agent
+# Sira AI — Arabic AI Voice Agent
 
-Neurova AI is a real-time voice customer-service agent for **Egyptian Arabic and
+Sira AI is a real-time voice customer-service agent for **Egyptian Arabic and
 Modern Standard Arabic**. You talk to it; it listens, understands, answers in
 natural spoken Arabic (male or female voice), remembers the conversation,
 and can send confirmed emails and Telegram notifications on your behalf.
@@ -12,6 +12,8 @@ and can send confirmed emails and Telegram notifications on your behalf.
 > email/Telegram sends (need credentials), human recordings and listener ratings
 > (tooling ready). Live requirements checklist:
 > [`docs/requirements.md`](docs/requirements.md).
+
+> Formerly *Neurova AI*; renamed to **Sira** on 2026-12-01. Order numbers keep the `NV-` prefix, because the recorded evaluation data uses it.
 
 ## Main features
 
@@ -94,7 +96,7 @@ Open <http://localhost:8000/docs> for the Swagger UI. `GET /health/ready`
 shows which external services are configured. API reference:
 [`docs/API.md`](docs/API.md).
 
-The agent serves **Neurova Electronics**, a fictional demo store (policies and
+The agent serves **Sira Electronics**, a fictional demo store (policies and
 demo orders in `backend/app/data/knowledge_base.json`, e.g. order `NV-10234`).
 
 ## Tests
@@ -154,5 +156,5 @@ Video link: *to be added after recording.*
 
 ## License
 
-MIT; see [`LICENSE`](LICENSE). Neurova Electronics is a fictional company; its
+MIT; see [`LICENSE`](LICENSE). Sira Electronics is a fictional company; its
 policies and orders are invented test data.

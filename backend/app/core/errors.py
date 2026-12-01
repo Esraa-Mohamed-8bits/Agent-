@@ -13,7 +13,7 @@ from app.core.logging import log_event
 logger = logging.getLogger(__name__)
 
 
-class NeurovaError(Exception):
+class SiraError(Exception):
     """Base class. `message_ar` is safe to speak/show to the end user."""
 
     status_code = 500
@@ -27,31 +27,31 @@ class NeurovaError(Exception):
             self.message_ar = message_ar
 
 
-class ServiceNotConfiguredError(NeurovaError):
+class ServiceNotConfiguredError(SiraError):
     status_code = 503
     code = "service_not_configured"
     message_ar = "الخدمة دي مش متاحة دلوقتي."
 
 
-class ExternalServiceError(NeurovaError):
+class ExternalServiceError(SiraError):
     status_code = 502
     code = "external_service_error"
     message_ar = "في مشكلة مؤقتة في خدمة خارجية، ممكن تحاول تاني بعد شوية؟"
 
 
-class ActionNotAuthorizedError(NeurovaError):
+class ActionNotAuthorizedError(SiraError):
     status_code = 403
     code = "action_not_authorized"
     message_ar = "مش مسموح أعمل الإجراء ده."
 
 
-class NotFoundError(NeurovaError):
+class NotFoundError(SiraError):
     status_code = 404
     code = "not_found"
     message_ar = "مش لاقي البيانات المطلوبة."
 
 
-class RateLimitedError(NeurovaError):
+class RateLimitedError(SiraError):
     status_code = 429
     code = "rate_limited"
     message_ar = "طلبات كتير في وقت قصير، استنى دقيقة وحاول تاني."
@@ -62,8 +62,8 @@ def _body(code: str, detail: str, message_ar: str) -> dict[str, dict[str, str]]:
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    @app.exception_handler(NeurovaError)
-    async def _neurova_error(request: Request, exc: NeurovaError) -> JSONResponse:
+    @app.exception_handler(SiraError)
+    async def _sira_error(request: Request, exc: SiraError) -> JSONResponse:
         log_event(
             logger,
             "request_failed",
@@ -93,5 +93,5 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("unhandled_error path=%s", request.url.path)
         return JSONResponse(
-            _body("internal_error", "internal_error", NeurovaError.message_ar), status_code=500
+            _body("internal_error", "internal_error", SiraError.message_ar), status_code=500
         )

@@ -10,6 +10,7 @@ interface Props {
   onChange: (voice: VoiceId) => void;
 }
 
+/** Segmented voice switch with a preview button per voice. */
 export function VoiceSelector({ lang, voices, value, onChange }: Props) {
   const [previewing, setPreviewing] = useState<VoiceId | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -30,34 +31,28 @@ export function VoiceSelector({ lang, voices, value, onChange }: Props) {
   return (
     <fieldset className="voices">
       <legend className="sr-only">{translate(lang, "voice")}</legend>
-      {voices.map((v) => (
-        <div key={v.id} className={`voice ${value === v.id ? "selected" : ""}`}>
-          <label>
-            <input type="radio" name="voice" value={v.id} checked={value === v.id} onChange={() => onChange(v.id)} />
-            <span className="voice-icon" aria-hidden>{v.gender === "female" ? "♀" : "♂"}</span>
-            <VoiceLabel text={lang === "ar" ? v.label_ar : v.label_en} />
-          </label>
-          <button
-            className="icon-btn"
-            onClick={() => preview(v.id)}
-            aria-label={`${translate(lang, "preview")} ${lang === "ar" ? v.label_ar : v.label_en}`}
-          >
-            {previewing === v.id ? <StopIcon /> : <PlayIcon />}
-          </button>
-        </div>
-      ))}
+      {voices.map((v) => {
+        const label = lang === "ar" ? v.label_ar : v.label_en;
+        const cut = label.indexOf(" (");
+        const name = cut < 0 ? label : label.slice(0, cut);
+        return (
+          <div key={v.id} className={`voice ${value === v.id ? "selected" : ""}`}>
+            <label title={label}>
+              <input type="radio" name="voice" value={v.id} checked={value === v.id} onChange={() => onChange(v.id)} />
+              <span className={`voice-avatar voice-${v.gender}`} aria-hidden>{v.gender === "female" ? "♀" : "♂"}</span>
+              <span className="voice-name">{name}</span>
+            </label>
+            <button
+              className={`voice-play ${previewing === v.id ? "playing" : ""}`}
+              onClick={() => preview(v.id)}
+              aria-label={`${translate(lang, "preview")} ${label}`}
+              title={translate(lang, "preview")}
+            >
+              {previewing === v.id ? <StopIcon /> : <PlayIcon />}
+            </button>
+          </div>
+        );
+      })}
     </fieldset>
-  );
-}
-
-/** "Salma (Egyptian female)" → name + detail; the detail is hidden on narrow screens. */
-function VoiceLabel({ text }: { text: string }) {
-  const cut = text.indexOf(" (");
-  if (cut < 0) return <span className="voice-name">{text}</span>;
-  return (
-    <span className="voice-name">
-      {text.slice(0, cut)}
-      <span className="voice-detail"> {text.slice(cut + 1)}</span>
-    </span>
   );
 }

@@ -69,7 +69,7 @@ def test_lookup_order():
 def test_system_prompt_is_static_and_excludes_demo_orders():
     prompt = build_system_prompt()
     assert prompt == build_system_prompt()  # cache-stable
-    assert "نيوروفا" in prompt and "NV-10567" not in prompt  # orders only via the tool
+    assert "سيرا" in prompt and "NV-10567" not in prompt  # orders only via the tool
 
 
 def test_validator():

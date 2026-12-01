@@ -1,5 +1,6 @@
 import type { PendingAction } from "../lib/api";
 import { type Lang, translate } from "../lib/i18n";
+import { BoxIcon, ChatIcon, MailIcon } from "./Icons";
 
 interface Props {
   lang: Lang;
@@ -14,13 +15,16 @@ function describe(action: PendingAction): string[] {
   return [p.order_id].filter(Boolean);
 }
 
+const ICONS = { email: MailIcon, telegram: ChatIcon, cancel_order: BoxIcon } as const;
+
 export function ConfirmCard({ lang, action, onDecide }: Props) {
   const t = (key: Parameters<typeof translate>[1]) => translate(lang, key);
   const [first, ...rest] = describe(action);
+  const Icon = ICONS[action.kind as keyof typeof ICONS] ?? MailIcon;
   return (
-    <section className="confirm" role="alertdialog" aria-labelledby="confirm-title">
+    <section className="confirm glass" role="alertdialog" aria-labelledby="confirm-title">
       <div className="confirm-head">
-        <span className="confirm-badge">!</span>
+        <span className="confirm-icon" aria-hidden><Icon /></span>
         <div>
           <h3 id="confirm-title">{t("confirmTitle")}</h3>
           <p className="muted small">{t(`kind_${action.kind}`)}</p>

@@ -54,7 +54,7 @@ export class ApiError extends Error {
   }
 }
 
-const API_KEY_STORAGE = "neurova.apiKey";
+const API_KEY_STORAGE = "sira.apiKey";
 
 export function getApiKey(): string {
   try {

@@ -30,7 +30,7 @@ from app.agents.state import (
 )
 from app.agents.tools import TOOL_DEFINITIONS, EscalationSink, run_tool
 from app.agents.validators import FALLBACK_REPLY, claims_escalation, validate_response
-from app.core.errors import NeurovaError
+from app.core.errors import SiraError
 from app.core.logging import log_event
 from app.utils.arabic import clean_transcript, detect_dialect
 
@@ -145,7 +145,7 @@ async def confirm_action(state: AgentState, config: RunnableConfig) -> dict[str,
                 reply = result.get("message_ar") or wording["done"]
             else:
                 reply = wording["failed"]
-        except NeurovaError as exc:
+        except SiraError as exc:
             result = {"status": "failed", "error": exc.code}
             reply = f"{wording['failed']} {exc.message_ar}"
     log_event(
@@ -183,7 +183,7 @@ async def agent(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
 
     try:
         result = await _deps(config).llm.stream_turn(state["messages"], TOOL_DEFINITIONS, on_text)
-    except NeurovaError as exc:
+    except SiraError as exc:
         writer({"type": "error", "code": exc.code, "message_ar": exc.message_ar})
         # Keep history valid: answer the user turn with the spoken apology.
         return {

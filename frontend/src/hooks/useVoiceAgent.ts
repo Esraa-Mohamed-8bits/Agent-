@@ -54,6 +54,7 @@ export function useVoiceAgent(conversationId: string | null, voice: VoiceId) {
   const speechEndAtRef = useRef<number | null>(null);
   const assistantIdRef = useRef<string | null>(null);
   const micOnRef = useRef(false);
+  const micLevelRef = useRef(0);
 
   const notify = useCallback((notice: Omit<Notice, "id">) => {
     const id = Date.now() + Math.random();
@@ -245,6 +246,11 @@ export function useVoiceAgent(conversationId: string | null, voice: VoiceId) {
           navigator.mediaDevices.getUserMedia({
             audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           }),
+        onFrameProcessed: (_probabilities, frame: Float32Array) => {
+          let sum = 0;
+          for (const v of frame) sum += v * v;
+          micLevelRef.current = Math.min(1, Math.sqrt(sum / Math.max(1, frame.length)) * 8);
+        },
         onSpeechRealStart: () => {
           bargeIn();
           setStatus("userSpeaking");
@@ -274,6 +280,7 @@ export function useVoiceAgent(conversationId: string | null, voice: VoiceId) {
 
   const stopMic = useCallback(async () => {
     micOnRef.current = false;
+    micLevelRef.current = 0;
     setMicOn(false);
     await vadRef.current?.destroy();
     vadRef.current = null;
@@ -310,6 +317,12 @@ export function useVoiceAgent(conversationId: string | null, voice: VoiceId) {
 
   const replay = useCallback((audio: Uint8Array) => playerRef.current!.playRecording(audio), []);
 
+  /** Loudness for the voice orb: the agent's voice while it speaks, otherwise the mic. */
+  const getLevel = useCallback((): number => {
+    const player = playerRef.current!;
+    return player.playing ? player.level() : micOnRef.current ? micLevelRef.current : 0;
+  }, []);
+
   useEffect(() => {
     if (conversationId) api.setVoice(conversationId, voice).catch(() => undefined);
   }, [conversationId, voice]);
@@ -326,6 +339,7 @@ export function useVoiceAgent(conversationId: string | null, voice: VoiceId) {
     sendText,
     confirm,
     replay,
+    getLevel,
     stopPlayback: bargeIn,
   };
 }

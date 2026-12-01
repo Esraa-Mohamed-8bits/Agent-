@@ -2,7 +2,7 @@ def test_health_ok(client):
     response = client.get("/health")
     assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "ok" and body["app"] == "Neurova AI"
+    assert body["status"] == "ok" and body["app"] == "Sira AI"
 
 
 def test_readiness_degraded_without_credentials(client):
@@ -27,9 +27,9 @@ def test_serves_built_frontend_without_shadowing_api(make_client, tmp_path):
 
     dist = tmp_path / "dist"
     dist.mkdir()
-    (dist / "index.html").write_text("<!doctype html><title>Neurova AI</title>")
+    (dist / "index.html").write_text("<!doctype html><title>Sira AI</title>")
     client = make_client(ScriptedLLM(), frontend_dist=str(dist))
-    assert "Neurova AI" in client.get("/").text
+    assert "Sira AI" in client.get("/").text
     assert client.get("/health").json()["status"] == "ok"
     assert client.get("/api/v1/voices").status_code == 200
     # Regression: the catch-all UI mount must not swallow WebSocket connections.

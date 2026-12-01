@@ -1,4 +1,4 @@
-"""Neurova AI evaluation harness.
+"""Sira AI evaluation harness.
 
     python evaluation/run_eval.py intent              # rule-based intent accuracy (offline)
     python evaluation/run_eval.py agent [--model M]   # real LLM through the full workflow

@@ -1,4 +1,4 @@
-# Neurova AI — Setup & Configuration
+# Sira AI — Setup & Configuration
 
 Everything runs on **free tiers**. You need one Groq key, plus a Gmail account
 and a Telegram bot for Phase 3. Never commit `.env`, and never paste keys

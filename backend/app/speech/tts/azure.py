@@ -42,7 +42,7 @@ class AzureTTS:
                 "Ocp-Apim-Subscription-Key": key,
                 "X-Microsoft-OutputFormat": OUTPUT_FORMAT,
                 "Content-Type": "application/ssml+xml",
-                "User-Agent": "neurova-ai",
+                "User-Agent": "sira-ai",
             },
         )
 

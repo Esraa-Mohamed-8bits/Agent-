@@ -1,4 +1,6 @@
-# Neurova AI — Evaluation (Phase 6)
+# Sira AI — Evaluation (Phase 6)
+
+> **Name change (2026-12-01).** The project was renamed from *Neurova AI* (assistant «نيورا», store *Neurova Electronics*) to **Sira AI** (assistant and store «سيرا»). Results recorded before that quote the old name verbatim; raw outputs in `evaluation/results/` are unchanged.
 
 Every number here was **measured** by the scripts named next to it. Raw outputs
 live in `evaluation/results/<timestamp>_<kind>/` (`results.json` + `summary.md`).

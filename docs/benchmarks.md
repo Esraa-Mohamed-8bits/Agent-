@@ -1,4 +1,6 @@
-# Neurova AI — Measured Benchmarks
+# Sira AI — Measured Benchmarks
+
+> **Name change (2026-12-01).** The project was renamed from *Neurova AI* (assistant «نيورا», store *Neurova Electronics*) to **Sira AI** (assistant and store «سيرا»). Results recorded before that quote the old name verbatim; raw outputs in `evaluation/results/` are unchanged.
 
 Every number on this page was **measured**. Each table says how it was
 measured, on what data, and from where. Planning estimates live in

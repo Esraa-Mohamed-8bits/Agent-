@@ -6,7 +6,7 @@ human test set (Phase 6).
 
 Usage: python scripts/make_synthetic_clips.py OUT_DIR
 Requires: pip install edge-tts ; ffmpeg on PATH.
-In a proxied environment, set NEUROVA_CA_BUNDLE to the proxy CA bundle.
+In a proxied environment, set SIRA_CA_BUNDLE to the proxy CA bundle.
 """
 
 import asyncio
@@ -30,7 +30,7 @@ SAMPLES = {
 
 
 async def main(out: Path) -> None:
-    if bundle := os.environ.get("NEUROVA_CA_BUNDLE"):
+    if bundle := os.environ.get("SIRA_CA_BUNDLE"):
         communicate.SSL_CTX = ssl.create_default_context(cafile=bundle)
     out.mkdir(parents=True, exist_ok=True)
     for name, (voice, text) in SAMPLES.items():

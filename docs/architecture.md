@@ -1,4 +1,4 @@
-# Neurova AI — System Architecture
+# Sira AI — System Architecture
 
 This document captures the Phase 1 architecture, the technology decisions and
 their alternatives, and the plan for meeting and **measuring** the 3-second
@@ -126,7 +126,7 @@ nodes that cost milliseconds.
   then trims the oldest turns. Trimming happens in batches (once history
   exceeds 1.5× `HISTORY_MAX_TURNS`), so the prompt-cache prefix stays stable
   between trims. The system prompt is frozen and contains no per-customer data.
-* **Demo company.** The agent serves *Neurova Electronics*, a **fictional**
+* **Demo company.** The agent serves *Sira Electronics*, a **fictional**
   Egyptian online electronics store invented for this project.
 * **Grounding.** A curated knowledge base (`backend/app/data/knowledge_base.json`)
   sits in the system prompt, so it is **prompt-cached** for lower time-to-first-token
@@ -329,7 +329,7 @@ stays visible and is not hidden.
 ## 6. Repository structure
 
 ```
-neurova-ai/
+sira-ai/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py               # app factory, lifespan (client warm-up), routers

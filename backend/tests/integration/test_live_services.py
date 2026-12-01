@@ -76,8 +76,8 @@ async def test_live_email_is_delivered():
         result = await sender.send(
             {
                 "to": to,
-                "subject": "Neurova AI live test",
-                "body": "دي رسالة تجريبية من اختبار نيوروفا الحقيقي.",
+                "subject": "Sira AI live test",
+                "body": "دي رسالة تجريبية من اختبار سيرا الحقيقي.",
             },
             {},
         )
@@ -95,7 +95,7 @@ async def test_live_telegram_is_delivered():
             pytest.skip("TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_CHAT_IDS required")
         chat_id = settings.telegram_allowed_chat_ids[0]
         result = await sender.send(
-            {"message": "رسالة تجريبية من اختبار نيوروفا الحقيقي."},
+            {"message": "رسالة تجريبية من اختبار سيرا الحقيقي."},
             {"telegram_chat_id": chat_id},
         )
     finally:

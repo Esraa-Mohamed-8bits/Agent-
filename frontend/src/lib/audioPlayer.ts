@@ -15,6 +15,8 @@ export class StreamingAudioPlayer {
   private aligner = new SampleAligner();
   private replyStarted = false;
   private recorded: Uint8Array[] = [];
+  private analyser: AnalyserNode | null = null;
+  private levelBuffer: Float32Array<ArrayBuffer> | null = null;
 
   onPlayingChange: (playing: boolean) => void = () => {};
   onFirstSound: (wallClockMs: number) => void = () => {};
@@ -22,8 +24,24 @@ export class StreamingAudioPlayer {
   constructor(private readonly sampleRate = 24000) {}
 
   private context(): AudioContext {
-    if (!this.ctx) this.ctx = new AudioContext({ sampleRate: this.sampleRate });
+    if (!this.ctx) {
+      this.ctx = new AudioContext({ sampleRate: this.sampleRate });
+      // Every source plays through an analyser so the UI can show the voice level.
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 512;
+      this.analyser.connect(this.ctx.destination);
+      this.levelBuffer = new Float32Array(this.analyser.fftSize);
+    }
     return this.ctx;
+  }
+
+  /** Current output loudness, 0..1 (for visualisation only). */
+  level(): number {
+    if (!this.analyser || !this.levelBuffer || !this.playing) return 0;
+    this.analyser.getFloatTimeDomainData(this.levelBuffer);
+    let sum = 0;
+    for (const v of this.levelBuffer) sum += v * v;
+    return Math.min(1, Math.sqrt(sum / this.levelBuffer.length) * 5);
   }
 
   /** Must be called from a user gesture once (browser autoplay policy). */
@@ -76,7 +94,7 @@ export class StreamingAudioPlayer {
     buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(ctx.destination);
+    source.connect(this.analyser ?? ctx.destination);
     const startAt = Math.max(ctx.currentTime + 0.02, this.nextTime);
     source.start(startAt);
     this.nextTime = startAt + buffer.duration;

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     )
 
     # --- Application ---
-    app_name: str = "Neurova AI"
+    app_name: str = "Sira AI"
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
@@ -100,7 +100,7 @@ class Settings(BaseSettings):
     rate_limit_outbound_per_hour: int = 20
 
     # --- Storage ---
-    database_path: str = "data/neurova.sqlite3"
+    database_path: str = "data/sira.sqlite3"
 
     # --- Web UI ---
     # Built React app served at "/" (relative to backend/ by default).

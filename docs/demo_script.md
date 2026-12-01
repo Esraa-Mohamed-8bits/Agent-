@@ -1,4 +1,4 @@
-# Neurova AI: Demonstration Video Script
+# Sira AI: Demonstration Video Script
 
 **Target length:** about 5 minutes (allowed: 2–7). **Presenter:** at least one team
 member, on camera or as a voice-over (course requirement). **Language:** narration
@@ -31,8 +31,8 @@ The video stays within 2–7 minutes without them.
 ### Scene 1: Introduction (0:00–0:30)
 **Screen:** the app's start page (Arabic layout), then the architecture diagram (report Figure 1).
 
-> "This is Neurova AI, a real-time voice agent for customer service in Egyptian
-> Arabic and Modern Standard Arabic. It works for Neurova Electronics, a fictional
+> "This is Sira AI, a real-time voice agent for customer service in Egyptian
+> Arabic and Modern Standard Arabic. It works for Sira Electronics, a fictional
 > online store we created for the project. You speak in the browser; it listens,
 > answers from the store's policies in a native Egyptian voice, remembers the
 > conversation, and can send emails and Telegram messages, always after asking

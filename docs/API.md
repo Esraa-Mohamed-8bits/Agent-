@@ -1,4 +1,4 @@
-# Neurova AI — API Reference
+# Sira AI — API Reference
 
 Interactive OpenAPI docs are served at `/docs` (Swagger UI) and `/redoc`.
 When `API_KEY` is set, every `/api/...` route needs the header `X-API-Key: <key>`,

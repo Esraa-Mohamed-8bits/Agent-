@@ -1,9 +1,9 @@
 # docker compose up --build   →   http://localhost:8000
 # Configuration and secrets come from .env (copy .env.example; never commit .env).
 services:
-  neurova:
+  sira:
     build: .
-    image: neurova-ai:latest
+    image: sira-ai:latest
     env_file:
       - path: .env
         required: false
@@ -11,10 +11,10 @@ services:
       # The UI is served by the same container, so its own origin is allowed.
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
     ports:
-      - "${NEUROVA_PORT:-8000}:8000"
+      - "${SIRA_PORT:-8000}:8000"
     volumes:
-      - neurova-data:/app/data   # conversations, escalations, action log
+      - sira-data:/app/data   # conversations, escalations, action log
     restart: unless-stopped
 
 volumes:
-  neurova-data:
+  sira-data:

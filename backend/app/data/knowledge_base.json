@@ -1,12 +1,12 @@
 {
-  "_note": "FICTIONAL demo company for the Neurova AI course project. All policies, prices and orders below are invented test data.",
+  "_note": "FICTIONAL demo company for the Sira AI course project. All policies, prices and orders below are invented test data.",
   "company": {
-    "name_ar": "نيوروفا للإلكترونيات",
-    "name_en": "Neurova Electronics",
+    "name_ar": "سيرا للإلكترونيات",
+    "name_en": "Sira Electronics",
     "type": "متجر إلكترونيات أونلاين في مصر (موبايلات، لابتوبات، سماعات، أجهزة منزلية صغيرة)",
     "support_hours": "خدمة العملاء متاحة يوميًا من 9 الصبح لـ 11 بالليل بتوقيت القاهرة",
-    "website": "neurova-electronics.example",
-    "support_email": "support@neurova-electronics.example",
+    "website": "sira-electronics.example",
+    "support_email": "support@sira-electronics.example",
     "hotline": "19999 (رقم تجريبي)",
     "branches": "مفيش فروع، البيع أونلاين بس، ومخزن الاستلام في مدينة نصر بالقاهرة"
   },

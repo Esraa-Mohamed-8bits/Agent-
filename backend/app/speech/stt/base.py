@@ -25,7 +25,7 @@ class STTProvider(Protocol):
 # Short domain prompt: biases Whisper toward the company's vocabulary and
 # Egyptian spelling of common words (Whisper uses it as preceding context).
 DOMAIN_PROMPT = (
-    "مكالمة خدمة عملاء مع نيوروفا للإلكترونيات. الأوردر رقم NV-10234، الشحن، الاسترجاع، "
+    "مكالمة خدمة عملاء مع سيرا للإلكترونيات. الأوردر رقم NV-10234، الشحن، الاسترجاع، "
     "الضمان، التقسيط، إنستاباي، لابتوب NovaBook، سماعة Nova Buds، موبايل Nova X5. "
     "عايز أعرف الطلب بتاعي وصل فين؟"
 )

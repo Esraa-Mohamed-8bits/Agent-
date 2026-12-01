@@ -6,7 +6,7 @@ it is optimistic, and it is also a TTS→STT intelligibility measure.
 
 Usage: python scripts/make_testset_audio.py OUT_DIR [voice ...]
        (default voices: ar-EG-SalmaNeural ar-EG-ShakirNeural)
-Set NEUROVA_CA_BUNDLE behind a TLS-inspecting proxy. Needs edge-tts and ffmpeg.
+Set SIRA_CA_BUNDLE behind a TLS-inspecting proxy. Needs edge-tts and ffmpeg.
 """
 
 import asyncio
@@ -58,7 +58,7 @@ async def synth(text: str, voice: str, target: Path) -> None:
 
 
 async def main(out: Path, voices: list[str]) -> None:
-    if bundle := os.environ.get("NEUROVA_CA_BUNDLE"):
+    if bundle := os.environ.get("SIRA_CA_BUNDLE"):
         communicate.SSL_CTX = ssl.create_default_context(cafile=bundle)
     out.mkdir(parents=True, exist_ok=True)
     items = json.loads(TESTSET.read_text(encoding="utf-8"))["single_turn"]

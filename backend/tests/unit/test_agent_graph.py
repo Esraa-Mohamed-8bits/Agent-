@@ -35,11 +35,11 @@ def make_agent():
 
 
 async def test_single_turn_one_llm_call_and_streamed_text(make_agent):
-    turn, llm, _ = make_agent(text_reply("أهلًا بيك في نيوروفا! أقدر أساعدك إزاي؟"))
+    turn, llm, _ = make_agent(text_reply("أهلًا بيك في سيرا! أقدر أساعدك إزاي؟"))
     events, state = await turn("السلام عليكم")
     assert len(llm.requests) == 1
     streamed = "".join(e["text"] for e in events if e["type"] == "text_delta")
-    assert streamed == "أهلًا بيك في نيوروفا! أقدر أساعدك إزاي؟"
+    assert streamed == "أهلًا بيك في سيرا! أقدر أساعدك إزاي؟"
     assert events[-1]["type"] == "final"
     assert state["intent"] == "greeting"
     assert [m["role"] for m in state["messages"]] == ["user", "assistant"]

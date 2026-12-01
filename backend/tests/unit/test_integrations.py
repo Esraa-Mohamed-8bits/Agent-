@@ -55,7 +55,7 @@ def test_policy_rejects_bad_address_domain_and_card_numbers():
     with pytest.raises(ActionNotAuthorizedError):
         _policy().check_email({**EMAIL, "to": "not-an-email"})
     with pytest.raises(ActionNotAuthorizedError):
-        _policy(email_allowed_domains=["neurova.example"]).check_email(EMAIL)
+        _policy(email_allowed_domains=["sira.example"]).check_email(EMAIL)
     with pytest.raises(ActionNotAuthorizedError):
         _policy().check_email({**EMAIL, "body": "كارتي 4111 1111 1111 1111"})
 

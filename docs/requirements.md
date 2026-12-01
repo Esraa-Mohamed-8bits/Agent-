@@ -1,4 +1,4 @@
-# Neurova AI — Requirements Analysis & Checklist
+# Sira AI — Requirements Analysis & Checklist
 
 > **Source of truth.** Derived from the *Master Prompt* (sections 1–18) and
 > re-verified against the course specification PDF (deltas in §5). Final
@@ -23,7 +23,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-11 | Follow-up questions / multi-turn context | §5A, §5B | 2 | Context-retention test suite | ✅ live (memory turn passed on Qwen) + simulated tests |
 | F-12 | Barge-in: user can interrupt the agent while it speaks | §5A | 2/5 | WS test: `interrupt` cancels pipeline, no further audio | ✅ (browser VAD detects speech during playback → stops audio + WS `interrupt`; server cancels LLM + TTS) |
 | F-13 | Show recognised text + AI response text in UI | §5A, §7 | 5 | UI test | ✅ (transcript and streamed reply text in chat bubbles) |
-| F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ✅ (status line + animated mic ring: listening / speaking / thinking / Neura speaking / offline) |
+| F-14 | UI state indicators: listening / processing / speaking / error | §5A, §7 | 5 | UI test | ✅ (status line + animated mic ring: listening / speaking / thinking / Sira speaking / offline) |
 | F-15 | Customer-service behaviour: FAQ, problem identification, solutions, complaints, clarifying questions | §5B | 2 | Scripted dialogue evaluation | ✅ (28/30 scripted customer-service checks, docs/evaluation.md) |
 | F-16 | No hallucination: answers grounded in knowledge base, says "I don't know" otherwise | §5B | 2/6 | Out-of-KB question tests | ✅ (0 invented numbers / prices across runs; false action claims now auto-corrected) |
 | F-17 | Escalation to human for complex/sensitive issues | §5B, §6 | 2 | Escalation test cases + escalation record created | ✅ (ticket stored + Telegram staff alert in background; mocked tests; live alert pending bot token) |
@@ -37,7 +37,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 | F-25 | Response validation step | §6 | 2 | Unit tests on validator rules | ✅ (`app/agents/validators.py`) |
 | F-26 | Session memory: remembers name, email, order number etc. within a conversation | §5B, §6 | 2 | Context-retention tests | ✅ simulated (`save_customer_info` → profile in graph state) |
 | F-27 | New-conversation button; conversation history list | §7 | 5 | UI + API tests | ✅ (new-conversation button, history sidebar/drawer) |
-| F-28 | Neurova AI branding, responsive, Arabic/English labels, RTL | §7 | 5 | Visual check at desktop + 375px | ✅ (Arabic RTL default + English toggle; desktop and 375 px verified, no horizontal scroll) |
+| F-28 | Sira AI branding, responsive, Arabic/English labels, RTL | §7 | 5 | Visual check at desktop + 375px | ✅ (Arabic RTL default + English toggle; desktop and 375 px verified, no horizontal scroll) |
 | F-29 | Audio playback controls (replay a response) | §7 | 5 | UI test | ✅ (per-reply replay, stop button) |
 | F-30 | Error and success notifications in UI | §7 | 5 | UI test | ✅ (toasts for errors, escalations, TTS fallback, confirmations) |
 

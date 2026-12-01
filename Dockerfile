@@ -1,7 +1,7 @@
-# Neurova AI: one image that serves the API, the WebSocket and the built React UI.
+# Sira AI: one image that serves the API, the WebSocket and the built React UI.
 #
-#   docker build -t neurova-ai .
-#   docker run --env-file .env -p 8000:8000 neurova-ai
+#   docker build -t sira-ai .
+#   docker run --env-file .env -p 8000:8000 sira-ai
 #
 # Secrets are never baked into the image: pass them at run time (--env-file / compose).
 
@@ -26,7 +26,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd --create-home --uid 10001 neurova
+RUN useradd --create-home --uid 10001 sira
 WORKDIR /app/backend
 COPY backend/requirements.txt ./
 RUN pip install -r requirements.txt
@@ -34,9 +34,9 @@ COPY backend/app ./app
 COPY --from=frontend /src/frontend/dist /app/frontend/dist
 
 ENV FRONTEND_DIST=/app/frontend/dist \
-    DATABASE_PATH=/app/data/neurova.sqlite3
-RUN mkdir -p /app/data && chown -R neurova:neurova /app/data
-USER neurova
+    DATABASE_PATH=/app/data/sira.sqlite3
+RUN mkdir -p /app/data && chown -R sira:sira /app/data
+USER sira
 VOLUME ["/app/data"]
 EXPOSE 8000
 

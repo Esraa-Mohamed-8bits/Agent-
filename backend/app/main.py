@@ -1,4 +1,4 @@
-"""FastAPI application factory for Neurova AI."""
+"""FastAPI application factory for Sira AI."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from app.speech.stt import STTProvider, create_stt_provider
 from app.speech.tts import TTSProvider, create_tts_provider
 from app.utils.latency import LatencyStats
 
-logger = logging.getLogger("neurova")
+logger = logging.getLogger("sira")
 
 
 def create_app(
@@ -113,11 +113,11 @@ def create_app(
             log_event(logger, "shutdown")
 
     app = FastAPI(
-        title="Neurova AI — Arabic Voice Agent API",
+        title="Sira AI — Arabic Voice Agent API",
         version=__version__,
         description=(
             "Real-time Arabic (Egyptian + MSA) customer-service voice agent for the fictional "
-            "demo company Neurova Electronics. REST endpoints for each pipeline stage plus a "
+            "demo company Sira Electronics. REST endpoints for each pipeline stage plus a "
             "WebSocket (`/ws/conversations/{id}`) for streaming voice turns."
         ),
         lifespan=lifespan,

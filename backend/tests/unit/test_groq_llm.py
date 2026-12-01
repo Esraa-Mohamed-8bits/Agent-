@@ -95,10 +95,10 @@ async def test_streams_text_and_maps_stop_reason():
 
     def handler(request):
         sent["body"] = json.loads(request.content)
-        return httpx.Response(200, content=_sse(*_text_chunks("أهلًا بيك في نيوروفا")))
+        return httpx.Response(200, content=_sse(*_text_chunks("أهلًا بيك في سيرا")))
 
     result, deltas = await _collect(_llm(handler))
-    assert "".join(deltas) == "أهلًا بيك في نيوروفا" == result.text
+    assert "".join(deltas) == "أهلًا بيك في سيرا" == result.text
     assert result.stop_reason == "end_turn" and result.usage["model"] == "m1"
     assert sent["body"]["stream"] is True and sent["body"]["max_completion_tokens"] == 300
     assert sent["body"]["messages"][0]["role"] == "system"

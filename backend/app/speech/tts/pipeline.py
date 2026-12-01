@@ -17,7 +17,7 @@ import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
-from app.core.errors import NeurovaError
+from app.core.errors import SiraError
 from app.core.logging import log_event
 from app.speech.tts.base import OUTPUT_SAMPLE_RATE, TTSProvider, Voice
 from app.utils.text_chunker import speakable
@@ -262,7 +262,7 @@ class SpeechPipeline:
                 if isinstance(chunk, Exception):
                     if not self.failed:
                         self.failed = True
-                        code = chunk.code if isinstance(chunk, NeurovaError) else "tts_error"
+                        code = chunk.code if isinstance(chunk, SiraError) else "tts_error"
                         log_event(logger, "tts_failed", logging.WARNING, clause=index, code=code)
                         await self._emit({"type": "tts_error", "index": index, "code": code})
                     break

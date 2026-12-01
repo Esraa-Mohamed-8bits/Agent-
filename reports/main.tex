@@ -1,4 +1,4 @@
-% Neurova AI — Arabic AI Voice Agent: project report.
+% Sira AI — Arabic AI Voice Agent: project report.
 % Build:  cd reports && latexmk -xelatex main.tex
 % Needs XeLaTeX, polyglossia and the Amiri font (TeX Live: texlive-xetex,
 % texlive-lang-arabic, fonts-hosny-amiri).
@@ -50,11 +50,11 @@
 \begin{titlepage}
   \centering
   \vspace*{2.5cm}
-  {\Huge\bfseries\color{nvblue} Neurova AI\par}
+  {\Huge\bfseries\color{nvblue} Sira AI\par}
   \vspace{0.4cm}
   {\LARGE A Real-Time Arabic Voice Agent for Customer Service\par}
   \vspace{0.3cm}
-  {\Large \ar{نيورا — مساعدة صوتية بالعربي المصري والفصحى}\par}
+  {\Large \ar{سيرا — مساعدة صوتية بالعربي المصري والفصحى}\par}
   \vspace{2cm}
   {\large Project Report\par}
   \vspace{0.6cm}
@@ -74,7 +74,7 @@
 % =========================================================================
 \begin{abstract}
 \noindent
-Neurova AI is a voice customer-service agent that talks with callers in
+Sira AI is a voice customer-service agent that talks with callers in
 Egyptian Arabic and Modern Standard Arabic (MSA). The caller speaks in a web
 browser, and the agent answers aloud in a male or female Egyptian voice. It
 remembers what was said earlier in the conversation, and it can send emails and
@@ -112,11 +112,11 @@ from the company's real policies and acts on their behalf could take routine
 questions off human agents. It could leave the hard cases to people.
 
 This report documents the design, implementation and evaluation of
-\textbf{Neurova AI}, built for a course project specification. The agent works
-for \emph{Neurova Electronics}, a \textbf{fictional} Egyptian online
+\textbf{Sira AI}, built for a course project specification. The agent works
+for \emph{Sira Electronics}, a \textbf{fictional} Egyptian online
 electronics store invented for this project. Its policies and orders are test
 data (\code{backend/app/data/knowledge\_base.json}). The agent persona is called
-\emph{Neura} (\ar{نيورا}).
+\emph{Sira} (\ar{سيرا}).
 
 The report follows the development phases: analysis (Phase~1), backend and agent
 (Phase~2), integrations (Phase~3), voices (Phase~4), web interface (Phase~5),
@@ -382,10 +382,10 @@ numbers went from 3/10 to 10/10 (Table~\ref{tab:orderid}).
 \label{sec:agent}
 
 \paragraph{Persona and prompt.} The system prompt (\code{app/agents/prompts.py})
-defines Neura as a polite, friendly Egyptian customer-service agent whose
+defines Sira as a polite, friendly Egyptian customer-service agent whose
 replies become speech. Replies are one to three sentences, start with a short
 useful sentence, and contain no markdown, lists or emoji. If the caller uses MSA
-or English, Neura replies in kind. The prompt forbids inventing prices,
+or English, Sira replies in kind. The prompt forbids inventing prices,
 policies or deadlines, and it requires answers to come only from the company
 information and tool results. It also gives rules for clarifying questions,
 memory, complaints, escalation and confirmation-gated actions. The prompt is
@@ -944,7 +944,7 @@ good-quality Egyptian replies the agent can give each day.
 % =========================================================================
 \section{Conclusion}
 
-Neurova AI shows that a usable Egyptian Arabic voice agent can be built entirely
+Sira AI shows that a usable Egyptian Arabic voice agent can be built entirely
 on free services. It listens in the browser, understands Egyptian and MSA,
 answers from company knowledge in a native Egyptian male or female voice,
 remembers the conversation, and acts only with the caller's confirmation. The

@@ -18,7 +18,7 @@ from app.core.logging import redact_secrets
 from app.core.security import SlidingWindowLimiter
 
 DEMO_FOOTER_AR = (
-    "\n\n—\nأُرسلت هذه الرسالة بواسطة المساعد الصوتي نيورا (مشروع تجريبي – شركة نيوروفا "
+    "\n\n—\nأُرسلت هذه الرسالة بواسطة المساعد الصوتي سيرا (مشروع تجريبي – شركة سيرا "
     "للإلكترونيات شركة خيالية)."
 )
 _CARD_NUMBER_RE = re.compile(r"\b(?:\d[ -]?){13,19}\b")
@@ -110,6 +110,6 @@ class OutboundPolicy:
         text = self.check_content(text.strip())
         if not text:
             raise ActionNotAuthorizedError("empty Telegram message")
-        footer = "\n\n<i>نيورا – مساعد تجريبي (نيوروفا شركة خيالية)</i>"
+        footer = "\n\n<i>سيرا – مساعد تجريبي (سيرا شركة خيالية)</i>"
         escaped = html.escape(text)[: TELEGRAM_MAX_CHARS - len(footer)]
         return escaped + footer

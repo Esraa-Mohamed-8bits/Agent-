@@ -9,10 +9,10 @@ from collections import defaultdict, deque
 from fastapi import Header, Request, WebSocket
 
 from app.core.config import get_settings
-from app.core.errors import NeurovaError, RateLimitedError
+from app.core.errors import RateLimitedError, SiraError
 
 
-class UnauthorizedError(NeurovaError):
+class UnauthorizedError(SiraError):
     status_code = 401
     code = "unauthorized"
     message_ar = "غير مصرح."

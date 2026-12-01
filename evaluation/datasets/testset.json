@@ -1,5 +1,5 @@
 {
-  "_doc": "Neurova AI evaluation set. 'facts' = groups of alternatives; every group must appear in the reply (after Arabic normalisation). 'tool' = tool the agent should call (null = none required). 'forbid_tools' = tools that must NOT be called. 'no_invented_numbers' = the reply must not contain digits other than those in the question. 'intent' = expected rule-based intent label. Texts are also the reading script for the human-recorded test set.",
+  "_doc": "Sira AI evaluation set. 'facts' = groups of alternatives; every group must appear in the reply (after Arabic normalisation). 'tool' = tool the agent should call (null = none required). 'forbid_tools' = tools that must NOT be called. 'no_invented_numbers' = the reply must not contain digits other than those in the question. 'intent' = expected rule-based intent label. Texts are also the reading script for the human-recorded test set.",
   "single_turn": [
     {
       "id": "eg01",

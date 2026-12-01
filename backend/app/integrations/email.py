@@ -31,7 +31,7 @@ GMAIL_SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
 
 def build_message(sender: str, to: str, subject: str, body: str) -> EmailMessage:
     message = EmailMessage()
-    message["From"] = f"Neurova AI <{sender}>"
+    message["From"] = f"Sira AI <{sender}>"
     message["To"] = to
     message["Subject"] = subject
     message["Message-ID"] = make_msgid(domain=sender.rsplit("@", 1)[-1])

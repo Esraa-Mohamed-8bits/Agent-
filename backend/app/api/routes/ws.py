@@ -28,7 +28,7 @@ from typing import Any
 import anyio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.core.errors import NeurovaError
+from app.core.errors import SiraError
 from app.core.logging import log_event
 from app.core.security import UnauthorizedError, check_api_key, client_key, websocket_api_key
 from app.services.conversation_service import ConversationService
@@ -44,7 +44,7 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
     try:
         check_api_key(websocket_api_key(websocket))
         await service.require_conversation(conversation_id)
-    except (UnauthorizedError, NeurovaError) as exc:
+    except (UnauthorizedError, SiraError) as exc:
         await websocket.close(
             code=4401 if isinstance(exc, UnauthorizedError) else 4404, reason=exc.code
         )
@@ -73,7 +73,7 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
                 await send({"type": "interrupted"})
                 await send({"type": "state", "state": "idle"})
             raise
-        except NeurovaError as exc:
+        except SiraError as exc:
             await send({"type": "error", "code": exc.code, "message_ar": exc.message_ar})
             await send({"type": "state", "state": "idle"})
 
@@ -81,7 +81,7 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
         nonlocal current
         try:
             websocket.app.state.turn_limiter.check(client_key(websocket))
-        except NeurovaError as exc:
+        except SiraError as exc:
             await send({"type": "error", "code": exc.code, "message_ar": exc.message_ar})
             return
         await cancel_current()
@@ -102,7 +102,7 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
             if message.get("bytes") is not None:
                 try:
                     audio = service.decode_audio(pcm16=message["bytes"])
-                except NeurovaError as exc:
+                except SiraError as exc:
                     await send({"type": "error", "code": exc.code, "message_ar": exc.message_ar})
                     continue
                 await start(audio=audio)

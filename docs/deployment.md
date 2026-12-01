@@ -1,4 +1,4 @@
-# Neurova AI — Deployment (Phase 7)
+# Sira AI — Deployment (Phase 7)
 
 One container serves everything: the REST API, the voice WebSocket and the
 built React UI, all on port 8000 and the same origin. The browser therefore needs no
@@ -12,23 +12,23 @@ docker compose up --build -d
 ```
 
 Open <http://localhost:8000>. `docker compose ps` shows `healthy` after about 20 s.
-Change the host port with `NEUROVA_PORT=9000 docker compose up -d`.
+Change the host port with `SIRA_PORT=9000 docker compose up -d`.
 
 | What | Where |
 |---|---|
 | Configuration and secrets | `.env`, read at **run time** only; never copied into the image (`.dockerignore`) |
-| Conversations, escalations, action log | named volume `neurova-data` → `/app/data` (survives restarts and rebuilds) |
+| Conversations, escalations, action log | named volume `sira-data` → `/app/data` (survives restarts and rebuilds) |
 | Health | `GET /health` (liveness, used by the Docker `HEALTHCHECK`) · `GET /health/ready` (which services are configured) |
 | Logs | JSON lines on stdout (`docker compose logs -f`); secrets are redacted |
 
-Back up the data: `docker run --rm -v agent-_neurova-data:/d -v "$PWD":/b busybox tar czf /b/neurova-data.tgz -C /d .`
+Back up the data: `docker run --rm -v agent-_sira-data:/d -v "$PWD":/b busybox tar czf /b/sira-data.tgz -C /d .`
 (the volume name is prefixed with the compose project name; see `docker volume ls`).
 
 ## 2. Plain Docker
 
 ```bash
-docker build -t neurova-ai .
-docker run -d --name neurova --env-file .env -p 8000:8000 -v neurova-data:/app/data neurova-ai
+docker build -t sira-ai .
+docker run -d --name sira --env-file .env -p 8000:8000 -v sira-data:/app/data sira-ai
 ```
 
 ## 3. The image

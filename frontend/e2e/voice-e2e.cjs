@@ -34,7 +34,7 @@ const out = process.argv[4] ?? ".";
 
   await page.goto(url);
   await page.waitForSelector(".status-idle", { timeout: 15000 });
-  await page.click("button.mic");
+  await page.click("button.orb");
   await page.waitForSelector(".bubble.user", { timeout: 30000 });
   await page.waitForSelector(".bubble.assistant:not(.streaming) .chip-quiet", { timeout: 30000 });
   const result = {
@@ -42,7 +42,7 @@ const out = process.argv[4] ?? ".";
     reply: await page.textContent(".bubble.assistant p"),
     latency: (await page.textContent(".bubble.assistant .chip-quiet")).replace(/[^\d.]/g, ""),
   };
-  await page.click("button.mic"); // stop the looping fake microphone
+  await page.click("button.orb"); // stop the looping fake microphone
   await page.waitForSelector(".bubble.assistant .chip:not(.chip-quiet)", { timeout: 30000 }); // replay ready
   await page.screenshot({ path: `${out}/ui-desktop.png` });
 

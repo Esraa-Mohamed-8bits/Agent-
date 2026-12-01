@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Protocol
 
-from app.core.errors import ActionNotAuthorizedError, NeurovaError, ServiceNotConfiguredError
+from app.core.errors import ActionNotAuthorizedError, ServiceNotConfiguredError, SiraError
 from app.core.logging import log_event
 from app.integrations.policy import OutboundPolicy
 
@@ -65,7 +65,7 @@ class ActionExecutor:
             status, detail = "blocked", exc.detail
             await self._record(conversation_id, action, status, detail)
             raise
-        except NeurovaError as exc:
+        except SiraError as exc:
             status, detail = "failed", exc.code
             await self._record(conversation_id, action, status, detail)
             raise

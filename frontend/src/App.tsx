@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatView } from "./components/ChatView";
 import { ConfirmCard } from "./components/ConfirmCard";
-import { Controls } from "./components/Controls";
-import { GearIcon, MenuIcon } from "./components/Icons";
+import { Dock } from "./components/Dock";
+import { GearIcon, GlobeIcon, MenuIcon } from "./components/Icons";
+import { Orb } from "./components/Orb";
 import { Sidebar } from "./components/Sidebar";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { Toasts } from "./components/Toasts";
 import { VoiceSelector } from "./components/VoiceSelector";
 import { useVoiceAgent } from "./hooks/useVoiceAgent";
@@ -16,11 +18,11 @@ import {
   type Voice,
   type VoiceId,
 } from "./lib/api";
-import { type Lang, translate } from "./lib/i18n";
+import { type Lang, SUGGESTIONS, translate } from "./lib/i18n";
 
 function loadLang(): Lang {
   try {
-    return localStorage.getItem("neurova.lang") === "en" ? "en" : "ar";
+    return localStorage.getItem("sira.lang") === "en" ? "en" : "ar";
   } catch {
     return "ar";
   }
@@ -44,7 +46,7 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     try {
-      localStorage.setItem("neurova.lang", lang);
+      localStorage.setItem("sira.lang", lang);
     } catch {
       /* ignore */
     }
@@ -106,85 +108,116 @@ export default function App() {
   };
 
   const degraded = readiness?.status === "degraded";
+  const empty = agent.messages.length === 0;
+  const last = agent.messages[agent.messages.length - 1];
+  const thinking = agent.status === "processing" && (!last || last.role === "user");
+  const offline = agent.status === "connecting" || agent.status === "offline";
+
+  const orb = (size: "hero" | "dock") => (
+    <Orb
+      size={size}
+      status={agent.status}
+      micOn={agent.micOn}
+      disabled={offline}
+      label={agent.micOn ? t("stopListening") : t("startTalking")}
+      getLevel={agent.getLevel}
+      onClick={() => void (agent.micOn ? agent.stopMic() : agent.startMic())}
+    />
+  );
 
   return (
     <div className="app">
-      <header className="topbar">
-        <button className="icon-btn menu-btn" onClick={() => setSidebarOpen(true)} aria-label={t("history")}>
-          <MenuIcon />
-        </button>
-        <div className="brand">
-          <img src="/favicon.svg" alt="" width={36} height={36} />
-          <div>
-            <h1>Neurova AI <span className="brand-ar">· نيورا</span></h1>
-            <p className="brand-sub">{t("appSubtitle")}</p>
-          </div>
-        </div>
-        <div className="topbar-actions">
-          <button className="btn btn-ghost" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
-            {t("languageToggle")}
-          </button>
-          <button className="icon-btn" onClick={() => setSettingsOpen((v) => !v)} aria-label={t("settings")} aria-expanded={settingsOpen}>
-            <GearIcon />
-          </button>
-        </div>
-      </header>
-
-      {settingsOpen && (
-        <form
-          className="settings"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setApiKey(keyDraft.trim());
-            setSettingsOpen(false);
-            void bootstrap();
-          }}
-        >
-          <label>
-            {t("apiKey")}
-            <input type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} autoComplete="off" dir="ltr" />
-          </label>
-          <button className="btn btn-primary" type="submit">{t("save")}</button>
-        </form>
-      )}
-
-      <div className="layout">
-        <Sidebar
-          lang={lang}
-          conversations={conversations}
-          currentId={currentId}
-          open={sidebarOpen}
-          onSelect={selectConversation}
-          onNew={() => void newConversation()}
-          onClose={() => setSidebarOpen(false)}
-        />
-
-        <main className="main">
-          <div className="main-head">
-            <VoiceSelector lang={lang} voices={voices} value={voice} onChange={setVoice} />
-            <p className="demo-notice small muted">
-              {t("demoNotice")}
-              {degraded && <span className="degraded"> · {t("serviceDegraded")}</span>}
-            </p>
-          </div>
-
-          <ChatView lang={lang} messages={agent.messages} onReplay={agent.replay} />
-
-          {agent.pendingAction && (
-            <ConfirmCard lang={lang} action={agent.pendingAction} onDecide={(d) => void agent.confirm(d)} />
-          )}
-
-          <Controls
-            lang={lang}
-            status={agent.status}
-            micOn={agent.micOn}
-            lastLatencyMs={agent.lastLatencyMs}
-            onToggleMic={() => void (agent.micOn ? agent.stopMic() : agent.startMic())}
-            onSend={(text) => void agent.sendText(text)}
-            onStop={agent.stopPlayback}
-          />
-        </main>
+      <div className="backdrop" aria-hidden>
+        <span className="blob blob-1" />
+        <span className="blob blob-2" />
+        <span className="blob blob-3" />
       </div>
+
+      <Sidebar
+        lang={lang}
+        conversations={conversations}
+        currentId={currentId}
+        open={sidebarOpen}
+        degraded={degraded}
+        onSelect={selectConversation}
+        onNew={() => void newConversation()}
+        onClose={() => setSidebarOpen(false)}
+      />
+
+      <main className="main">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setSidebarOpen(true)} aria-label={t("history")}>
+            <MenuIcon />
+          </button>
+          <div className="topbar-brand">
+            <span className="brand-mark small" aria-hidden />
+            <strong>Sira</strong>
+          </div>
+          <VoiceSelector lang={lang} voices={voices} value={voice} onChange={setVoice} />
+          <div className="topbar-actions">
+            <button className="pill-btn" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+              <GlobeIcon /> <span>{t("languageToggle")}</span>
+            </button>
+            <ThemeToggle lang={lang} />
+            <button
+              className="icon-btn"
+              onClick={() => setSettingsOpen((v) => !v)}
+              aria-label={t("settings")}
+              aria-expanded={settingsOpen}
+            >
+              <GearIcon />
+            </button>
+          </div>
+        </header>
+
+        {settingsOpen && (
+          <form
+            className="settings glass"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setApiKey(keyDraft.trim());
+              setSettingsOpen(false);
+              void bootstrap();
+            }}
+          >
+            <label>
+              {t("apiKey")}
+              <input type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} autoComplete="off" dir="ltr" />
+            </label>
+            <button className="btn btn-primary" type="submit">{t("save")}</button>
+          </form>
+        )}
+
+        {empty ? (
+          <section className="hero">
+            {orb("hero")}
+            <h2 className="hero-title">{t("emptyTitle")}</h2>
+            <p className="hero-body muted">{t("emptyBody")}</p>
+            <div className="suggestions" aria-label={t("tryAsking")}>
+              {SUGGESTIONS[lang].map((s) => (
+                <button key={s} className="suggestion" dir="auto" disabled={offline} onClick={() => void agent.sendText(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <ChatView lang={lang} messages={agent.messages} thinking={thinking} onReplay={agent.replay} />
+        )}
+
+        {agent.pendingAction && (
+          <ConfirmCard lang={lang} action={agent.pendingAction} onDecide={(d) => void agent.confirm(d)} />
+        )}
+
+        <Dock
+          lang={lang}
+          status={agent.status}
+          lastLatencyMs={agent.lastLatencyMs}
+          orb={empty ? null : orb("dock")}
+          onSend={(text) => void agent.sendText(text)}
+          onStop={agent.stopPlayback}
+        />
+      </main>
 
       <Toasts lang={lang} notices={agent.notices} />
     </div>

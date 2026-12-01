@@ -25,7 +25,7 @@ from app.agents.graph import ActionExecutor, AgentDeps, build_graph
 from app.agents.llm import LLM
 from app.agents.tools import EscalationSink
 from app.core.config import Settings
-from app.core.errors import NeurovaError, NotFoundError, ServiceNotConfiguredError
+from app.core.errors import NotFoundError, ServiceNotConfiguredError, SiraError
 from app.core.logging import log_event
 from app.memory.store import ConversationStore
 from app.speech.stt.base import STTProvider, Transcription
@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 Event = dict[str, Any]
 
 
-class InvalidAudioError(NeurovaError):
+class InvalidAudioError(SiraError):
     status_code = 422
     code = "invalid_audio"
     message_ar = "الصوت المرسل مش واضح أو بصيغة مش مدعومة."
@@ -166,7 +166,7 @@ class ConversationService:
                 await self._drive_turn(
                     conversation_id, text, audio, decision, tracker, emit, speech
                 )
-            except NeurovaError as exc:
+            except SiraError as exc:
                 await emit({"type": "error", "code": exc.code, "message_ar": exc.message_ar})
                 await emit({"type": "state", "state": "idle"})
             finally:
