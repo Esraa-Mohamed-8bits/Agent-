@@ -556,9 +556,11 @@ with formal pronunciations, for example \ar{أقدر} with a hard \ar{ق}. A
 listening procedure was used instead of guessing. A listener compared each
 sentence as written and respelled in Egyptian phonetic Arabic with vowel marks
 (\ar{أقدر} → \ar{أَأْدَرْ}, \ar{دلوقتي} → \ar{دِلْوَأْتِي}), and only confirmed words
-were added to \code{app/speech/pronunciation.py}. After three batches (13
-sentences), the lexicon has 62 entries, each from a sentence where the respelling
-was judged better. Matching is whole-word only, allows the conjunction prefixes
+were added to \code{app/speech/pronunciation.py}. After four batches (17
+sentences), the lexicon has 96 entries, each from a sentence where the respelling
+was judged better. Words whose reading depends on context are entered only as the
+confirmed phrase, and one number (``14'' → ``\ar{أَرْبَعْتَاشَرْ}'') has been
+confirmed so far. Matching is whole-word only, allows the conjunction prefixes
 \ar{و} and \ar{ف}, and lets multi-word phrases win: ``\ar{تلات آلاف}'' is read as
 the linked ``\ar{تَلَاتْ تُلَافْ}''. This is a one-listener judgement, not a
 listening test with several raters (Section~\ref{sec:limits}).

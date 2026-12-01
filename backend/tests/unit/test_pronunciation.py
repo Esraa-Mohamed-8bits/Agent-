@@ -70,3 +70,31 @@ def test_ordinal_thanya_is_not_respelled_outside_the_confirmed_phrase():
 def test_conjunction_prefix_still_works_with_lazy_matching():
     assert apply_lexicon("ومعاك") == "ومَعَاكْ"
     assert apply_lexicon("فممكن") == "فمُمْكِنْ"
+
+
+def test_batch4_sentences_match_the_confirmed_audio():
+    cases = {
+        "طلبك لسه قيد التجهيز، وتقدر تلغيه مجانًا.": ("طَلَبَكْ لِسَّهْ أَيْدِ التَّجْهِيزْ، وِتِأْدَرْ تِلْغِيهْ مَجَّانًا."),
+        "تقدر ترجع المنتج خلال 14 يوم لو العلبة مقفولة.": (
+            "تِأْدَرْ تِرَجَّعْ المُنْتَجْ خِلَالْ أَرْبَعْتَاشَرْ يُومْ لَوْ العِلْبَةْ مَأْفُولَةْ."
+        ),
+        "كل المنتجات عليها ضمان سنة، والإكسسوارات ستة شهور.": (
+            "كُلّْ المُنْتَجَاتْ عَلِيهَا ضَمَانْ سَنَةْ، وِالإِكْسِسْوَارَاتْ سِتَّةْ شُهُورْ."
+        ),
+        "الفلوس بترجع بنفس طريقة الدفع خلال سبع أيام عمل.": (
+            "الفِلُوسْ بِتِرْجَعْ بِنَفْسْ طَرِيأَةْ الدَّفْعْ خِلَالْ سَبَعْ تِيَّامْ عَمَلْ."
+        ),
+    }
+    for written, spoken in cases.items():
+        assert apply_lexicon(written) == spoken
+
+
+def test_context_dependent_words_change_only_inside_their_phrase():
+    assert apply_lexicon("الفلوس ترجع") == "الفِلُوسْ ترجع"
+    assert apply_lexicon("قيد المراجعة") == "قيد المراجعة"
+
+
+def test_number_entry_leaves_other_numbers_and_decimals_alone():
+    assert apply_lexicon("14 يوم") == "أَرْبَعْتَاشَرْ يُومْ"
+    for text in ("1450 جنيه", "140", "14.5", "3.14", "2014", "1 0 2 1 4"):
+        assert apply_lexicon(text).split()[0] == text.split()[0]

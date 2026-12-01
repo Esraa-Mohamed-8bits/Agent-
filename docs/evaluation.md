@@ -215,7 +215,13 @@ words such as «عندك» or «الشحنة» are not changed.
 A fourth comparison (batch 3: "one moment", asking for the order number, an apology
 with escalation, offering the call summary by email) was again judged **better
 respelled in all four**. «ثانية» is respelled only in the confirmed phrase «ثانية
-أشوفلك», because on its own it also means "second (ordinal)". The lexicon now has 62
+أشوفلك», because on its own it also means "second (ordinal)". The lexicon then had 62
 entries, all from sentences a listener compared. It also applies to MSA replies, so
 a word like «رقم» is spoken the Egyptian way there too; this has not been
 listener-tested.
+Batch 4 (order status, returns, warranty, refunds) was again judged better respelled
+in all four. Words whose reading depends on context went in only as the confirmed
+phrases («ترجع المنتج», «قيد التجهيز», the linked «سبع أيام» → «سَبَعْ تِيَّامْ»). One
+number was confirmed: «14» → «أربعتاشر». Other numbers are still read by the voice
+engine, and decimals such as «14.5» are left alone. The lexicon now has 96 entries
+from 17 compared sentences.
