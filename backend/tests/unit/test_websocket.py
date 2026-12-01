@@ -54,7 +54,6 @@ class SlowLLM:
 
     def __init__(self):
         self.cancelled = False
-        self.stopped = False  # ended early for any reason (cancelled, or sending failed)
 
     async def stream_turn(self, messages, tools, on_text):
         try:
@@ -64,8 +63,6 @@ class SlowLLM:
         except asyncio.CancelledError:
             self.cancelled = True
             raise
-        finally:
-            self.stopped = True
         raise AssertionError("should have been interrupted")
 
 
@@ -118,12 +115,10 @@ def test_disconnect_mid_turn_cancels_cleanly(make_client):
         ws.send_json({"type": "user_text", "text": "احكيلي حاجة طويلة"})
         while ws.receive_json()["type"] != "text_delta":
             pass
-    # Two valid ways the turn stops, depending on scheduling (the CI flake): the
-    # server sees the disconnect and cancels the turn, or the turn's next send hits
-    # the closed socket first. Either way the turn must end long before its 2 s
-    # script and the server must stay healthy.
+    # The server must cancel the running turn and wait for it, even when the client
+    # teardown cancels the handler before the disconnect message is processed.
     deadline = time.time() + 1
-    while not llm.stopped and time.time() < deadline:
+    while not llm.cancelled and time.time() < deadline:
         time.sleep(0.02)
-    assert llm.stopped
+    assert llm.cancelled
     assert client.get("/health").status_code == 200

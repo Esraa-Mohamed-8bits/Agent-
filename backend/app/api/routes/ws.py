@@ -25,6 +25,7 @@ import json
 import logging
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.core.errors import NeurovaError
@@ -144,4 +145,8 @@ async def conversation_socket(websocket: WebSocket, conversation_id: str) -> Non
     except WebSocketDisconnect:
         pass
     finally:
-        await cancel_current()
+        # Shielded: if this handler is itself cancelled (server shutdown, a client
+        # teardown racing the disconnect message) the running turn must still be
+        # cancelled and awaited, not left orphaned without its cleanup.
+        with anyio.CancelScope(shield=True):
+            await cancel_current()
