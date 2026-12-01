@@ -8,6 +8,10 @@ services:
       - path: .env
         required: false
     environment:
+      # Container paths: these win over .env, so a .env written for running
+      # without Docker (relative paths) cannot break the container.
+      DATABASE_PATH: /app/data/sira.sqlite3
+      FRONTEND_DIST: /app/frontend/dist
       # The UI is served by the same container, so its own origin is allowed.
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
     ports:

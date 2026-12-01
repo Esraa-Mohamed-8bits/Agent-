@@ -82,6 +82,20 @@ jobs:
             [ "$(docker inspect --format '{{.State.Health.Status}}' sira)" = healthy ] && break; sleep 2
           done
           docker inspect --format '{{.State.Health.Status}}' sira | grep -qx healthy
+      - name: Smoke test with .env.example as the env file (regression)
+        run: |
+          docker run -d --name sira-envfile -p 8001:8000 --env-file .env.example sira-ai:ci
+          for i in $(seq 1 30); do curl -sf localhost:8001/health && break; sleep 1; done
+          curl -sf localhost:8001/health
+          curl -sf localhost:8001/ | grep -q "<title>Sira AI"
+      - name: Compose up with a .env copied from .env.example
+        run: |
+          cp .env.example .env
+          SIRA_PORT=8002 docker compose up -d
+          for i in $(seq 1 40); do curl -sf localhost:8002/health && break; sleep 1; done
+          curl -sf localhost:8002/health
+          docker compose down
       - name: Container logs
         if: always()
         run: docker logs sira || true
+          docker logs sira-envfile || true

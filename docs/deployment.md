@@ -106,3 +106,13 @@ run passed (all four jobs green, Docker job 1 min 20 s). No full
 voice turn (STT + LLM) was run against the container, to save the shared free
 Groq daily budget. The same code path is covered by the latency benchmarks
 (`docs/benchmarks.md`).
+
+## 8. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Port 8000 does not answer; `docker compose ps` shows the container restarting; the logs show `PermissionError: [Errno 13] Permission denied: 'data'` | Fixed on 2026-12-01. A `.env` copied from `.env.example` set a relative `DATABASE_PATH` that overrode the image's path, so the app could not create its database. Run `git pull`, then `docker compose up --build -d`. CI now starts the image with `.env.example` to keep this from coming back. |
+| `Bind for 0.0.0.0:8000 failed: port is already allocated` | Something else uses port 8000, often `uvicorn` started by hand in the same Codespace. Stop it (Ctrl+C in its terminal), or use another port: `SIRA_PORT=8080 docker compose up -d`. |
+| Opening `http://localhost:8000` from your own computer does nothing (Codespaces) | The app runs inside the Codespace. Open it from the **Ports** tab (the forwarded `https://…-8000.app.github.dev` address). That address is HTTPS, so the microphone works. |
+| The page loads but Sira never answers | No `GROQ_API_KEY` in `.env`. `GET /health/ready` shows `"llm": false`. Add the key and run `docker compose up -d` again. |
+| Anything else | `docker compose logs --tail 50` shows the error. |

@@ -35,7 +35,9 @@ COPY --from=frontend /src/frontend/dist /app/frontend/dist
 
 ENV FRONTEND_DIST=/app/frontend/dist \
     DATABASE_PATH=/app/data/sira.sqlite3
-RUN mkdir -p /app/data && chown -R sira:sira /app/data
+# backend/data (the default relative DATABASE_PATH, also in .env.example) points at the
+# volume, so a .env copied from .env.example still stores data there and stays writable.
+RUN mkdir -p /app/data && chown -R sira:sira /app/data && ln -s /app/data /app/backend/data
 USER sira
 VOLUME ["/app/data"]
 EXPOSE 8000
