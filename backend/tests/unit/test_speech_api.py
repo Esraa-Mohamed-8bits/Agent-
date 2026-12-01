@@ -51,7 +51,9 @@ def test_rest_turn_returns_wav_when_requested(make_client):
         f"/api/v1/conversations/{conv['id']}/messages?include_audio=true", json={"text": "مرحبا"}
     ).json()
     with wave.open(io.BytesIO(base64.b64decode(body["audio_wav_base64"]))) as wav:
-        assert wav.getframerate() == 24000 and wav.getnframes() == 2 * 3 * 240
+        assert (
+            wav.getframerate() == 24000 and wav.getnframes() >= 2 * 3 * 240
+        )  # speech + natural pauses
     assert body["voice"] == "female"
 
 

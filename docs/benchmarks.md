@@ -298,3 +298,27 @@ every voice connection; (2) a React effect implicitly returned the Promise that
 current Chromium's `scrollIntoView` returns. React called it as a cleanup, crashed
 and unmounted the app, which closed the WebSocket mid-turn; (3) a send-after-close
 error when a client disconnected during a turn.
+
+## Pauses between sentences (2026-12-01)
+
+**Problem reported by a user:** "choppy pauses between sentences".
+
+**Measured cause.** Every clause synthesised by edge-tts carries ~0.2 s of leading
+and ~0.95 s of trailing silence (8 clauses, both voices: lead 185–262 ms, tail
+904–991 ms). Played back to back, that made ~1.15 s of dead air at every join.
+Splitting at every comma also reset intonation more often than needed.
+
+**Fix.** `SilenceTrimmer` trims each clause as it streams: lead silence to 30 ms,
+and trailing silence replaced by a natural pause from the punctuation (0.30 s
+after a sentence, 0.15 s after a comma). Pauses *inside* a clause are kept.
+After the first, fast clause, the chunker now splits only at sentence ends.
+
+**Result on a real 3-sentence reply** (female voice, real edge-tts, same text):
+
+| | pieces | silent gaps ≥ 100 ms | total length |
+|---|---|---|---|
+| before | 6 | 210, 1162, 1197, 1175, 1152, 1100, 944 ms | 21.2 s |
+| after | 4 | 180, 367, 330, 334, 330, 300 ms | 16.1 s |
+
+Trimming the lead silence also makes the first audio of a reply ~0.2 s earlier.
+That was not re-measured end to end, to save the free-tier daily budget.

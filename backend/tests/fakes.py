@@ -77,7 +77,7 @@ class RecordingTTS:
         if self.fail:
             raise ExternalServiceError("tts down")
         for _ in range(3):
-            yield b"\x01\x00" * 240
+            yield b"\x00\x10" * 240  # audible (amplitude 4096), not trimmed as silence
             await asyncio.sleep(0)
 
     async def aclose(self):

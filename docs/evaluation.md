@@ -165,3 +165,33 @@ difference cannot be credited to any single fix.
    blind clips (10 replies × 2 voices) plus `ratings.csv`. Each rater scores 1–5
    for naturalness, pronunciation and Egyptian accent. Aggregate with
    `--score`. Target: ≥ 5 raters.
+
+## 7. Formal Arabic in replies (2026-12-01)
+
+**Problem reported by a user:** replies sound like formal Arabic (MSA) instead of Egyptian.
+
+**Measured on saved replies to Egyptian questions**, counting typical MSA words
+(`MSA_WORDS` in `run_eval.py`: يستغرق، سيتواصل، يمكنك، الآن، هل …):
+
+| answering model | replies with MSA words |
+|---|---|
+| qwen/qwen3.8-27b (default) | 0/6 |
+| openai/gpt-oss-120b (rate-limit fallback) | 4/12 (33%) |
+
+So formal replies come mainly from the **fallback model**, which answers when
+the default model's free daily budget (200k tokens, §4) is exhausted. That budget
+is shared by everything using the same Groq key, including evaluation runs.
+
+**Prompt change tested (A/B, same 10 Egyptian questions, gpt-oss-120b alone):**
+a one-line list of Egyptian replacements for common formal words.
+
+| prompt | replies with MSA words | facts correct |
+|---|---|---|
+| before | 1/10 (يستغرق) | 10/10 |
+| after | 1/10 (إذا) | 8/10* |
+
+\*Two "after" items hit the model's own rate limit (fallback disabled for the
+test), not wrong answers. **No measurable difference at n = 10.** The one formal
+reply from "before" became Egyptian (بيستغرق → بياخد), but another formal word
+appeared. The rule is kept (≈60 extra tokens per call) but is unproven. The
+effective remedy is keeping the default model within its daily budget.

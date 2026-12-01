@@ -72,7 +72,7 @@ async def test_pipeline_emits_in_clause_order_despite_concurrency():
     async def emit(event):
         events.append(event)
 
-    pipeline = SpeechPipeline(tts, VOICES["female"], emit, hedge_after_s=None)
+    pipeline = SpeechPipeline(tts, VOICES["female"], emit, hedge_after_s=None, trim_silence=False)
     pipeline.submit(0, "أ")
     pipeline.submit(1, "ب")
     await pipeline.finish()
@@ -88,7 +88,7 @@ async def test_pipeline_reports_tts_error_once_and_continues():
     async def emit(event):
         events.append(event)
 
-    pipeline = SpeechPipeline(tts, VOICES["female"], emit, hedge_after_s=None)
+    pipeline = SpeechPipeline(tts, VOICES["female"], emit, hedge_after_s=None, trim_silence=False)
     pipeline.submit(0, "أ")
     pipeline.submit(1, "ب")
     await pipeline.finish()
@@ -130,7 +130,7 @@ async def test_hedge_uses_same_gender_backup_voice_and_sticks_for_the_reply():
     async def emit(event):
         events.append(event)
 
-    pipeline = SpeechPipeline(tts, VOICES["male"], emit, hedge_after_s=0.05)
+    pipeline = SpeechPipeline(tts, VOICES["male"], emit, hedge_after_s=0.05, trim_silence=False)
     pipeline.submit(0, "أ")
     await asyncio.sleep(0.2)
     pipeline.submit(1, "ب")

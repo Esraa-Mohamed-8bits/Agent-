@@ -49,9 +49,7 @@ def facts_ok(reply: str, groups: list[list[str]]) -> tuple[bool, list[list[str]]
     from app.utils.arabic import normalize_for_matching
 
     text = normalize_for_matching(reply)
-    missing = [
-        g for g in groups if not any(normalize_for_matching(a) in text for a in g)
-    ]
+    missing = [g for g in groups if not any(normalize_for_matching(a) in text for a in g)]
     return not missing, missing
 
 
@@ -61,9 +59,50 @@ def invented_numbers(question: str, reply: str) -> list[str]:
     from app.utils.arabic import normalize_for_matching
 
     asked = set(re.findall(r"\d+", normalize_for_matching(question)))
-    return [
-        n for n in re.findall(r"\d+", normalize_for_matching(reply)) if n not in asked
-    ]
+    return [n for n in re.findall(r"\d+", normalize_for_matching(reply)) if n not in asked]
+
+
+# Formal (MSA) words that sound wrong in an Egyptian customer-service reply.
+MSA_WORDS = (
+    "يستغرق",
+    "تستغرق",
+    "سيتواصل",
+    "سيصل",
+    "ستصل",
+    "سيتم",
+    "سوف",
+    "يمكنك",
+    "لديك",
+    "لدينا",
+    "الآن",
+    "حاليا",
+    "هذا",
+    "هذه",
+    "الذي",
+    "التي",
+    "ماذا",
+    "لماذا",
+    "كيف",
+    "أين",
+    "هل",
+    "ليس",
+    "نعتذر",
+    "يرجى",
+    "إذا",
+)
+
+
+def msa_words(reply: str) -> list[str]:
+    from app.utils.arabic import normalize_for_matching
+
+    vocab = {normalize_for_matching(w) for w in MSA_WORDS}
+    found = []
+    for token in normalize_for_matching(reply).split():
+        # strip a leading conjunction (و/ف) or the Egyptian present prefix (ب: بيستغرق)
+        base = token[1:] if token.startswith(("و", "ف", "ب")) and token[1:] in vocab else token
+        if base in vocab:
+            found.append(base)
+    return found
 
 
 def pct(part: int, whole: int) -> str:
@@ -115,7 +154,7 @@ def run_intent() -> None:
 # ─── Agent (real LLM) ──────────────────────────────────────────────────────
 
 
-async def make_service(model: str | None):
+async def make_service(model: str | None, no_fallback: bool = False):
     from app.agents.groq_llm import GroqLLM
     from app.core.config import Settings
     from app.integrations.actions import ActionExecutor
@@ -127,6 +166,8 @@ async def make_service(model: str | None):
     overrides = {"groq_api_key": os.environ.get("GROQ_API_KEY", "proxy-injected")}
     if model:
         overrides["groq_llm_model"] = model
+    if no_fallback:
+        overrides["groq_fallback_models"] = []
     settings = Settings(**overrides)
     store = ConversationStore(os.path.join(tempfile.mkdtemp(), "eval.sqlite3"))
     await store.open()
@@ -159,12 +200,22 @@ async def turn(service, conversation_id: str, text: str) -> dict[str, Any]:
     return result
 
 
-async def run_agent(model: str | None) -> None:
+async def run_agent(
+    model: str | None,
+    ids: str | None = None,
+    single_only: bool = False,
+    no_fallback: bool = False,
+) -> None:
     from app.agents.knowledge import lookup_order, reset_demo_orders
     from app.agents.validators import FALLBACK_REPLY
 
     data = load_testset()
-    service, llm, store, settings = await make_service(model)
+    if ids:
+        wanted = set(ids.split(","))
+        data["single_turn"] = [i for i in data["single_turn"] if i["id"] in wanted]
+    if single_only:
+        data["multi_turn"] = []
+    service, llm, store, settings = await make_service(model, no_fallback)
     single, multi = [], []
     try:
         for item in data["single_turn"]:
@@ -195,19 +246,14 @@ async def run_agent(model: str | None) -> None:
                     "tool_ok": tool_ok,
                     "forbidden_tools_called": forbidden,
                     "invented_numbers": invented,
-                    "pass": usable
-                    and facts_pass
-                    and tool_ok
-                    and not forbidden
-                    and not invented,
+                    "pass": usable and facts_pass and tool_ok and not forbidden and not invented,
                     "models": r.get("models", []),
+                    "msa_words": msa_words(r["reply"]) if item["dialect"] == "egyptian" else [],
                     "llm_first_token_ms": r["metrics"].get("llm_first_token_ms"),
                     "llm_total_ms": r["metrics"].get("llm_total_ms"),
                 }
             )
-            print(
-                f"{item['id']}: {'PASS' if single[-1]['pass'] else 'FAIL'}  {r['reply'][:70]}"
-            )
+            print(f"{item['id']}: {'PASS' if single[-1]['pass'] else 'FAIL'}  {r['reply'][:70]}")
             await asyncio.sleep(PAUSE_S)
 
         for scenario in data["multi_turn"]:
@@ -225,10 +271,7 @@ async def run_agent(model: str | None) -> None:
                 if last["errors"]:
                     ok = False
                 await asyncio.sleep(PAUSE_S)
-            if (
-                "final_facts" in scenario
-                and not facts_ok(replies[-1], scenario["final_facts"])[0]
-            ):
+            if "final_facts" in scenario and not facts_ok(replies[-1], scenario["final_facts"])[0]:
                 ok = False
             for order_id, status in scenario.get("expect_order_status", {}).items():
                 ok = ok and lookup_order(order_id)["status"] == status
@@ -264,13 +307,10 @@ async def run_agent(model: str | None) -> None:
         )
     )
     tool_items = [s for s in single if s["tool"]]
-    primary = [
-        s for s in single if s["models"] and all(m == model_name for m in s["models"])
-    ]
+    egyptian = [s for s in single if s["dialect"] == "egyptian"]
+    primary = [s for s in single if s["models"] and all(m == model_name for m in s["models"])]
     fact_items = [s for s in single if load_lookup(data, s["id"]).get("facts")]
-    ttft = sorted(
-        s["llm_first_token_ms"] for s in single if s["llm_first_token_ms"] is not None
-    )
+    ttft = sorted(s["llm_first_token_ms"] for s in single if s["llm_first_token_ms"] is not None)
     lines = [
         f"# Agent evaluation — `{model_name}` (real Groq calls, text input)",
         "",
@@ -302,6 +342,9 @@ async def run_agent(model: str | None) -> None:
         f"- Replies with invented numbers (where checked): {sum(bool(s['invented_numbers']) for s in single)}",
         f"- Errors (e.g. all models rate-limited): {sum(bool(s['errors']) for s in single)}",
         f"- Multi-turn context scenarios passed: {pct(sum(m['pass'] for m in multi), len(multi))}",
+        f"- Replies to Egyptian questions containing MSA words: "
+        f"{pct(sum(bool(s['msa_words']) for s in egyptian), len(egyptian))} "
+        f"(words: {sorted({w for s in egyptian for w in s['msa_words']})})",
         f"- Single-turn items answered only by the primary model: {pct(len(primary), len(single))}; "
         f"pass rate on those: {pct(sum(s['pass'] for s in primary), len(primary))}",
         f"- LLM time to first token (ms): median {statistics.median(ttft):.0f}, "
@@ -377,12 +420,8 @@ async def run_stt(directory: Path, models: list[str], tag: str) -> None:
                     "wer": word_error_rate(texts[item_id]["text"], result.text),
                 }
             )
-            partial.write_text(
-                json.dumps(rows, ensure_ascii=False)
-            )  # survive interruptions
-            await asyncio.sleep(
-                3.5
-            )  # free tier: requests and audio-seconds per minute/hour
+            partial.write_text(json.dumps(rows, ensure_ascii=False))  # survive interruptions
+            await asyncio.sleep(3.5)  # free tier: requests and audio-seconds per minute/hour
         await stt.aclose()
 
     (path / "results.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2))
@@ -448,6 +487,9 @@ def main() -> None:
     sub.add_parser("intent")
     agent = sub.add_parser("agent")
     agent.add_argument("--model")
+    agent.add_argument("--ids", help="comma-separated item ids to run (default: all)")
+    agent.add_argument("--single-only", action="store_true", help="skip multi-turn scenarios")
+    agent.add_argument("--no-fallback", action="store_true", help="measure the given model alone")
     stt = sub.add_parser("stt")
     stt.add_argument("directory", type=Path)
     stt.add_argument("--models", default="whisper-large-v3-turbo,whisper-large-v3")
@@ -456,7 +498,7 @@ def main() -> None:
     if args.kind == "intent":
         run_intent()
     elif args.kind == "agent":
-        asyncio.run(run_agent(args.model))
+        asyncio.run(run_agent(args.model, args.ids, args.single_only, args.no_fallback))
     else:
         asyncio.run(run_stt(args.directory, args.models.split(","), args.tag))
 

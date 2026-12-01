@@ -92,7 +92,9 @@ class ClauseChunker:
             if char in _STRONG and (nxt.isspace() or nxt in _STRONG) and index + 1 >= threshold:
                 cut = index + 1
                 break
-            if char in _WEAK and nxt.isspace() and index + 1 >= max(threshold, self.min_chars // 2):
+            # Commas split only the first clause (fast start). Later, each separately
+            # synthesised piece resets intonation, so whole sentences sound smoother.
+            if self._emitted == 0 and char in _WEAK and nxt.isspace() and index + 1 >= threshold:
                 cut = index + 1
                 break
         if cut is None and len(buf) >= self.max_chars:

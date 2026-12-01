@@ -19,7 +19,7 @@ from typing import Any
 
 from app.core.errors import NeurovaError
 from app.core.logging import log_event
-from app.speech.tts.base import TTSProvider, Voice
+from app.speech.tts.base import OUTPUT_SAMPLE_RATE, TTSProvider, Voice
 from app.utils.text_chunker import speakable
 
 logger = logging.getLogger(__name__)
@@ -111,6 +111,72 @@ async def hedged_stream(
                 await task
 
 
+_SAMPLE_BYTES = 2
+_SILENCE_AMPLITUDE = 300  # |sample| below this counts as silence (~ -40 dBFS)
+
+
+def pause_after(text: str) -> float:
+    """Natural pause (seconds) to keep after a clause, from its final punctuation."""
+    end = text.rstrip()[-1:] if text.strip() else ""
+    if end in ".!?؟…":
+        return 0.30
+    if end in "،,;؛:":
+        return 0.15
+    return 0.10
+
+
+class SilenceTrimmer:
+    """Streams PCM16 while trimming a clause's leading and trailing silence.
+
+    Measured: each edge-tts clause carries ~0.2 s of leading and ~0.95 s of trailing
+    silence, so consecutive clauses were separated by ~1.15 s of dead air. Leading
+    silence is cut to `lead_s`; trailing silence is held back and replaced by
+    `tail_s` (a natural pause) when the clause ends.
+    """
+
+    def __init__(self, sample_rate: int, lead_s: float = 0.03, tail_s: float = 0.15) -> None:
+        self._rate = sample_rate
+        self._lead = int(lead_s * sample_rate) * _SAMPLE_BYTES
+        self._tail = int(tail_s * sample_rate) * _SAMPLE_BYTES
+        self._started = False
+        self._pending = b""  # bytes after the last loud sample (maybe trailing silence)
+        self._odd = b""
+
+    def _loud_positions(self, data: bytes) -> tuple[int | None, int | None]:
+        first = last = None
+        view = memoryview(data).cast("h")
+        for i, value in enumerate(view):
+            if value > _SILENCE_AMPLITUDE or value < -_SILENCE_AMPLITUDE:
+                if first is None:
+                    first = i
+                last = i
+        return (None, None) if first is None else (first * 2, last * 2 + 2)
+
+    def feed(self, chunk: bytes) -> bytes:
+        data = self._odd + chunk
+        cut = len(data) - len(data) % _SAMPLE_BYTES
+        data, self._odd = self._pending + data[:cut], data[cut:]
+        first, end = self._loud_positions(data)
+        if first is None or end is None:
+            # Only silence so far. Before speech starts keep just the lead-in;
+            # after it, hold everything (it may be a pause inside the clause).
+            self._pending = data[len(data) - self._lead :] if not self._started else data
+            return b""
+        if not self._started:
+            self._started = True
+            start = max(0, first - self._lead)
+            data, end = data[start:], end - start
+        out, self._pending = data[:end], data[end:]
+        return out
+
+    def finish(self) -> bytes:
+        """End of clause: emit a natural pause instead of the held-back silence."""
+        if not self._started:
+            return b""
+        tail = self._pending[: self._tail]
+        return tail + b"\x00" * (self._tail - len(tail))
+
+
 class SpeechPipeline:
     """Synthesises submitted clauses concurrently and emits audio events in order."""
 
@@ -123,6 +189,7 @@ class SpeechPipeline:
         max_parallel: int = 2,
         hedge_after_s: float | None = 0.8,
         on_first_audio: Callable[[], None] | None = None,
+        trim_silence: bool = True,
     ) -> None:
         self._tts = tts
         self.voice = voice
@@ -130,6 +197,7 @@ class SpeechPipeline:
         self.used_fallback_voice = False
         self._emit = emit
         self._hedge_after_s = hedge_after_s
+        self._trim_silence = trim_silence
         self._semaphore = asyncio.Semaphore(max_parallel)
         self._on_first_audio = on_first_audio
         self._clauses: asyncio.Queue[tuple[int, asyncio.Queue[Any]] | None] = asyncio.Queue()
@@ -159,6 +227,11 @@ class SpeechPipeline:
                         fallback=backup.provider_voice,
                     )
 
+            trimmer = (
+                SilenceTrimmer(OUTPUT_SAMPLE_RATE, tail_s=pause_after(text))
+                if self._trim_silence
+                else None
+            )
             try:
                 async for chunk in hedged_stream(
                     self._tts,
@@ -168,7 +241,11 @@ class SpeechPipeline:
                     hedge_voice=backup,
                     on_winner=on_winner,
                 ):
-                    audio.put_nowait(chunk)
+                    out = trimmer.feed(chunk) if trimmer else chunk
+                    if out:
+                        audio.put_nowait(out)
+                if trimmer and (tail := trimmer.finish()):
+                    audio.put_nowait(tail)
                 audio.put_nowait(_END)
             except Exception as exc:
                 audio.put_nowait(exc)

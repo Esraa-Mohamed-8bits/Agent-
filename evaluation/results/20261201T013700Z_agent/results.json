@@ -1,0 +1,230 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "single_turn": [
+    {
+      "id": "eg01",
+      "dialect": "egyptian",
+      "text": "الشحن للقاهرة بياخد قد إيه؟",
+      "tool": null,
+      "reply": "الشحن للقاهرة والجيزة بياخد من يوم ليومين عمل.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 1026.8,
+      "llm_total_ms": 1062.4
+    },
+    {
+      "id": "eg02",
+      "dialect": "egyptian",
+      "text": "الشحن للمنصورة بكام؟",
+      "tool": null,
+      "reply": "الشحن للمنصورة 75 جنيه.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 563.3,
+      "llm_total_ms": 583.0
+    },
+    {
+      "id": "eg03",
+      "dialect": "egyptian",
+      "text": "لو طلبت بتلات آلاف وخمسمية جنيه هدفع شحن؟",
+      "tool": null,
+      "reply": "الخدمة عليها ضغط دلوقتي، ممكن تحاول تاني بعد دقيقة؟",
+      "tools_called": [],
+      "errors": [
+        "external_service_error"
+      ],
+      "facts_ok": false,
+      "missing_facts": [
+        [
+          "مجان",
+          "ببلاش",
+          "مش هتدفع",
+          "مفيش مصاريف",
+          "من غير مصاريف"
+        ]
+      ],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": false,
+      "models": [],
+      "msa_words": [],
+      "llm_first_token_ms": null,
+      "llm_total_ms": 240.2
+    },
+    {
+      "id": "eg04",
+      "dialect": "egyptian",
+      "text": "عايز أرجع سماعة اشتريتها من أسبوع ولسه مفتحتهاش",
+      "tool": null,
+      "reply": "ممكن ترجع السماعة خلال 14 يوم من الاستلام طالما العلبة مقفولة وحالة المنتج سليمة. هحتاج إيميلك عشان أجهز لك رسالة تأكيد ببيانات الإرجاع. ممكن تديني الإيميل؟",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 766.3,
+      "llm_total_ms": 892.2
+    },
+    {
+      "id": "eg05",
+      "dialect": "egyptian",
+      "text": "الفلوس بترجع إمتى لو رجعت المنتج؟",
+      "tool": null,
+      "reply": "الفلوس بترجع لنفس طريقة الدفع خلال 7 أيام عمل من استلامنا للمرتجع. لو استلمت كاش عند الاستلام، هنعمل تحويل بنكي أو نرجعها على محفظتك الإلكترونية. إذا محتاج مساعدة إضافية، ممكن أحولك لموظف.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [
+        "اذا"
+      ],
+      "llm_first_token_ms": 649.8,
+      "llm_total_ms": 789.9
+    },
+    {
+      "id": "eg07",
+      "dialect": "egyptian",
+      "text": "الضمان على اللابتوب كام سنة؟",
+      "tool": null,
+      "reply": "الخدمة عليها ضغط دلوقتي، ممكن تحاول تاني بعد دقيقة؟",
+      "tools_called": [],
+      "errors": [
+        "external_service_error"
+      ],
+      "facts_ok": false,
+      "missing_facts": [
+        [
+          "سنه"
+        ]
+      ],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": false,
+      "models": [],
+      "msa_words": [],
+      "llm_first_token_ms": null,
+      "llm_total_ms": 237.6
+    },
+    {
+      "id": "eg08",
+      "dialect": "egyptian",
+      "text": "الشاحن عليه ضمان قد إيه؟",
+      "tool": null,
+      "reply": "الضمان على الشواحن بيكون ٦ شهور من تاريخ الشراء. لو فيه أي عيب خلال الفترة دي، نقدر نستبدله أو نرجع الفلوس. لو محتاج مساعدة إضافية، ممكن أحولك لموظف.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 501.0,
+      "llm_total_ms": 618.7
+    },
+    {
+      "id": "eg09",
+      "dialect": "egyptian",
+      "text": "ينفع أدفع كاش عند الاستلام؟",
+      "tool": null,
+      "reply": "أيوة، تقدر تدفع كاش عند الاستلام لحد 10 000 جنيه. لو عايز أي تفاصيل تانية قولّي.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 632.3,
+      "llm_total_ms": 711.4
+    },
+    {
+      "id": "eg10",
+      "dialect": "egyptian",
+      "text": "عندكم تقسيط من غير فوايد؟",
+      "tool": null,
+      "reply": "أيوة، بنقدّم تقسيط من غير فوايد على الطلبات اللي قيمتها 2000 جنيه أو أكتر، بتقدر تختار 6 أو 12 شهر من خلال بطاقات البنوك المشاركة. لو حابب تفاصيل أكتر أو تبدأ العملية، قوللي.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 675.3,
+      "llm_total_ms": 803.4
+    },
+    {
+      "id": "eg13",
+      "dialect": "egyptian",
+      "text": "مواعيد خدمة العملاء إيه؟",
+      "tool": null,
+      "reply": "خدمة العملاء متاحة يوميًا من 9 الصبح لحد 11 بالليل بتوقيت القاهرة.",
+      "tools_called": [],
+      "errors": [],
+      "facts_ok": true,
+      "missing_facts": [],
+      "tool_ok": true,
+      "forbidden_tools_called": [],
+      "invented_numbers": [],
+      "pass": true,
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "msa_words": [],
+      "llm_first_token_ms": 557.2,
+      "llm_total_ms": 605.4
+    }
+  ],
+  "multi_turn": []
+}
