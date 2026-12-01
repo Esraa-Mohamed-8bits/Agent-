@@ -84,6 +84,21 @@ While the consent screen is in *Testing*, Google expires refresh tokens after
    TELEGRAM_ESCALATION_CHAT_ID=-100222222222    # staff group for escalation alerts
    ```
 
+## 4b. Email or Telegram "not working": checklist
+
+1. Open `/api/v1/integrations/status`. `missing` lists the exact variable names that
+   are still empty (values are never shown). Both `email` and `telegram` must be `true`.
+2. **Docker:** after editing `.env`, run `docker compose up -d`. This recreates the
+   container; `docker compose restart` does **not** re-read `.env`.
+3. **Gmail:** run `scripts/gmail_oauth.py` on your own computer, not in Codespaces (it
+   needs a local browser). The refresh token expires after 7 days while the consent
+   screen is in *Testing*.
+4. **SMTP instead of Gmail:** set `EMAIL_PROVIDER=smtp` as well. `missing` tells you
+   if SMTP credentials are set but the Gmail API is still selected.
+5. **Telegram:** each chat must have sent the bot a message (`/start`) first; bots
+   cannot start conversations. The chat id must be in `TELEGRAM_ALLOWED_CHAT_IDS`.
+6. **Real send test:** `cd backend && LIVE_EMAIL_TO=you@example.com pytest -m live -k "email or telegram"`.
+
 ## 5. Safeguards on outbound messages
 
 Messages leave the server only after all of these pass:

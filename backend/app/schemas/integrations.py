@@ -31,6 +31,8 @@ class IntegrationStatus(BaseModel):
     telegram: bool
     escalation_alerts: bool
     operator_endpoints_enabled: bool
+    # Variable NAMES still missing in .env (values are never returned).
+    missing: dict[str, list[str]] = {}
 
 
 class EscalationOut(BaseModel):

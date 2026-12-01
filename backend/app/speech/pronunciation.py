@@ -122,6 +122,9 @@ LEXICON: dict[str, str] = {
     "سبع أيام": "سَبَعْ تِيَّامْ",
     "سبع": "سَبَعْ",
     "عمل": "عَمَلْ",
+    # App name, confirmed by ear in both voices (2026-12-01): unvowelled «سيرا» was
+    # read with tanween on the final alef («سيرًا»).
+    "سيرا": "سِيرَا",
 }
 
 # Whole words, optionally preceded by the conjunction و / ف (e.g. «وأقدر»).

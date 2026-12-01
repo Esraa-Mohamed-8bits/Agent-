@@ -153,6 +153,35 @@ class Settings(BaseSettings):
             and bool(self.telegram_allowed_chat_ids),
         }
 
+    def integration_gaps(self) -> dict[str, list[str]]:
+        """Names of the variables still missing for email and Telegram (never values)."""
+        if self.email_provider == "gmail_api":
+            needed = {
+                "GMAIL_CLIENT_ID": self.gmail_client_id,
+                "GMAIL_CLIENT_SECRET": self.gmail_client_secret,
+                "GMAIL_REFRESH_TOKEN": self.gmail_refresh_token,
+                "GMAIL_SENDER": self.gmail_sender,
+            }
+        else:
+            needed = {"SMTP_USERNAME": self.smtp_username, "SMTP_PASSWORD": self.smtp_password}
+        email = [name for name, value in needed.items() if value is None]
+        if (
+            email
+            and self.email_provider == "gmail_api"
+            and self.smtp_username
+            and self.smtp_password
+        ):
+            email = ["EMAIL_PROVIDER=smtp (SMTP credentials are set, but Gmail API is selected)"]
+        telegram = [
+            name
+            for name, ok in {
+                "TELEGRAM_BOT_TOKEN": self.telegram_bot_token is not None,
+                "TELEGRAM_ALLOWED_CHAT_IDS": bool(self.telegram_allowed_chat_ids),
+            }.items()
+            if not ok
+        ]
+        return {"email": email, "telegram": telegram}
+
 
 @lru_cache
 def get_settings() -> Settings:

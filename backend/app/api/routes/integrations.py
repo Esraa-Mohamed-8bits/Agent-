@@ -49,6 +49,7 @@ async def integration_status(request: Request) -> IntegrationStatus:
         escalation_alerts=integrations.telegram is not None
         and settings.telegram_escalation_chat_id is not None,
         operator_endpoints_enabled=settings.api_key is not None,
+        missing=settings.integration_gaps(),
     )
 
 

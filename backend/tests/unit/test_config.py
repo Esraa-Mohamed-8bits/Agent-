@@ -65,3 +65,33 @@ def test_filled_in_env_file(tmp_path):
 def test_list_formats_from_environment(monkeypatch, raw, expected):
     monkeypatch.setenv("EMAIL_ALLOWED_DOMAINS", raw)
     assert Settings(_env_file=None).email_allowed_domains == expected
+
+
+def test_integration_gaps_name_missing_variables_only():
+    from app.core.config import Settings
+
+    empty = Settings(_env_file=None)
+    gaps = empty.integration_gaps()
+    assert gaps["email"] == [
+        "GMAIL_CLIENT_ID",
+        "GMAIL_CLIENT_SECRET",
+        "GMAIL_REFRESH_TOKEN",
+        "GMAIL_SENDER",
+    ]
+    assert gaps["telegram"] == ["TELEGRAM_BOT_TOKEN", "TELEGRAM_ALLOWED_CHAT_IDS"]
+
+    smtp_but_gmail_selected = Settings(
+        _env_file=None, smtp_username="me@gmail.com", smtp_password="app-password"
+    )
+    assert smtp_but_gmail_selected.integration_gaps()["email"][0].startswith("EMAIL_PROVIDER=smtp")
+
+    ready = Settings(
+        _env_file=None,
+        email_provider="smtp",
+        smtp_username="me@gmail.com",
+        smtp_password="app-password",
+        telegram_bot_token="123:abc",
+        telegram_allowed_chat_ids="111",
+    )
+    assert ready.integration_gaps() == {"email": [], "telegram": []}
+    assert "app-password" not in str(ready.integration_gaps())

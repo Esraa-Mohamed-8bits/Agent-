@@ -235,3 +235,5 @@ the first phrase that was reported («أقدر أساعدك إزاي النها�
 kept the old pronunciation. Browsers also cached the preview for 24 h. Both paths
 now apply the lexicon, and previews are revalidated (ETag). Regression tests check
 the exact text that reaches the voice engine on all three paths.
+The app name «سيرا» was read with tanween («سيرًا»). Four spellings were compared in
+both voices; «سِيرَا» was judged best and is now in the lexicon (97 entries).

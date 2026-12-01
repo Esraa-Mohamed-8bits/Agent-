@@ -98,3 +98,9 @@ def test_number_entry_leaves_other_numbers_and_decimals_alone():
     assert apply_lexicon("14 يوم") == "أَرْبَعْتَاشَرْ يُومْ"
     for text in ("1450 جنيه", "140", "14.5", "3.14", "2014", "1 0 2 1 4"):
         assert apply_lexicon(text).split()[0] == text.split()[0]
+
+
+def test_app_name_is_spoken_without_tanween():
+    assert apply_lexicon("أهلًا بيك في سيرا للإلكترونيات! أنا سيرا،") == (
+        "أهلًا بيك في سِيرَا للإلكترونيات! أنا سِيرَا،"
+    )
