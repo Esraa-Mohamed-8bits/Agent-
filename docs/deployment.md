@@ -101,7 +101,8 @@ and `docker compose up` healthy.
 package mirror and Docker Hub. The local test build therefore pulled the same base
 images through Google's Docker Hub mirror and substituted a static ffmpeg for the
 `apt-get install ffmpeg` line. The unmodified Dockerfile, including that line, is
-built and smoke-tested by the CI `Docker image` job on GitHub's runners. No full
+built and smoke-tested by the CI `Docker image` job on GitHub's runners; its first
+run passed (all four jobs green, Docker job 1 min 20 s). No full
 voice turn (STT + LLM) was run against the container, to save the shared free
 Groq daily budget. The same code path is covered by the latency benchmarks
 (`docs/benchmarks.md`).
