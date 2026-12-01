@@ -227,3 +227,11 @@ phrases («ترجع المنتج», «قيد التجهيز», the linked «سب
 number was confirmed: «14» → «أربعتاشر». Other numbers are still read by the voice
 engine, and decimals such as «14.5» are left alone. The lexicon now has 96 entries
 from 17 compared sentences.
+
+**Bug found after a listener reported "no change" (2026-12-01):** the voice
+preview (and `POST /api/v1/tts/synthesize`) sent the text to the voice engine
+*without* the lexicon. Only conversation replies used it. The preview sentence is
+the first phrase that was reported («أقدر أساعدك إزاي النهارده؟»), so the preview
+kept the old pronunciation. Browsers also cached the preview for 24 h. Both paths
+now apply the lexicon, and previews are revalidated (ETag). Regression tests check
+the exact text that reaches the voice engine on all three paths.

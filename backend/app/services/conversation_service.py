@@ -40,7 +40,7 @@ from app.utils.audio import (
     pcm16_to_wav,
     wav_to_pcm16,
 )
-from app.utils.text_chunker import ClauseChunker
+from app.utils.text_chunker import ClauseChunker, sanitize_for_speech, speakable
 
 logger = logging.getLogger(__name__)
 
@@ -301,9 +301,13 @@ class ConversationService:
         if self.tts is None:
             raise ServiceNotConfiguredError("text-to-speech is not configured")
         voice = VOICES[voice_id]
+        # Same spoken form as conversation replies: pronunciation lexicon, order ids.
+        spoken = speakable(sanitize_for_speech(text))
         chunks = [
             chunk
-            async for chunk in hedged_stream(self.tts, text, voice, self.settings.tts_hedge_after_s)
+            async for chunk in hedged_stream(
+                self.tts, spoken, voice, self.settings.tts_hedge_after_s
+            )
         ]
         return b"".join(chunks)
 

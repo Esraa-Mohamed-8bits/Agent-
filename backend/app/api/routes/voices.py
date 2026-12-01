@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -41,9 +42,13 @@ async def preview_voice(
         if voice_id not in cache:
             pcm = await service.synthesize(PREVIEW_TEXT, voice_id)
             cache[voice_id] = pcm16_to_wav(pcm, OUTPUT_SAMPLE_RATE)
-    return Response(
-        cache[voice_id], media_type=_WAV, headers={"Cache-Control": "public, max-age=86400"}
-    )
+    # Revalidate every time (cheap 304): a long max-age kept old pronunciations
+    # playing in browsers after the lexicon changed.
+    etag = '"' + hashlib.sha256(cache[voice_id]).hexdigest()[:16] + '"'
+    headers = {"Cache-Control": "no-cache", "ETag": etag}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    return Response(cache[voice_id], media_type=_WAV, headers=headers)
 
 
 @router.post(

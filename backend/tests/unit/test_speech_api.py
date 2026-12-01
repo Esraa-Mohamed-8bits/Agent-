@@ -124,3 +124,55 @@ def test_barge_in_cancels_speech(make_client):
         while "interrupted" not in kinds:
             kinds.append(ws.receive_json()["type"])
     assert "audio_start" not in kinds
+
+
+def test_voice_preview_uses_the_pronunciation_lexicon(make_client):
+    """Regression: previews bypassed the lexicon, so the listener heard the old pronunciation."""
+    tts = RecordingTTS()
+    client = make_client(ScriptedLLM(), tts=tts)
+    assert client.get("/api/v1/voices/female/preview").status_code == 200
+    spoken = tts.calls[0][0]
+    assert "أَأْدَرْ" in spoken and "إِزَّايْ" in spoken and "إِنَّهَارْدَهْ" in spoken
+    assert "أقدر" not in spoken
+
+
+def test_synthesize_endpoint_uses_the_pronunciation_lexicon(make_client):
+    tts = RecordingTTS()
+    client = make_client(ScriptedLLM(), tts=tts)
+    client.post(
+        "/api/v1/tts/synthesize", json={"text": "تقدر تدفع كاش عند الاستلام", "voice": "male"}
+    )
+    assert tts.calls[0][0] == "تِأْدَرْ تِدْفَعْ كَاشْ عَنْدْ الاِسْتِلَامْ"
+
+
+def test_conversation_reply_is_spoken_respelled_but_shown_as_written(make_client):
+    import json
+
+    tts = RecordingTTS()
+    client = make_client(ScriptedLLM(text_reply("أقدر أساعدك إزاي النهارده؟")), tts=tts)
+    conv = client.post("/api/v1/conversations").json()
+    final = None
+    with client.websocket_connect(f"/ws/conversations/{conv['id']}") as ws:
+        ws.receive_json()
+        ws.send_json({"type": "user_text", "text": "أهلًا"})
+        while True:
+            message = ws.receive()
+            if message.get("text"):
+                event = json.loads(message["text"])
+                if event["type"] == "final":
+                    final = event["text"]
+                if event["type"] == "turn_complete":
+                    break
+    spoken = " ".join(text for text, _ in tts.calls)
+    assert "أَأْدَرْ" in spoken and "أقدر" not in spoken
+    assert final == "أقدر أساعدك إزاي النهارده؟"  # the chat keeps normal spelling
+
+
+def test_voice_preview_is_revalidated_not_cached_for_a_day(make_client):
+    client = make_client(ScriptedLLM(), tts=RecordingTTS())
+    first = client.get("/api/v1/voices/male/preview")
+    assert first.headers["cache-control"] == "no-cache"
+    again = client.get(
+        "/api/v1/voices/male/preview", headers={"If-None-Match": first.headers["etag"]}
+    )
+    assert again.status_code == 304

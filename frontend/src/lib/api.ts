@@ -109,7 +109,8 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ voice }),
     }),
-  previewUrl: (voice: VoiceId) => `/api/v1/voices/${voice}/preview`,
+  // ?v= skips copies cached before previews used the pronunciation lexicon.
+  previewUrl: (voice: VoiceId) => `/api/v1/voices/${voice}/preview?v=2`,
 };
 
 export function socketUrl(conversationId: string): string {
