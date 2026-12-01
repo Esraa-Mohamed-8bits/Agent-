@@ -43,7 +43,78 @@ def parse_redirect(pasted: str) -> dict[str, str]:
     return {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
 
 
+def check_values(client_id: str, client_secret: str) -> None:
+    """Catch the usual copy mistakes before opening Google's sign-in page."""
+    problems = []
+    if (
+        client_id.upper() in {"CLIENT_ID", "YOUR_CLIENT_ID"}
+        or "YOUR_" in client_id.upper()
+    ):
+        problems.append("the client ID is still the example text from the guide")
+    if client_id.startswith("GOCSPX-"):
+        problems.append(
+            "the first value is the client SECRET; the client ID goes first"
+        )
+    elif not client_id.endswith(".apps.googleusercontent.com"):
+        problems.append(
+            "the client ID must end in .apps.googleusercontent.com "
+            "(the project number or project ID is not the client ID)"
+        )
+    if client_secret.endswith(".apps.googleusercontent.com"):
+        problems.append(
+            "the second value is the client ID; the client SECRET goes second"
+        )
+    if any(c in client_id + client_secret for c in " <>\"'"):
+        problems.append("a value contains a space, quote or < > character")
+    if problems:
+        sys.exit("Please check the values:\n- " + "\n- ".join(problems))
+    print(f"Client ID: {client_id}")
+
+
+def preflight(client_id: str, client_secret: str) -> None:
+    """Ask Google whether this client exists and the secret matches (no sign-in needed).
+
+    A dummy code is exchanged: a valid client gets `invalid_grant` (bad code),
+    an unknown client gets `invalid_client` "not found", a wrong secret
+    `invalid_client` "Unauthorized".
+    """
+    body = urllib.parse.urlencode(
+        {
+            "grant_type": "authorization_code",
+            "code": "preflight-check",
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": f"http://127.0.0.1:{PASTE_PORT}",
+        }
+    ).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=body), timeout=15)
+        return
+    except urllib.error.HTTPError as exc:
+        detail = json.loads(exc.read() or b"{}")
+    except OSError:
+        print("(Could not reach Google to pre-check the client; continuing.)")
+        return
+    error, description = detail.get("error"), detail.get("error_description", "")
+    if error == "invalid_client" and "not found" in description.lower():
+        sys.exit(
+            "Google says this OAuth client does not exist.\n"
+            "- Copy the Client ID again with the copy icon (APIs & Services -> Credentials,"
+            " project selected at the top).\n"
+            "- Make sure the client is in the project you are looking at and was not deleted.\n"
+            "- A client created in the last few minutes may not be active yet: wait 5 minutes."
+        )
+    if error == "invalid_client":
+        sys.exit(
+            "The client exists, but the client SECRET does not match it. Copy the secret"
+            " again with the copy icon (or create a new secret on the client's page)."
+        )
+    print("Client ID and secret: OK")
+
+
 def main(client_id: str, client_secret: str, paste: bool) -> None:
+    check_values(client_id, client_secret)
+    preflight(client_id, client_secret)
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(
         hashlib.sha256(verifier.encode()).digest()
