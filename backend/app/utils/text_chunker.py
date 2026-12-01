@@ -31,7 +31,10 @@ def speakable(text: str) -> str:
     Measured: the TTS read "NV-10234" as "إن في شرطة عشرة آلاف…" (the hyphen as
     "شرطة"). Digit-by-digit is also what customers repeat back most reliably.
     """
-    return _ORDER_ID_SPEECH_RE.sub(lambda m: "إن في، " + " ".join(m.group(1)) + "،", text)
+    from app.speech.pronunciation import apply_lexicon
+
+    text = _ORDER_ID_SPEECH_RE.sub(lambda m: "إن في، " + " ".join(m.group(1)) + "،", text)
+    return apply_lexicon(text)
 
 
 def sanitize_for_speech(text: str) -> str:

@@ -195,3 +195,14 @@ test), not wrong answers. **No measurable difference at n = 10.** The one formal
 reply from "before" became Egyptian (بيستغرق → بياخد), but another formal word
 appeared. The rule is kept (≈60 extra tokens per call) but is unproven. The
 effective remedy is keeping the default model within its daily budget.
+
+## 8. Pronunciation lexicon (listening-driven)
+
+The voice engine receives Arabic without vowel marks and falls back to formal
+(MSA) pronunciations, e.g. «أقدر» with a hard ق. A listener compared «أقدر
+أساعدك إزاي النهارده؟» in three spellings × two voices (as written; with vowel
+marks; Egyptian spelling with ق → ء) and judged the **Egyptian spelling closest**.
+`backend/app/speech/pronunciation.py` maps those four words to that spelling. It
+applies only to the text sent to the voice engine; the chat shows normal spelling.
+Entries are added only after a listener confirms them. Refinements (finer vowels,
+slower rate) are being compared.
