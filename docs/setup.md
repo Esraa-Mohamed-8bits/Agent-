@@ -37,31 +37,75 @@ its own budget.
 ## 3. Email: Gmail API (recommended)
 
 The Gmail API works over HTTPS, so it also works where outbound SMTP is blocked.
+You need: a Gmail account you can sign in to, and about 15 minutes. Google renames
+console menus from time to time; older names are given in brackets.
 
-1. Go to <https://console.cloud.google.com/> and create a project.
-2. **APIs & Services → Library**: enable **Gmail API**.
-3. **OAuth consent screen**: choose *External*, keep it in *Testing*, and add
-   your own Gmail address as a **test user**.
-4. **Credentials → Create credentials → OAuth client ID → Desktop app**.
-   Note the client ID and client secret.
-5. On **your own computer**, run:
+**A. Create a project**
+1. Open <https://console.cloud.google.com/> and sign in with your Gmail account.
+2. Click the project picker at the top of the page → **New project** → name it
+   `sira-email` → **Create**. Make sure the new project is selected at the top.
+
+**B. Turn on the Gmail API**
+3. Search for **Gmail API** in the top search bar → open it → **Enable**.
+
+**C. Configure the sign-in screen** (*Google Auth Platform*; formerly *OAuth consent screen*)
+4. Menu → **APIs & Services → OAuth consent screen** (or **Google Auth Platform**) →
+   **Get started**.
+5. App name `Sira`, user support email = your Gmail → Next → Audience: **External**
+   → Next → contact email = your Gmail → agree → **Create**.
+6. Open **Audience** → under **Test users** click **Add users** → add **your own Gmail
+   address** → Save. *(Skipping this step causes "Access blocked: … has not completed
+   the Google verification process".)* Leave the publishing status as **Testing**.
+
+**D. Create the client ID and secret**
+7. Open **Clients** (*Credentials → Create credentials → OAuth client ID*) →
+   **Create client** → Application type **Desktop app** → name `sira` → **Create**.
+   *(Choose **Desktop app**, not "Web application", or sign-in fails with
+   `redirect_uri_mismatch`.)*
+8. Copy the **Client ID** (ends in `.apps.googleusercontent.com`) and the
+   **Client secret** (starts with `GOCSPX-`).
+
+**E. Get the refresh token** (works in a Codespaces terminal or on your computer)
+9. Run, with your two values:
    ```bash
-   python scripts/gmail_oauth.py CLIENT_ID CLIENT_SECRET
+   python scripts/gmail_oauth.py YOUR_CLIENT_ID YOUR_CLIENT_SECRET
    ```
-   Sign in with the test user and allow "Send email on your behalf". The script
-   prints `GMAIL_REFRESH_TOKEN=...`.
-6. In `.env`:
-   ```
-   EMAIL_PROVIDER=gmail_api
-   GMAIL_CLIENT_ID=...
-   GMAIL_CLIENT_SECRET=...
-   GMAIL_REFRESH_TOKEN=...
-   GMAIL_SENDER=your.address@gmail.com
-   ```
+10. Open the printed link and sign in with the **same Gmail you added as a test user**.
+11. Google says *"Google hasn't verified this app"*: click **Continue** (or
+    **Advanced → Go to Sira (unsafe)**). This is normal for your own test app.
+    Tick **Send email on your behalf** → **Continue**.
+12. *On your own computer* the script finishes by itself. *In Codespaces* the browser
+    then shows **"This site can't be reached"**, which is expected: copy the **whole
+    address** from the address bar (`http://127.0.0.1:8765/?state=…&code=…`), paste
+    it into the terminal and press Enter. Do this within a few minutes; the code
+    expires.
+13. The script prints `GMAIL_REFRESH_TOKEN=1//0…`. Keep it secret.
+
+**F. Put the values in `.env`** (repository root; no quotes, no spaces around `=`)
+```
+EMAIL_PROVIDER=gmail_api
+GMAIL_CLIENT_ID=1234567890-abc….apps.googleusercontent.com
+GMAIL_CLIENT_SECRET=GOCSPX-…
+GMAIL_REFRESH_TOKEN=1//0…
+GMAIL_SENDER=the.same.address@gmail.com
+```
+`GMAIL_SENDER` must be the Gmail account you signed in with in step 10.
+
+**G. Restart and check**
+14. Docker: `docker compose up -d` (not `restart`). Without Docker: stop and start uvicorn.
+15. Open `/api/v1/integrations/status`: `"email": true` and an empty `missing.email`.
+16. Real test: `cd backend && LIVE_EMAIL_TO=you@example.com pytest -m live -k email`.
+
+| Error | Fix |
+|---|---|
+| Access blocked: has not completed the Google verification process | Step 6: add your Gmail as a test user. |
+| `redirect_uri_mismatch` | Step 7: the client must be a **Desktop app**. |
+| `invalid_client` | The client ID or secret was copied wrongly (extra space or a missing character). |
+| `invalid_grant` while running the script | The pasted address was old or used already: run the script again. |
+| "No refresh token returned" | Remove "Sira" at <https://myaccount.google.com/permissions>, run the script again. |
+| Sending stops working after about a week | Refresh tokens expire after 7 days while the app is in *Testing*: repeat steps 9–13. |
 
 The scope is `gmail.send` only: the app can send, but cannot read your mailbox.
-While the consent screen is in *Testing*, Google expires refresh tokens after
-7 days. Re-run step 5 if sending starts failing with "refresh token rejected".
 
 **SMTP alternative** (when port 587 is reachable, e.g. on your laptop): enable
 2-Step Verification on the Google account, create an **App password**, then set

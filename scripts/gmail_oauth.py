@@ -1,8 +1,13 @@
 """Get a Gmail API refresh token (scope: gmail.send) for GMAIL_REFRESH_TOKEN.
 
-Run this on YOUR OWN computer (it opens a browser for Google sign-in):
+Run it anywhere, including a GitHub Codespaces terminal:
 
     python scripts/gmail_oauth.py CLIENT_ID CLIENT_SECRET
+
+On your own computer the browser returns to the script automatically. In
+Codespaces (or with --paste) the script prints a link; after signing in, the
+browser shows "This site can't be reached" - that is expected: copy the whole
+address from the address bar and paste it into the terminal.
 
 It uses the OAuth "installed app" loopback flow with PKCE and only the Python
 standard library. The printed refresh token is a secret: put it in `.env` or
@@ -15,8 +20,10 @@ import base64
 import hashlib
 import http.server
 import json
+import os
 import secrets
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -26,7 +33,17 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 SCOPE = "https://www.googleapis.com/auth/gmail.send"
 
 
-def main(client_id: str, client_secret: str) -> None:
+# Fixed loopback port for the paste flow (Desktop app clients accept any port).
+PASTE_PORT = 8765
+
+
+def parse_redirect(pasted: str) -> dict[str, str]:
+    """Query parameters of the address the browser was sent to after sign-in."""
+    query = urllib.parse.urlparse(pasted.strip()).query
+    return {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
+
+
+def main(client_id: str, client_secret: str, paste: bool) -> None:
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(
         hashlib.sha256(verifier.encode()).digest()
@@ -46,8 +63,9 @@ def main(client_id: str, client_secret: str) -> None:
         def log_message(self, *args: object) -> None:
             pass
 
-    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
-    redirect_uri = f"http://127.0.0.1:{server.server_port}"
+    server = None if paste else http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    port = PASTE_PORT if server is None else server.server_port
+    redirect_uri = f"http://127.0.0.1:{port}"
     url = (
         AUTH_URL
         + "?"
@@ -65,9 +83,28 @@ def main(client_id: str, client_secret: str) -> None:
             }
         )
     )
-    print("Opening the browser for Google sign-in. If it does not open, visit:\n" + url)
-    webbrowser.open(url)
-    server.handle_request()
+    if server is None:
+        print(
+            "1. Open this link in your browser and sign in with your Gmail test user:\n"
+        )
+        print(url)
+        print(
+            "\n2. Google warns the app is unverified: click 'Advanced' -> 'Go to ... (unsafe)'"
+            " -> tick 'Send email on your behalf' -> Continue."
+        )
+        print(
+            "3. The browser then shows 'This site can't be reached'. That is expected."
+            " Copy the WHOLE address from the address bar (it starts with"
+            f" http://127.0.0.1:{PASTE_PORT}/?state=...) and paste it here."
+        )
+        result.update(parse_redirect(input("\nAddress: ")))
+    else:
+        print(
+            "Opening the browser for Google sign-in. If it does not open, visit:\n"
+            + url
+        )
+        webbrowser.open(url)
+        server.handle_request()
 
     if result.get("state") != state or "code" not in result:
         sys.exit(
@@ -83,10 +120,19 @@ def main(client_id: str, client_secret: str) -> None:
             "code_verifier": verifier,
         }
     ).encode()
-    with urllib.request.urlopen(
-        urllib.request.Request(TOKEN_URL, data=body)
-    ) as response:
-        tokens = json.load(response)
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request(TOKEN_URL, data=body)
+        ) as response:
+            tokens = json.load(response)
+    except urllib.error.HTTPError as exc:
+        detail = json.loads(exc.read() or b"{}")
+        sys.exit(
+            f"Google refused the token request: {detail.get('error')} - "
+            f"{detail.get('error_description', '')}\n"
+            "invalid_client: check the client ID and secret. invalid_grant: the pasted "
+            "address was used already or is too old - run the script again."
+        )
     if "refresh_token" not in tokens:
         sys.exit(
             "No refresh token returned. Remove the app's access at "
@@ -96,6 +142,12 @@ def main(client_id: str, client_secret: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--paste"]
+    if len(args) != 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    # Codespaces cannot receive the browser's redirect to 127.0.0.1: use the paste flow.
+    main(
+        args[0],
+        args[1],
+        paste="--paste" in sys.argv or bool(os.environ.get("CODESPACES")),
+    )
