@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS conversations (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     title TEXT,
-    voice TEXT NOT NULL
+    voice TEXT NOT NULL,
+    owner TEXT
 );
 CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,6 +68,11 @@ class ConversationStore:
         await self._db.execute("PRAGMA foreign_keys = ON")
         await self._db.execute("PRAGMA journal_mode = WAL")
         await self._db.executescript(_SCHEMA)
+        # Migration for databases created before conversations had an owner.
+        async with self._db.execute("PRAGMA table_info(conversations)") as cursor:
+            columns = {row[1] for row in await cursor.fetchall()}
+        if "owner" not in columns:
+            await self._db.execute("ALTER TABLE conversations ADD COLUMN owner TEXT")
         await self._db.commit()
 
     async def close(self) -> None:
@@ -80,11 +86,12 @@ class ConversationStore:
             raise RuntimeError("ConversationStore is not open")
         return self._db
 
-    async def create_conversation(self, voice: str) -> dict[str, Any]:
+    async def create_conversation(self, voice: str, owner: str | None = None) -> dict[str, Any]:
         conv = {"id": f"conv_{uuid.uuid4().hex[:16]}", "created_at": _now(), "voice": voice}
         await self.db.execute(
-            "INSERT INTO conversations (id, created_at, updated_at, title, voice) VALUES (?,?,?,?,?)",
-            (conv["id"], conv["created_at"], conv["created_at"], None, voice),
+            "INSERT INTO conversations (id, created_at, updated_at, title, voice, owner)"
+            " VALUES (?,?,?,?,?,?)",
+            (conv["id"], conv["created_at"], conv["created_at"], None, voice, owner),
         )
         await self.db.commit()
         return {**conv, "updated_at": conv["created_at"], "title": None}
@@ -96,11 +103,15 @@ class ConversationStore:
             row = await cursor.fetchone()
         return dict(row) if row else None
 
-    async def list_conversations(self, limit: int = 50) -> list[dict[str, Any]]:
+    async def list_conversations(
+        self, limit: int = 50, owner: str | None = None
+    ) -> list[dict[str, Any]]:
+        """Conversations of one owner (one browser); `owner=None` lists unowned ones."""
         async with self.db.execute(
             "SELECT c.*, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS "
-            "message_count FROM conversations c ORDER BY updated_at DESC LIMIT ?",
-            (limit,),
+            "message_count FROM conversations c WHERE c.owner IS ? "
+            "ORDER BY updated_at DESC LIMIT ?",
+            (owner, limit),
         ) as cursor:
             return [dict(row) for row in await cursor.fetchall()]
 

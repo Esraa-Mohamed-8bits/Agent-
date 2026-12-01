@@ -83,8 +83,12 @@ class ConversationService:
 
     # ─── Conversations ────────────────────────────────────────────────────
 
-    async def create_conversation(self, voice: str | None = None) -> dict[str, Any]:
-        return await self.store.create_conversation(voice or self.settings.default_voice)
+    async def create_conversation(
+        self, voice: str | None = None, owner: str | None = None
+    ) -> dict[str, Any]:
+        return await self.store.create_conversation(
+            voice or self.settings.default_voice, owner=owner
+        )
 
     async def require_conversation(self, conversation_id: str) -> dict[str, Any]:
         conversation = await self.store.get_conversation(conversation_id)

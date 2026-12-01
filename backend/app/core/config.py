@@ -83,7 +83,8 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     email_allowed_domains: CsvStr = Field(
-        default_factory=list, description="Empty list = any valid domain allowed."
+        default_factory=list,
+        description="Recipient domains or exact addresses; empty list = any valid address.",
     )
 
     # --- Telegram ---
@@ -96,6 +97,8 @@ class Settings(BaseSettings):
     # --- Limits ---
     max_audio_seconds: float = 30.0
     max_text_chars: int = 2000
+    # Public website mode: hides operator-only data (escalation tickets) from visitors.
+    public_deployment: bool = False
     rate_limit_turns_per_minute: int = 30
     rate_limit_outbound_per_hour: int = 20
 

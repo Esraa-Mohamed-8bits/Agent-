@@ -37,13 +37,18 @@ ENV FRONTEND_DIST=/app/frontend/dist \
     DATABASE_PATH=/app/data/sira.sqlite3
 # backend/data (the default relative DATABASE_PATH, also in .env.example) points at the
 # volume, so a .env copied from .env.example still stores data there and stays writable.
-RUN mkdir -p /app/data && chown -R sira:sira /app/data && ln -s /app/data /app/backend/data
+# Writable by any user id as well: hosts such as Hugging Face Spaces run the
+# container under their own uid instead of the image's user.
+RUN mkdir -p /app/data && chown -R sira:sira /app/data && chmod 1777 /app/data \
+    && ln -s /app/data /app/backend/data
 USER sira
 VOLUME ["/app/data"]
 EXPOSE 8000
 
 # ProxyHandler({}): a proxy set in the environment must not intercept the local probe.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request as u,sys; o=u.build_opener(u.ProxyHandler({})); sys.exit(o.open('http://127.0.0.1:8000/health', timeout=4).status != 200)"
+    CMD python -c "import os,urllib.request as u,sys; o=u.build_opener(u.ProxyHandler({})); sys.exit(o.open('http://127.0.0.1:%s/health' % os.environ.get('PORT','8000'), timeout=4).status != 200)"
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+# PORT is set by some hosts (Render, Railway, Cloud Run); 8000 otherwise.
+ENV PORT=8000
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --proxy-headers --forwarded-allow-ips='*'"]

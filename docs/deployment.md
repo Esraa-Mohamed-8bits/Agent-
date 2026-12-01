@@ -116,3 +116,61 @@ Groq daily budget. The same code path is covered by the latency benchmarks
 | Opening `http://localhost:8000` from your own computer does nothing (Codespaces) | The app runs inside the Codespace. Open it from the **Ports** tab (the forwarded `https://…-8000.app.github.dev` address). That address is HTTPS, so the microphone works. |
 | The page loads but Sira never answers | No `GROQ_API_KEY` in `.env`. `GET /health/ready` shows `"llm": false`. Add the key and run `docker compose up -d` again. |
 | Anything else | `docker compose logs --tail 50` shows the error. |
+
+## 9. Public website on Hugging Face Spaces (free, deployed from GitHub)
+
+GitHub Pages cannot run this app: it only hosts static files, and Sira needs a
+server (FastAPI, the voice WebSocket, ffmpeg and your secret keys). A **Docker
+Space** on Hugging Face runs the same image for free and gives it a public HTTPS
+address (which the microphone needs). It has 2 vCPU and 16 GB RAM, and no card is
+required. The workflow `.github/workflows/deploy-huggingface.yml` redeploys the
+Space automatically every time CI passes on `main`.
+
+**One-time setup**
+1. Create an account at <https://huggingface.co/join>.
+2. **New Space** (<https://huggingface.co/new-space>): name `sira`, SDK **Docker**,
+   template **Blank**, hardware **CPU basic (free)**, visibility **Public** → Create.
+3. **Access token**: <https://huggingface.co/settings/tokens> → **Create new token** →
+   type **Write** → copy it (`hf_…`).
+4. In **GitHub** → the repository → **Settings → Secrets and variables → Actions**:
+   - tab **Secrets** → New repository secret: name `HF_TOKEN`, value the token;
+   - tab **Variables** → New repository variable: name `HF_SPACE`, value
+     `your-hf-username/sira`.
+5. In the **Space** → **Settings → Variables and secrets**, add as **Secrets**:
+   `GROQ_API_KEY`, and if used `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`,
+   `GMAIL_REFRESH_TOKEN`, `TELEGRAM_BOT_TOKEN`. Add as **Variables**:
+   | name | value |
+   |---|---|
+   | `PUBLIC_DEPLOYMENT` | `true` |
+   | `RATE_LIMIT_TURNS_PER_MINUTE` | `8` |
+   | `EMAIL_PROVIDER` | `gmail_api` |
+   | `GMAIL_SENDER` | your Gmail |
+   | `EMAIL_ALLOWED_DOMAINS` | your own addresses, e.g. `me@gmail.com,teammate@gmail.com` |
+   | `TELEGRAM_ALLOWED_CHAT_IDS`, `TELEGRAM_CUSTOMER_CHAT_ID`, `TELEGRAM_ESCALATION_CHAT_ID` | as in your `.env` |
+6. Deploy: GitHub → **Actions** → **Deploy to Hugging Face Spaces** → **Run workflow**
+   (later pushes deploy automatically). The Space shows *Building* for a few
+   minutes, then *Running*.
+7. Share the direct address **`https://your-hf-username-sira.hf.space`** (it opens the app
+   full-page; the huggingface.co/spaces/… page shows it in a frame).
+
+**What a public site changes (and how it is handled)**
+| Risk | Handling |
+|---|---|
+| Visitors seeing each other's conversations | Each browser gets a random id; the history list and transcripts are limited to that browser (always on). |
+| Escalation tickets (customer details) | `PUBLIC_DEPLOYMENT=true` hides `/api/v1/escalations`; staff get the alerts on Telegram. |
+| Strangers using your Gmail to mail anyone | `EMAIL_ALLOWED_DOMAINS` with exact addresses: Sira can only email those. |
+| Telegram spam | Messages only go to your allow-listed chats; outbound limit per hour. |
+| Your free Groq quota (shared by all visitors, 200k tokens/day per model) | Per-visitor turn limit (`RATE_LIMIT_TURNS_PER_MINUTE`); when the default model's daily budget is used up, the fallback models answer. |
+
+**Good to know**
+- Free Spaces **sleep after 48 hours** without visitors; the next visit wakes them
+  (about a minute).
+- Storage is **not persistent** on the free tier: conversation history resets
+  when the Space restarts. That is fine for a demo.
+- The Gmail refresh token expires after **7 days** while your Google app is in
+  *Testing*. In Google Cloud → **Audience** → **Publish app** ("In production") to stop
+  that. Only you sign in, so Google's verification is not needed for your own
+  account.
+- The free voice service (edge-tts) is unofficial. If voices fail on the Space,
+  set `TTS_PROVIDER=azure` with an Azure Speech key (same voices).
+- Logs: Space → **Logs** tab (build and container output).

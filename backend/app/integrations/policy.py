@@ -75,7 +75,8 @@ class OutboundPolicy:
                 "invalid recipient address", message_ar="عنوان الإيميل مش صحيح."
             ) from exc
         domain = to.rsplit("@", 1)[1].lower()
-        if self._allowed_domains and domain not in self._allowed_domains:
+        # Entries may be domains ("example.com") or exact addresses ("me@gmail.com").
+        if self._allowed_domains and not ({domain, to.lower()} & self._allowed_domains):
             raise ActionNotAuthorizedError(
                 f"recipient domain {domain} is not allow-listed",
                 message_ar="مش مسموح أبعت إيميل للعنوان ده.",

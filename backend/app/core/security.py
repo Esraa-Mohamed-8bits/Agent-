@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import time
 from collections import defaultdict, deque
@@ -24,6 +25,17 @@ def check_api_key(provided: str | None) -> None:
         return  # auth disabled (local development)
     if not provided or not hmac.compare_digest(provided, expected.get_secret_value()):
         raise UnauthorizedError("missing or invalid API key")
+
+
+async def client_owner(x_client_id: str | None = Header(default=None)) -> str | None:
+    """Opaque owner key for one browser (hash of its random X-Client-Id), or None.
+
+    Without user accounts this keeps each visitor's conversation history private
+    on a public deployment: the list shows only the caller's own conversations.
+    """
+    if not x_client_id or not 16 <= len(x_client_id) <= 128:
+        return None
+    return hashlib.sha256(x_client_id.encode()).hexdigest()[:32]
 
 
 async def require_api_key(x_api_key: str | None = Header(default=None)) -> None:

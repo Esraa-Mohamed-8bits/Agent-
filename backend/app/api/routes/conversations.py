@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, UploadFile, status
 
 from app.api.deps import get_service, rate_limit_turns
 from app.core.errors import NotFoundError
-from app.core.security import require_api_key
+from app.core.security import client_owner, require_api_key
 from app.schemas.conversation import (
     ConfirmActionRequest,
     ConversationDetail,
@@ -85,15 +85,20 @@ async def collect_turn(
 async def create_conversation(
     body: CreateConversationRequest | None = None,
     service: ConversationService = Depends(get_service),
+    owner: str | None = Depends(client_owner),
 ) -> dict[str, Any]:
-    return await service.create_conversation(body.voice if body else None)
+    return await service.create_conversation(body.voice if body else None, owner=owner)
 
 
-@router.get("", response_model=list[ConversationOut], summary="List recent conversations")
+@router.get(
+    "", response_model=list[ConversationOut], summary="List this browser's recent conversations"
+)
 async def list_conversations(
-    limit: int = 50, service: ConversationService = Depends(get_service)
+    limit: int = 50,
+    service: ConversationService = Depends(get_service),
+    owner: str | None = Depends(client_owner),
 ) -> list[dict[str, Any]]:
-    return await service.store.list_conversations(min(max(limit, 1), 200))
+    return await service.store.list_conversations(min(max(limit, 1), 200), owner=owner)
 
 
 @router.get(
@@ -102,9 +107,14 @@ async def list_conversations(
     summary="Conversation history and agent memory",
 )
 async def get_conversation(
-    conversation_id: str, service: ConversationService = Depends(get_service)
+    conversation_id: str,
+    service: ConversationService = Depends(get_service),
+    owner: str | None = Depends(client_owner),
 ) -> dict[str, Any]:
     conversation = await service.require_conversation(conversation_id)
+    if conversation.get("owner") and conversation["owner"] != owner:
+        # Another browser's transcript: answer as if it did not exist.
+        raise NotFoundError(f"conversation {conversation_id} not found")
     state = await service.agent_state(conversation_id)
     return {
         **conversation,

@@ -84,4 +84,7 @@ async def send_telegram(body: TelegramSendRequest, request: Request) -> dict[str
     summary="Tickets handed to human representatives",
 )
 async def list_escalations(request: Request) -> list[dict[str, Any]]:
+    if get_settings().public_deployment:
+        # Tickets hold customers' details; on a public site staff read them on Telegram.
+        raise ActionNotAuthorizedError("escalation tickets are not listed on a public deployment")
     return await request.app.state.service.store.list_escalations()

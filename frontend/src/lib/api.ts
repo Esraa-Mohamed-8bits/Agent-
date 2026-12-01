@@ -56,6 +56,28 @@ export class ApiError extends Error {
 
 const API_KEY_STORAGE = "sira.apiKey";
 
+/** Random id for this browser: keeps its conversation history separate from other visitors'. */
+let cachedClientId: string | null = null;
+export function clientId(): string {
+  if (cachedClientId) return cachedClientId;
+  let id: string | null = null;
+  try {
+    id = localStorage.getItem("sira.clientId");
+  } catch {
+    /* storage unavailable: a per-page id still works, history lasts for this visit */
+  }
+  if (!id) {
+    id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    try {
+      localStorage.setItem("sira.clientId", id);
+    } catch {
+      /* ignore */
+    }
+  }
+  cachedClientId = id;
+  return id;
+}
+
 export function getApiKey(): string {
   try {
     return localStorage.getItem(API_KEY_STORAGE) ?? "";
@@ -78,6 +100,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const key = getApiKey();
   if (key) headers.set("X-API-Key", key);
+  headers.set("X-Client-Id", clientId());
   const response = await fetch(path, { ...init, headers });
   if (!response.ok) {
     let code = `http_${response.status}`;

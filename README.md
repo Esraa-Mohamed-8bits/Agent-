@@ -15,6 +15,12 @@ and can send confirmed emails and Telegram notifications on your behalf.
 
 > Formerly *Neurova AI*; renamed to **Sira** on 2026-12-01. Order numbers keep the `NV-` prefix, because the recorded evaluation data uses it.
 
+## Live demo
+
+Public deployment: Docker image on Hugging Face Spaces, redeployed from GitHub on every green CI run
+([`docs/deployment.md` §9](docs/deployment.md#9-public-website-on-hugging-face-spaces-free-deployed-from-github)).
+Link: *add your Space address here (`https://<user>-sira.hf.space`).*
+
 ## Main features
 
 - **Real-time voice in Egyptian Arabic and MSA.** In-browser voice detection,
