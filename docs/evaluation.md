@@ -212,3 +212,10 @@ free-shipping threshold) as written and respelled; the listener judged the
 **respelling better in all four**, so every word in them was added (batch 2,
 including the linked phrase «تلات آلاف» → «تَلَاتْ تُلَافْ»). Whole words only: longer
 words such as «عندك» or «الشحنة» are not changed.
+A fourth comparison (batch 3: "one moment", asking for the order number, an apology
+with escalation, offering the call summary by email) was again judged **better
+respelled in all four**. «ثانية» is respelled only in the confirmed phrase «ثانية
+أشوفلك», because on its own it also means "second (ordinal)". The lexicon now has 62
+entries, all from sentences a listener compared. It also applies to MSA replies, so
+a word like «رقم» is spoken the Egyptian way there too; this has not been
+listener-tested.

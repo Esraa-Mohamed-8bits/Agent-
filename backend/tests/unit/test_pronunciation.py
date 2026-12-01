@@ -48,3 +48,25 @@ def test_phrase_entry_wins_and_single_word_alone_is_untouched():
 def test_longer_words_containing_an_entry_are_untouched():
     for word in ("منتج", "عندك", "طلبكم", "لوحة", "الشحنة"):
         assert apply_lexicon(word) == word
+
+
+def test_batch3_sentences_match_the_confirmed_audio():
+    cases = {
+        "ثانية أشوفلك الطلب.": "سَانْيَةْ أَشُوفْلَكْ الطَّلَبْ.",
+        "ممكن تقولي رقم الطلب؟": "مُمْكِنْ تِأُولِّي رَأَمْ الطَّلَبْ؟",
+        "آسفة جدًا على اللي حصل، هحولك لموظف مختص وهيتواصل معاك.": (
+            "آسْفَةْ جِدًّا عَلَى اِللِّي حَصَلْ، هَحَوِّلَكْ لِمُوَظَّفْ مُخْتَصْ وِهَيِتْوَاصِلْ مَعَاكْ."
+        ),
+        "تحب أبعتلك ملخص المكالمة على الإيميل؟": "تِحِبْ أَبْعَتْلَكْ مُلَخَّصْ المُكَالْمَةْ عَلَى الإِيمِيلْ؟",
+    }
+    for written, spoken in cases.items():
+        assert apply_lexicon(written) == spoken
+
+
+def test_ordinal_thanya_is_not_respelled_outside_the_confirmed_phrase():
+    assert apply_lexicon("المرة ثانية") == "المرة ثانية"
+
+
+def test_conjunction_prefix_still_works_with_lazy_matching():
+    assert apply_lexicon("ومعاك") == "ومَعَاكْ"
+    assert apply_lexicon("فممكن") == "فمُمْكِنْ"
