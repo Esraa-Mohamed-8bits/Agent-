@@ -34,6 +34,7 @@ reports/*.toc
 reports/*.fls
 reports/*.fdb_latexmk
 reports/*.synctex.gz
+reports/*.xdv
 
 # Evaluation audio (large; documented separately)
 evaluation/datasets/**/*.wav

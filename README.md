@@ -5,22 +5,35 @@ Modern Standard Arabic**. You talk to it; it listens, understands, answers in
 natural spoken Arabic (male or female voice), remembers the conversation,
 and can send confirmed emails and Telegram notifications on your behalf.
 
-> **Project status:** Phases 1–5 are implemented: analysis, agent backend,
-> Gmail/Telegram integrations, Egyptian male/female voices with streaming
-> speech, and the web UI (real browser voice turn measured at 2.3–2.4 s).
-> Everything runs on free tiers (Groq + Microsoft neural voices). Measured
-> end-to-end latency: median within the 3 s target, but about half of turns are not
-> yet ([`docs/benchmarks.md`](docs/benchmarks.md)). Real email/Telegram sends
-> await credentials. Phase 6 (evaluation) done on synthetic audio and typed text; human recordings pending. Phase 7 (Docker, Compose, CI, Codespaces) done. Next: Phase 8 (report, demo video).
-> See [`docs/roadmap.md`](docs/roadmap.md) for the phase plan and
-> [`docs/requirements.md`](docs/requirements.md) for the live requirements checklist.
+> **Project status:** all eight phases are done. The app runs end to end on free
+> services (Groq + Microsoft neural voices), ships as a Docker image, and is tested
+> in CI. Measured median voice latency is within the 3 s target, but not every
+> turn is ([`docs/benchmarks.md`](docs/benchmarks.md)). **Still open:** real
+> email/Telegram sends (need credentials), human recordings and listener ratings
+> (tooling ready). Live requirements checklist:
+> [`docs/requirements.md`](docs/requirements.md).
+
+## Main features
+
+- **Real-time voice in Egyptian Arabic and MSA.** In-browser voice detection,
+  streaming replies, and barge-in (talk over the agent to interrupt it).
+- **Customer service grounded in company data.** Policies, order lookup, complaints,
+  clarifying questions; no invented prices or deadlines.
+- **Memory** of the caller's name, email, order number and issue within a conversation.
+- **Human escalation** with a ticket and a Telegram alert to staff.
+- **Email (Gmail API / SMTP) and Telegram**, only after the caller confirms.
+- **Male and female native Egyptian voices** (Shakir / Salma) with preview, an
+  Egyptian pronunciation lexicon confirmed by listening, and natural pauses.
+- **Bilingual, responsive web UI** (Arabic RTL / English) with conversation history and replay.
+- **Measured, not assumed:** per-stage latency metrics, an evaluation set and scripts
+  for WER, agent quality and latency.
 
 ## Architecture
 
 ```
 Mic → in-browser Silero VAD → WebSocket → STT (Whisper) → Arabic normalisation
-    → LangGraph agent (Claude, streaming, tools) → clause chunker
-    → streaming TTS (Azure ar-EG Salma / Shakir) → WebSocket → WebAudio playback
+    → LangGraph agent (Groq LLM, streaming, tools) → clause chunker
+    → streaming TTS (Microsoft ar-EG Salma / Shakir) → WebSocket → WebAudio playback
 ```
 
 Full design, technology comparison and latency plan: [`docs/architecture.md`](docs/architecture.md).
@@ -95,5 +108,51 @@ cd ../frontend && npm test          # frontend unit tests
 node e2e/voice-e2e.cjs http://127.0.0.1:8000/ fake_mic.wav .   # real browser voice turn
 ```
 
-## Sections to be completed in later phases
-Demo video · Team credits.
+## Configuration (environment variables)
+
+All configuration comes from environment variables (or `.env`, never committed).
+`.env.example` lists every variable with comments; setup steps for each service
+are in [`docs/setup.md`](docs/setup.md).
+
+| Variable | Needed for | Default |
+|---|---|---|
+| `GROQ_API_KEY` | LLM and speech-to-text (free key) | — (required) |
+| `GROQ_LLM_MODEL`, `GROQ_FALLBACK_MODELS` | model and rate-limit fallbacks | `qwen/qwen3.8-27b`; `openai/gpt-oss-120b,openai/gpt-oss-20b` |
+| `GROQ_STT_MODEL` | speech recognition model | `whisper-large-v3` |
+| `TTS_PROVIDER`, `DEFAULT_VOICE` | voices (`edge` free, `azure` official) | `edge`, `female` |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | official Azure voices (optional) | — |
+| `EMAIL_PROVIDER`, `GMAIL_*` or `SMTP_*` | sending email | `gmail_api` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_CHAT_IDS` | Telegram messages and staff alerts | — |
+| `API_KEY` | protect the API and WebSocket (optional) | — |
+| `CORS_ORIGINS` | UI on another origin (optional) | localhost dev ports |
+| `LLM_PROVIDER`, `ANTHROPIC_API_KEY` | Claude instead of Groq (optional, paid) | `groq` |
+
+`GET /health/ready` shows which services are configured.
+
+## API
+
+REST endpoints, the WebSocket protocol and error format: [`docs/API.md`](docs/API.md).
+Interactive Swagger UI at <http://localhost:8000/docs>.
+
+## Evaluation and report
+
+- Measured results: [`docs/evaluation.md`](docs/evaluation.md) (WER, intent, agent
+  quality, formal-Arabic and pronunciation work) and [`docs/benchmarks.md`](docs/benchmarks.md) (latency).
+- Project report (LaTeX, 23 sections): [`reports/main.tex`](reports/main.tex), built
+  PDF [`reports/main.pdf`](reports/main.pdf). Rebuild with `cd reports && latexmk -xelatex main.tex`.
+- Deployment and CI: [`docs/deployment.md`](docs/deployment.md).
+
+## Demo video
+
+Script and recording checklist: [`docs/demo_script.md`](docs/demo_script.md) (about 5 minutes,
+presented by a team member).
+Video link: *to be added after recording.*
+
+## Team
+
+*Team members and roles: to be added by the team.*
+
+## License
+
+MIT; see [`LICENSE`](LICENSE). Neurova Electronics is a fictional company; its
+policies and orders are invented test data.

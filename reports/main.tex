@@ -1,0 +1,986 @@
+% Neurova AI — Arabic AI Voice Agent: project report.
+% Build:  cd reports && latexmk -xelatex main.tex
+% Needs XeLaTeX, polyglossia and the Amiri font (TeX Live: texlive-xetex,
+% texlive-lang-arabic, fonts-hosny-amiri).
+%
+% Every number in this report was measured; the source table or script is
+% named next to it (docs/benchmarks.md, docs/evaluation.md, docs/deployment.md).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic,Scale=1.05]{Amiri}
+\newfontfamily\arabicfonttt[Script=Arabic]{Amiri}
+
+\graphicspath{{../docs/screenshots/}}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ar}[1]{\textarabic{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\definecolor{nvblue}{HTML}{1F4E79}
+\definecolor{nvlight}{HTML}{DCE6F2}
+\definecolor{nvgray}{HTML}{F2F2F2}
+
+% ---- Fill in before submission -------------------------------------------
+\newcommand{\teammembers}{\textit{[Team member names]}}
+\newcommand{\coursename}{\textit{[Course name and code]}}
+\newcommand{\supervisor}{\textit{[Instructor]}}
+% ---------------------------------------------------------------------------
+
+\begin{document}
+
+% =========================================================================
+% 1. Title page
+% =========================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+  {\Huge\bfseries\color{nvblue} Neurova AI\par}
+  \vspace{0.4cm}
+  {\LARGE A Real-Time Arabic Voice Agent for Customer Service\par}
+  \vspace{0.3cm}
+  {\Large \ar{نيورا — مساعدة صوتية بالعربي المصري والفصحى}\par}
+  \vspace{2cm}
+  {\large Project Report\par}
+  \vspace{0.6cm}
+  {\large \coursename\par}
+  \vspace{2cm}
+  {\large \teammembers\par}
+  \vspace{0.4cm}
+  {\large Supervised by \supervisor\par}
+  \vfill
+  {\large December 2026\par}
+  \vspace{0.5cm}
+  {\small Source code: \url{https://github.com/Esraa-Mohamed-8bits/Agent-}\par}
+\end{titlepage}
+
+% =========================================================================
+% 2. Abstract
+% =========================================================================
+\begin{abstract}
+\noindent
+Neurova AI is a voice customer-service agent that talks with callers in
+Egyptian Arabic and Modern Standard Arabic (MSA). The caller speaks in a web
+browser, and the agent answers aloud in a male or female Egyptian voice. It
+remembers what was said earlier in the conversation, and it can send emails and
+Telegram notifications after the caller confirms. It also hands difficult cases
+to a human. The system combines in-browser voice activity detection, hosted
+Whisper speech recognition, a LangGraph agent running a free-tier LLM, and
+streaming Microsoft neural voices, all orchestrated by a FastAPI backend over
+one WebSocket. It ships as a single Docker image with continuous integration.
+
+We report measured results only. On a 60-clip synthetic test set,
+Whisper large-v3 reached a corpus word error rate (WER) of 0.25 (0.17 without
+order numbers). Egyptian speech is clearly harder than MSA (0.25 vs.\ 0.03
+without order numbers). The agent passed 28 of 30 scripted customer-service
+items, invented no prices or figures, and called the right tool in 6 of 6
+cases. Measured from the end of the uploaded utterance to the first reply audio,
+the median voice turn took 2.02\,s (2.52\,s including the 0.5\,s
+end-of-speech detection window). That is under the 3-second target, but the slowest
+turns still exceed it; the measured bottleneck is the free text-to-speech service.
+Human recordings and listener ratings are planned but not yet collected; all
+speech results so far use synthetic audio and are therefore optimistic.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =========================================================================
+% 3. Introduction
+% =========================================================================
+\section{Introduction}
+
+Customer service in Egypt is still delivered mostly by phone and in Egyptian
+colloquial Arabic, not in the formal Arabic that most language technology is
+trained on. A voice agent that understands callers in their own dialect, answers
+from the company's real policies and acts on their behalf could take routine
+questions off human agents. It could leave the hard cases to people.
+
+This report documents the design, implementation and evaluation of
+\textbf{Neurova AI}, built for a course project specification. The agent works
+for \emph{Neurova Electronics}, a \textbf{fictional} Egyptian online
+electronics store invented for this project. Its policies and orders are test
+data (\code{backend/app/data/knowledge\_base.json}). The agent persona is called
+\emph{Neura} (\ar{نيورا}).
+
+The report follows the development phases: analysis (Phase~1), backend and agent
+(Phase~2), integrations (Phase~3), voices (Phase~4), web interface (Phase~5),
+evaluation and optimisation (Phase~6), deployment (Phase~7), and final
+deliverables (Phase~8). Two rules applied throughout. Measurements are never
+fabricated, so every figure below names the script or table it comes from.
+Simulated tests are kept clearly apart from tests against real services.
+
+% =========================================================================
+% 4. Problem statement
+% =========================================================================
+\section{Problem Statement}
+
+Building a useful Arabic voice agent means solving several problems at once:
+
+\begin{enumerate}
+  \item \textbf{Dialect.} Callers speak Egyptian Arabic, which differs from
+        MSA in vocabulary (\ar{عايز}, \ar{دلوقتي}), morphology (\ar{بياخد},
+        \ar{اتشحن}) and pronunciation (\ar{ق} is usually a glottal stop). Speech
+        recognisers and voices are mostly tuned for MSA.
+  \item \textbf{Latency.} A spoken conversation feels broken when the reply
+        takes too long. The specification sets a target of
+        \textbf{under 3 seconds} from the end of the caller's speech to the
+        first audible reply. The result must be measured, not assumed.
+  \item \textbf{Correctness.} The agent must answer from company policy and
+        order data. It must not invent prices, deadlines or actions it did not
+        perform.
+  \item \textbf{Safe actions.} Sending an email or a Telegram message has
+        effects outside the conversation, so it must never happen without the
+        caller's explicit confirmation.
+  \item \textbf{Cost.} The project had no paid API budget, so every component
+        had to run on free tiers or open-source software.
+\end{enumerate}
+
+% =========================================================================
+% 5. Objectives
+% =========================================================================
+\section{Project Objectives}
+
+\begin{enumerate}
+  \item Real-time voice conversation in Egyptian Arabic and MSA through a
+        web browser, including barge-in (the caller can interrupt the agent).
+  \item Customer-service behaviour: answer policy questions, look up orders,
+        handle complaints, ask clarifying questions, and escalate to a human.
+  \item Conversation memory within a session (name, email, order number, issue).
+  \item Email (Gmail API or SMTP) and Telegram integrations, gated by user
+        confirmation.
+  \item Selectable male and female Egyptian voices with preview.
+  \item A FastAPI backend, a React interface, Docker deployment and CI.
+  \item An end-to-end latency under 3\,s, measured per stage.
+  \item An honest evaluation: WER, agent quality, latency, and voice quality,
+        with simulated and real tests clearly separated.
+\end{enumerate}
+
+% =========================================================================
+% 6. Literature and technology review
+% =========================================================================
+\section{Literature and Technology Review}
+
+\subsection{Speech recognition}
+Whisper~\cite{whisper} is an encoder--decoder Transformer trained on 680{,}000
+hours of weakly supervised multilingual audio. It transcribes Arabic without
+task-specific fine-tuning. We use the hosted \code{whisper-large-v3} and
+\code{whisper-large-v3-turbo} models on Groq~\cite{groqdocs}, which return a
+transcript in a few hundred milliseconds (Section~\ref{sec:eval}). Arabic
+speech recognition is harder for dialects than for MSA. Dialects are
+under-represented in training data and have no standard spelling~\cite{habash}.
+Our measurements confirm this for Egyptian speech. The standard accuracy metric
+is word error rate (WER), the word-level edit distance divided by the reference
+length~\cite{jurafsky}.
+
+\subsection{Voice activity detection}
+A voice agent must decide when the caller has finished speaking. Silero
+VAD~\cite{silero} is a small neural voice activity detector distributed as an
+ONNX model. The \code{@ricky0123/vad-web} library~\cite{vadweb} runs it in the
+browser with ONNX Runtime Web~\cite{onnxruntime}. The end of speech is detected
+without any network round trip, and the same detector notices when the caller
+interrupts playback.
+
+\subsection{Language models and agent frameworks}
+Large language models with tool calling can answer questions and decide when to
+call external functions (look up an order, propose an email). LangGraph~\cite{langgraph}
+expresses an agent as a state graph with explicit nodes, conditional edges and a
+checkpointer for per-conversation memory. It suits a workflow that needs
+deterministic steps around the model, such as input normalisation, confirmation
+handling and output validation. CrewAI was allowed by the specification but is
+aimed at multi-agent collaboration, which a single-caller voice turn does not
+need. The LLM runs on Groq's free tier~\cite{groqdocs}. Model choice is covered
+in Section~\ref{sec:agent}.
+
+\subsection{Speech synthesis}
+Microsoft's neural voices include two native Egyptian voices,
+\code{ar-EG-SalmaNeural} (female) and \code{ar-EG-ShakirNeural} (male)~\cite{azurelang}.
+They are available through the official Azure Speech service and, without a key,
+through the unofficial endpoint used by the open-source \code{edge-tts}
+library~\cite{edgetts}. Other options were considered and rejected for this
+project (Table~\ref{tab:tech}), mainly because they lack native Egyptian voices
+or real-time speed without a GPU.
+
+\subsection{Tail latency}
+Dean and Barroso~\cite{tailatscale} show that the slowest responses of a shared
+service dominate the user experience. Sending a second, \emph{hedged} request
+after a short delay bounds that tail. We apply this to speech synthesis
+(Section~\ref{sec:tts}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Main technology choices and rejected alternatives (from \code{docs/architecture.md} §3).}
+\label{tab:tech}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Layer & Chosen & Alternatives considered \\
+\midrule
+STT & Groq Whisper large-v3 (hosted, free tier) & Whisper turbo (measured, §\ref{sec:eval}); Azure \code{ar-EG}; local faster-whisper (too slow on CPU for large-v3) \\
+LLM & Groq \code{qwen/qwen3.8-27b}, fallbacks \code{gpt-oss-120b}, \code{gpt-oss-20b} & Anthropic Claude (implemented, paid); local Arabic LLMs (need a GPU) \\
+Agent & LangGraph & CrewAI (multi-agent, not needed); hand-written loop \\
+TTS & Microsoft \code{ar-EG} neural voices via \code{edge-tts}; Azure Speech optional & ElevenLabs (no sufficient free tier); OpenAI TTS (non-native accent); XTTS/MMS (too slow on CPU, licence) \\
+VAD & Silero VAD in the browser & Server-side VAD (adds a round trip) \\
+Backend & FastAPI, Pydantic v2, Uvicorn & — \\
+Frontend & React 19, TypeScript, Vite & — \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+% 7. System architecture
+% =========================================================================
+\section{System Architecture}
+
+Figure~\ref{fig:arch} shows the components. The browser captures audio, detects
+the end of speech and plays the reply. Everything else runs in one FastAPI
+process, which talks to the browser over one WebSocket per conversation.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=nvblue,fill=nvlight,rounded corners=3pt,minimum height=9mm,
+              text width=24mm,align=center},
+  ext/.style={draw=black!50,fill=nvgray,rounded corners=3pt,minimum height=9mm,
+              text width=26mm,align=center},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=black!70},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  % browser row
+  \node[box] (mic)  at (0,0)    {Microphone\\(echo cancel)};
+  \node[box] (vad)  at (3.6,0)  {Silero VAD\\(ONNX)};
+  \node[box] (ws1)  at (7.2,0)  {WebSocket\\client};
+  \node[box] (play) at (10.8,0) {WebAudio\\PCM player};
+  \node[draw=nvblue,dashed,rounded corners,fit=(mic)(play),inner sep=3mm,
+        label={[anchor=south west,font=\small\bfseries]north west:Browser (React)}] (br) {};
+  % server rows
+  \node[box] (stt)   at (0,-3.4)    {STT\\(Whisper)};
+  \node[box] (norm)  at (3.6,-3.4)  {Arabic\\normalisation};
+  \node[box] (agent) at (7.2,-3.4)  {LangGraph\\agent};
+  \node[box] (tts)   at (10.8,-3.4) {Clause chunker\\+ TTS pipeline};
+  \node[box] (mem)   at (5.4,-5.2)  {Memory\\(SQLite)};
+  \node[box] (int)   at (9.0,-5.2)  {Email, Telegram\\(confirmed)};
+  \node[draw=nvblue,dashed,rounded corners,fit=(stt)(tts)(mem)(int),inner sep=3mm,
+        label={[anchor=south east,font=\small\bfseries]north east:FastAPI server}] (srv) {};
+  % external services
+  \node[ext] (groq) at (0,-7.6)    {Groq API\\(Whisper, LLM)};
+  \node[ext] (ms)   at (5.4,-7.6)  {Microsoft neural\\voices (ar-EG)};
+  \node[ext] (gm)   at (10.8,-7.6) {Gmail API,\\Telegram Bot API};
+  % data flow
+  \draw[arr] (mic) -- (vad);
+  \draw[arr] (vad) -- (ws1);
+  \draw[arr] (ws1.south) -- (7.2,-1.55) -- node[lab]{utterance, PCM16 16 kHz} (0,-1.55) -- (stt.north);
+  \draw[arr] (stt) -- (norm);
+  \draw[arr] (norm) -- (agent);
+  \draw[arr] (agent) -- node[lab,above=1pt]{tokens} (tts);
+  \draw[arr] (tts.north) -- node[lab,right=1pt]{PCM16 24 kHz} (play.south);
+  \draw[arr,<->] (agent.south west) -- (mem.north east);
+  \draw[arr] (agent.south east) -- (int.north west);
+  \draw[arr,dashed] (groq.north |- srv.south) -- (groq.north);
+  \draw[arr,dashed] (ms.north |- srv.south) -- (ms.north);
+  \draw[arr,dashed] (gm.north |- srv.south) -- (gm.north);
+\end{tikzpicture}
+\caption{Component architecture. Dashed arrows are calls to external services.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Streaming overlap.} The stages are pipelined, not run one after another. The LLM
+streams tokens, a clause chunker releases the first speakable clause as soon as it is
+complete, and that clause is synthesised while the model keeps writing. The
+caller hears the beginning of the answer while the rest is still being generated.
+Audio travels as raw 16-bit PCM in both directions, so no codec sits on the hot
+path.
+
+\paragraph{Code structure.} \code{backend/app} is split into \code{api}
+(thin routes and the WebSocket), \code{services} (turn orchestration),
+\code{agents} (graph, prompt, tools, validators), \code{speech} (STT and TTS
+providers behind interfaces), \code{integrations} (Gmail, SMTP, Telegram),
+\code{memory} (SQLite store) and \code{core} (settings, logging with redaction,
+security, errors). Every external provider sits behind an interface selected by
+an environment variable. This made the measured comparisons in
+Section~\ref{sec:eval} possible.
+
+% =========================================================================
+% 8. Methodology
+% =========================================================================
+\section{Methodology}
+
+\paragraph{Phased development.} Work followed eight phases. Each phase ended
+with the application runnable and its requirements re-checked
+(\code{docs/requirements.md}, \code{docs/roadmap.md}).
+
+\paragraph{Measure, then decide.} Decisions with a performance or quality
+trade-off were made on measurements from scripts kept in the repository.
+Examples are the STT model, the LLM model, the hedging delay, HTTP keep-alive and
+the pronunciation lexicon. Planning estimates live only in
+\code{docs/architecture.md} and are labelled as estimates.
+
+\paragraph{Test data.} The evaluation set (\code{evaluation/datasets/testset.json})
+has 30 single-turn customer requests (18 Egyptian, 12 MSA) and 5 multi-turn
+scenarios. Each item lists the expected intent, the expected tool, and the
+required facts as groups of acceptable alternatives. Audio was synthesised with
+two Egyptian neural voices (60 clips). The sentences, rules and prompt were
+written by the same author, so the scores are likely optimistic. Every change
+to the checker made after seeing results is logged in the file's
+\code{\_changelog}.
+
+\paragraph{Simulated vs.\ real tests.} The 214 automated backend tests use
+scripted LLMs, fake speech providers and mocked HTTP. They are deterministic and
+run in CI with no credentials. Tests that call real services carry the
+\code{live} marker and run only on demand. Evaluation scripts call the real
+services and save raw outputs under \code{evaluation/results/}.
+
+\paragraph{Latency definition.} End-to-end latency is the time from the end of
+the caller's speech to the first sample of reply audio. The browser detects the
+end of speech after a 500\,ms silence window (the VAD ``hangover''). Results are
+therefore reported both without and with that window.
+
+% =========================================================================
+% 9. Speech recognition
+% =========================================================================
+\section{Speech Recognition Implementation}
+
+\paragraph{Capture and endpointing.} The browser records with echo cancellation
+and noise suppression. Silero VAD v5 marks the start and end of speech
+(\code{redemptionMs} = 500\,ms), and the utterance is sent as one binary
+WebSocket frame of 16\,kHz 16-bit PCM (about 32\,KB per second of speech). The
+server also rejects empty or silent uploads before they cost an STT call.
+
+\paragraph{Transcription.} \code{GroqWhisperSTT} sends the utterance with the
+language hint \code{ar} and a short domain prompt (store and product names).
+The provider interface also has a local faster-whisper implementation for
+offline use. On this project's CPU-only environment it is too slow at large
+sizes for the latency target.
+
+\paragraph{Arabic normalisation.} Before the agent sees a transcript,
+\code{app/utils/arabic.py} folds spelling variants (alef forms, yaa, taa marbuta),
+removes diacritics and tatweel, and detects the dialect heuristically. It also
+\emph{recovers spoken order numbers}. Whisper wrote the order number
+``NV-10234'' in many ways, for example \ar{أن في شرطة الواحد صفر إثنان ثلاث أربعة}
+(``N-V dash one zero two three four''), and \code{normalize\_spoken\_order\_ids}
+maps such forms back to \code{NV-10234}. On the real Whisper outputs, exact order
+numbers went from 3/10 to 10/10 (Table~\ref{tab:orderid}).
+
+% =========================================================================
+% 10. Conversational AI and agent design
+% =========================================================================
+\section{Conversational AI and Agent Design}
+\label{sec:agent}
+
+\paragraph{Persona and prompt.} The system prompt (\code{app/agents/prompts.py})
+defines Neura as a polite, friendly Egyptian customer-service agent whose
+replies become speech. Replies are one to three sentences, start with a short
+useful sentence, and contain no markdown, lists or emoji. If the caller uses MSA
+or English, Neura replies in kind. The prompt forbids inventing prices,
+policies or deadlines, and it requires answers to come only from the company
+information and tool results. It also gives rules for clarifying questions,
+memory, complaints, escalation and confirmation-gated actions. The prompt is
+static, so its prefix is identical on every call.
+
+\paragraph{Knowledge.} The company knowledge base (shipping, costs, returns,
+defects, warranty, payment, installments, order tracking, cancellation, address
+changes, escalation policy) is short enough to be included in the prompt in full.
+
+\paragraph{Tools.} The model can call six tools: \code{lookup\_order},
+\code{save\_customer\_info}, \code{propose\_email}, \code{propose\_telegram},
+\code{propose\_order\_cancellation} and \code{escalate\_to\_human}. Tool inputs
+are validated with Pydantic, and email addresses with \code{email-validator}.
+The three \code{propose\_*} tools never act. They store a pending action, which
+runs only after the caller confirms (Section~\ref{sec:integrations}).
+
+\paragraph{Model selection.} Three free Groq models were compared on 7 scripted
+turns through the full workflow (\code{docs/benchmarks.md}). \code{qwen/qwen3.8-27b}
+passed 7/7 checks and produced the most natural Egyptian Arabic.
+\code{gpt-oss-120b} passed 6/7 and drifted to MSA. \code{gpt-oss-20b} passed 4/7: it
+forgot the caller's name and skipped tools. Qwen is the default; the other two
+are automatic fallbacks when Qwen is rate-limited.
+
+\paragraph{Free-tier constraints.} Each model on the free tier is limited to
+8{,}000 tokens per minute and 200{,}000 tokens per day. One call requests about
+2{,}060 tokens (prompt plus reply cap), so the default model serves roughly 95
+calls a day before the fallbacks take over. The fallback models reply in formal
+Arabic more often (Section~\ref{sec:results}). This is the main practical limit
+of running on free tiers.
+
+\paragraph{Intent classification.} A rule-based classifier in the
+\code{preprocess} node labels every turn in under a millisecond. Its labels
+drive routing (yes/no answers to a pending confirmation) and analytics.
+Open-ended understanding is left to the LLM's tool choice, inside the same call
+that writes the answer, so no extra LLM call is added per turn.
+
+% =========================================================================
+% 11. LangGraph workflow
+% =========================================================================
+\section{LangGraph Workflow}
+
+Figure~\ref{fig:graph} shows the graph (\code{app/agents/graph.py}). Only the
+\code{agent} node calls the LLM. The other nodes are deterministic.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,
+  n/.style={draw=nvblue,fill=nvlight,rounded corners=3pt,minimum height=8mm,
+            minimum width=28mm,align=center},
+  d/.style={draw=nvblue,fill=white,diamond,aspect=2.6,inner sep=1pt,align=center,font=\scriptsize},
+  t/.style={draw=black!60,fill=nvgray,rounded corners=8pt,minimum height=6mm,minimum width=14mm},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=black!70},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \node[t] (start) {START};
+  \node[n,below=5mm of start] (pre) {preprocess\\\scriptsize normalise, dialect, intent};
+  \node[d,below=6mm of pre] (q) {pending\\action?};
+  \node[n,below left=8mm and 12mm of q] (conf) {confirm\_action\\\scriptsize parse yes / no};
+  \node[n,below right=8mm and 12mm of q] (ag) {agent\\\scriptsize LLM, streaming};
+  \node[n,right=14mm of ag] (tools) {tools\\\scriptsize lookup, save, propose\_*,\\\scriptsize escalate};
+  \node[n,below=14mm of $(conf)!0.5!(ag)$] (val) {validate\\\scriptsize length, leaks, false claims};
+  \node[t,below=5mm of val] (end) {END};
+  \draw[arr] (start) -- (pre);
+  \draw[arr] (pre) -- (q);
+  \draw[arr] (q) -| node[lab,pos=0.25]{yes} (conf);
+  \draw[arr] (q) -| node[lab,pos=0.25]{no} (ag);
+  \draw[arr] (ag.east) -- node[lab,above]{tool call} (tools.west);
+  \draw[arr] (tools.north) -- ++(0,5mm) -| node[lab,pos=0.25]{results} (ag.north east);
+  \draw[arr] (ag) -- node[lab]{final text} (val);
+  \draw[arr] (conf) -- node[lab,left=2mm]{execute / cancel} (val);
+  \draw[arr] (val) -- (end);
+\end{tikzpicture}
+\caption{The agent workflow. A pending email, Telegram message or cancellation
+sends the caller's next turn to \code{confirm\_action} instead of the LLM.}
+\label{fig:graph}
+\end{figure}
+
+\paragraph{Memory.} The LangGraph checkpointer is keyed by the conversation id.
+It stores the message history and a \code{customer\_profile} (name, email, order
+number, issue) filled by \code{save\_customer\_info} and \code{lookup\_order}.
+The history is trimmed to the most recent turns in batches. A SQLite store keeps
+transcripts, escalation tickets and an audit log of outbound actions for the
+history view and the API.
+
+\paragraph{Validation.} The \code{validate} node checks the final reply before
+it is spoken. The evaluation found that the fallback model sometimes
+\emph{claimed} to have transferred the caller to a human without calling the
+tool. The validator now detects such claims (\code{claims\_escalation}) and files
+the escalation automatically, so the claim becomes true. It also removes
+invisible characters and raw JSON fragments that one fallback model emitted.
+
+% =========================================================================
+% 12. Email and Telegram integration
+% =========================================================================
+\section{Email and Telegram Integration}
+\label{sec:integrations}
+
+\paragraph{Email.} Two senders implement the same interface: the Gmail API
+(OAuth2 refresh token over HTTPS, recommended) and SMTP with STARTTLS. The
+development container blocked outbound port 587 while HTTPS worked, which is
+one more reason to prefer the API. Recipients are validated, and an optional
+allow-list of domains restricts where mail may go.
+
+\paragraph{Telegram.} The Bot API sender only messages chat ids on an
+allow-list. It HTML-escapes the text and enforces Telegram's 4{,}096-character
+limit. Escalations also alert staff on Telegram in the background.
+
+\paragraph{Three layers of authorisation.}
+\begin{enumerate}
+  \item The model can only \emph{propose} an action. The proposal is stored in
+        graph state.
+  \item The agent reads the recipient and content back, and the caller must
+        answer yes, by voice or with the on-screen button. Yes/no parsing
+        depends on the pending action, so ``\ar{أيوه ألغيه}'' (``yes, cancel
+        it'') confirms a cancellation.
+  \item The server re-validates the recipient against the allow-lists and a
+        per-client rate limit before sending, and logs every attempt with the
+        recipient redacted.
+\end{enumerate}
+
+\paragraph{Verification status.} Both integrations are covered by simulated
+tests with mocked HTTP, including the confirmation flow and the case of no
+confirmation. Sending a real email or Telegram message needs the team's Gmail
+OAuth credentials and bot token, and \textbf{has not yet been demonstrated}
+(requirements F-20, F-23). The live tests (\code{pytest -m live}) are ready for
+when those credentials are configured.
+
+% =========================================================================
+% 13. Text-to-speech
+% =========================================================================
+\section{Text-to-Speech Implementation}
+\label{sec:tts}
+
+\paragraph{Streaming pipeline.} The clause chunker
+(\code{app/utils/text\_chunker.py}) cuts the token stream into speakable pieces.
+The first piece is released at the first punctuation mark once it has at least
+6 characters, so audio starts early. Later pieces are whole sentences, because
+each separately synthesised piece resets intonation. Each piece is synthesised as
+a stream. \code{edge-tts} returns MP3, which \code{ffmpeg} converts to 24\,kHz
+PCM as it downloads. The browser schedules the PCM chunks gaplessly with WebAudio.
+
+\paragraph{Hedging against slow periods.} The free endpoint has episodes of
+extreme delay for one voice: up to 16\,s to first audio for the male voice, or
+failures, while other voices answered in about 0.4\,s. A duplicate request to the
+same voice during an episode was just as slow. So if the primary voice has
+produced no audio after 0.5\,s, the pipeline sends a second request to a
+same-gender backup voice (\code{ar-SA-ZariyahNeural} or \code{ar-SA-HamedNeural}).
+The first to produce audio wins and is used for the rest of the reply. The
+trade-off is a Saudi accent during those episodes, instead of seconds of silence.
+Without hedging, the male voice's median was 13.8\,s in one run; with it, 1.80\,s
+(Table~\ref{tab:e2e}).
+
+\paragraph{Removing dead air.} Callers reported ``choppy pauses''. Measurement
+showed each synthesised piece carried about 0.2\,s of leading and 0.95\,s of
+trailing silence. \code{SilenceTrimmer} cuts the leading silence to 30\,ms and
+replaces the trailing silence with a natural pause: 0.30\,s after a sentence,
+0.15\,s after a comma. On a real three-sentence reply the gaps fell from about
+1.1--1.2\,s to 0.30--0.37\,s, and the reply became 5\,s shorter
+(Table~\ref{tab:pauses}).
+
+\paragraph{Spoken form vs.\ written form.} The text sent to the voice differs
+from the text shown in the chat. Order numbers are read letter by letter and
+digit by digit (``\ar{إن في، 1 0 2 3 4}''), instead of the voice reading the
+hyphen as \ar{شرطة} (``dash''). Markdown, emoji and invisible characters are
+removed.
+
+\paragraph{Egyptian pronunciation lexicon.} Text without vowel marks is read
+with formal pronunciations, for example \ar{أقدر} with a hard \ar{ق}. A
+listening procedure was used instead of guessing. A listener compared each
+sentence as written and respelled in Egyptian phonetic Arabic with vowel marks
+(\ar{أقدر} → \ar{أَأْدَرْ}, \ar{دلوقتي} → \ar{دِلْوَأْتِي}), and only confirmed words
+were added to \code{app/speech/pronunciation.py}. After three batches (13
+sentences), the lexicon has 62 entries, each from a sentence where the respelling
+was judged better. Matching is whole-word only, allows the conjunction prefixes
+\ar{و} and \ar{ف}, and lets multi-word phrases win: ``\ar{تلات آلاف}'' is read as
+the linked ``\ar{تَلَاتْ تُلَافْ}''. This is a one-listener judgement, not a
+listening test with several raters (Section~\ref{sec:limits}).
+
+% =========================================================================
+% 14. Male and female voices
+% =========================================================================
+\section{Male and Female Voice Support}
+
+The voice catalogue (\code{app/speech/tts/base.py}) maps a stable id to a provider
+voice, independent of agent logic:
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+id & primary voice & backup (hedge) & label \\
+\midrule
+\code{female} & \code{ar-EG-SalmaNeural} & \code{ar-SA-ZariyahNeural} & \ar{سلمى (صوت نسائي مصري)} \\
+\code{male} & \code{ar-EG-ShakirNeural} & \code{ar-SA-HamedNeural} & \ar{شاكر (صوت رجالي مصري)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A conversation starts with a chosen voice, which persists for every turn.
+Changing the voice (\code{PUT} on the conversation's \code{voice} endpoint) takes
+effect from the next turn, and a test checks this. The \code{preview} endpoint
+returns a short cached sample, which the interface plays before the caller
+chooses. The same two
+voices are available through the official Azure Speech service by changing
+\code{TTS\_PROVIDER}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.66\linewidth]{ui-desktop-ar.png}\hfill
+\includegraphics[width=0.22\linewidth]{ui-mobile-en.png}
+\caption{The web interface: Arabic right-to-left layout on desktop (left), English
+labels at phone width (right). The interface shows the transcript, the streamed
+reply, the agent's state, voice selection, conversation history and per-reply
+replay.}
+\label{fig:ui}
+\end{figure}
+
+% =========================================================================
+% 15. FastAPI deployment
+% =========================================================================
+\section{FastAPI Deployment}
+
+The backend is a FastAPI application (\code{app/main.py}) served by Uvicorn. The
+same process serves the built React interface, so the interface, REST API and
+WebSocket share one origin. Main endpoints (full reference in \code{docs/API.md},
+interactive docs at \code{/docs}):
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Endpoint & Purpose \\
+\midrule
+\code{WS /ws/conversations/\{id\}} & Real-time voice: audio in, text events and PCM audio out, interrupt, confirm \\
+\code{POST /api/v1/conversations} & Start a conversation (with a voice) \\
+\code{POST /api/v1/conversations/\{id\}/messages}, \code{/audio} & Text or audio turn without streaming \\
+\code{POST /api/v1/conversations/\{id\}/actions/confirm} & Approve or reject a pending action \\
+\code{GET /api/v1/voices}, \code{/voices/\{id\}/preview} & Voice catalogue and preview \\
+\code{POST /api/v1/stt/transcribe}, \code{/tts/synthesize} & Speech services on their own \\
+\code{GET /health}, \code{/health/ready}, \code{/metrics} & Liveness, configured services, per-stage latency \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Requests and responses are Pydantic models. Errors have one shape and carry an
+Arabic message that is safe to speak. All secrets come from environment
+variables. An optional API key protects the API and the WebSocket. Per-client
+rate limits cover turns and outbound messages. Logs are JSON lines in which
+emails, phone numbers, tokens and key-like strings are masked. HTTP clients are
+shared per provider with a 120\,s keep-alive and are warmed at startup. This
+lowered the median request latency from 168\,ms to 125\,ms in our container
+(Section~\ref{sec:eval}).
+
+% =========================================================================
+% 16. Docker
+% =========================================================================
+\section{Docker Configuration}
+
+A two-stage \code{Dockerfile} builds the interface with Node 22. It then
+produces a \code{python:3.12-slim} runtime that contains \code{ffmpeg}, only the
+runtime Python dependencies, and the built interface. The container runs as a
+non-root user (uid 10001). It declares a health check on \code{/health} and keeps
+conversations in a volume at \code{/app/data}. Secrets are never build
+arguments or image layers: \code{.dockerignore} excludes \code{.env}, and
+configuration is read at run time.
+
+\begin{verbatim}
+cp .env.example .env          # set GROQ_API_KEY
+docker compose up --build -d  # http://localhost:8000
+\end{verbatim}
+
+\paragraph{Continuous integration.} A GitHub Actions workflow runs on every
+push. It lints and tests the backend on Python 3.12 and 3.13, type-checks, tests
+and builds the frontend, and builds the Docker image. It then starts the image
+\emph{without credentials} and checks the health endpoint, the interface, the VAD
+model, \code{ffmpeg} and the Docker health status. A GitHub Codespaces dev
+container installs the whole toolchain.
+
+\paragraph{What was verified.} In the development container the image was
+checked for health and readiness (``degraded'' without keys), for serving the
+interface and assets, for a real voice preview synthesised inside the container
+(356\,KB in 0.64\,s), for the WebSocket handshake, for the \code{healthy} status,
+for the non-root user, for data surviving a restart, for the absence of secret
+files in the image, and for \code{docker compose up}. The unmodified Dockerfile
+was built and smoke-tested by CI on GitHub's runners. Developing the CI also
+uncovered a flaky test. Its root cause was a race on client disconnect that could
+skip cleaning up the running turn. The server now always cancels and waits for the
+running turn. Under CPU load, failures dropped from 6/25 runs to 0/25.
+
+% =========================================================================
+% 17. Testing and experiments
+% =========================================================================
+\section{Testing and Experiments}
+
+\begin{table}[ht]
+\centering\small
+\caption{Test and experiment inventory. Simulated tests use fakes and mocks; real
+experiments call the external services.}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+Kind & What & Where \\
+\midrule
+Simulated & 214 backend unit/integration tests: agent graph, tools, confirmation, memory, WebSocket, chunker, silence trimmer, lexicon, redaction, config & \code{backend/tests} (CI) \\
+Simulated & 3 frontend unit tests & \code{frontend} (CI) \\
+Real & Live provider tests (Groq, Gmail, Telegram), excluded by default & \code{pytest -m live} \\
+Real & Intent, agent and STT evaluation & \code{evaluation/run\_eval.py} \\
+Real & End-to-end latency over the real WebSocket & \code{scripts/benchmark\_latency.py} \\
+Real & Browser end-to-end with a fake microphone (headless Chromium) & \code{frontend/e2e/voice-e2e.cjs} \\
+Real & Pronunciation listening comparisons & Section~\ref{sec:tts} \\
+Prepared & Human recordings (\code{/recorder.html}) and MOS ratings & \code{scripts/make\_mos\_clips.py} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Several defects were found only by experiments with real services or a real
+browser, and each now has a regression test:
+\begin{itemize}
+  \item the interface's static mount swallowed every WebSocket connection;
+  \item a React effect crashed the app in current Chromium;
+  \item a send-after-close error occurred on disconnect;
+  \item replies claimed a cancellation or escalation that had not happened;
+  \item replies were empty after a tool call;
+  \item order numbers were spoken with the hyphen as ``\ar{شرطة}'';
+  \item the yes/no parser read ``\ar{أيوه ألغيه}'' as \emph{no}.
+\end{itemize}
+
+% =========================================================================
+% 18. Performance evaluation
+% =========================================================================
+\section{Performance Evaluation}
+\label{sec:eval}
+
+All results below were measured from the development container (a cloud
+environment behind an HTTPS proxy). Sources: \code{docs/evaluation.md} and
+\code{docs/benchmarks.md}.
+
+\subsection{Speech recognition}
+
+\begin{table}[ht]
+\centering\small
+\caption{Corpus WER on 60 synthetic clips (30 sentences $\times$ 2 Egyptian voices),
+normalised Arabic. Right: the same without the 10 clips containing an order number.}
+\label{tab:wer}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{all clips} & & \multicolumn{3}{c}{without order numbers} \\
+\cmidrule{2-4}\cmidrule{6-8}
+model & Egyptian & MSA & all & & Egyptian & MSA & all \\
+\midrule
+whisper-large-v3-turbo & 0.308 & 0.203 & 0.263 & & \textbf{0.225} & 0.045 & \textbf{0.156} \\
+whisper-large-v3 & \textbf{0.288} & \textbf{0.196} & \textbf{0.249} & & 0.253 & \textbf{0.027} & 0.167 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Egyptian speech is about 5--9 times harder than MSA for both models
+(Table~\ref{tab:wer}). Typical errors are on colloquial forms: ``\ar{بياخد قد
+إيه}'' (``how long does it take'') became ``\ar{بيخقد} A'', and ``\ar{اتشحن}''
+(``was shipped'') became ``\ar{التشحن}''. Median transcription latency was 235\,ms
+(turbo) and 248\,ms (large-v3).
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact order numbers (\code{NV-xxxxx}) in 10 transcripts, before and after
+spoken-number recovery, re-measured offline on the same real Whisper outputs.}
+\label{tab:orderid}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+model & before & after \\
+\midrule
+whisper-large-v3-turbo & 0/10 & 9/10 \\
+whisper-large-v3 & 3/10 & \textbf{10/10} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Decision:} \code{whisper-large-v3} is the default. It is equal within
+noise on everyday Egyptian, better on MSA, and better on order numbers, which the
+tools depend on.
+
+\subsection{Intent classification and agent quality}
+
+The rule-based intent classifier labelled 28/30 test sentences correctly
+(Egyptian 17/18, MSA 11/12). The rules were not tuned on this set.
+Table~\ref{tab:agent} shows three runs of the real agent on the test set, with
+fixes made between runs.
+
+\begin{table}[ht]
+\centering\small
+\caption{Agent evaluation through the full LangGraph workflow (real LLM, typed input,
+one run per item).}
+\label{tab:agent}
+\begin{tabularx}{\linewidth}{@{}lYccccl@{}}
+\toprule
+run & change before the run & single-turn & facts & right tool & multi-turn & models answering \\
+\midrule
+A & — & 27/30 & 23/25 & 5/6 & 4/5 & not recorded \\
+B & empty-reply fallback, summary rule, checker fix & 27/30 & 25/25 & 4/6 & 2/5 & not recorded \\
+C & escalation guard, prompt rules, model tracking, checker fix & \textbf{28/30} & 24/25 & \textbf{6/6} & 3/5 & gpt-oss-120b 31, Qwen 7, gpt-oss-20b 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Across all runs there were no errors, no invented numbers, and no invented price
+for an out-of-knowledge question (a phone the store does not list). Run~C was
+meant to measure Qwen, but Qwen answered only 7 of the calls because its daily
+token budget had been used up by development runs. The fallback answered the
+rest. Remaining failures were asking for an order number instead of answering a
+policy question, calling \code{propose\_email} before knowing the address (the
+tool rejected it), and one multi-turn reply that asked for an address instead of
+answering. LLM time to first token in run~C had a median of 713\,ms and a p90 of
+1{,}144\,ms, including tool round trips.
+
+\subsection{End-to-end latency}
+
+\begin{table}[ht]
+\centering\small
+\caption{End-to-end voice latency over the real WebSocket: upload finished $\to$
+first reply-audio byte, 3 synthetic clips $\times$ 3 runs per row. ``+VAD'' adds
+the browser's 0.5\,s end-of-speech window.}
+\label{tab:e2e}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+configuration & voice & p50 & turns $<$ 3\,s & p50 +VAD & turns $<$ 3\,s +VAD \\
+\midrule
+A: hedge to same voice at 0.8\,s & female & 2.62\,s & 5/6 & 3.12\,s & 3/6 \\
+A: hedge to same voice at 0.8\,s & male & 13.8\,s & 0/6 & 14.3\,s & 0/6 \\
+B: backup voice at 0.8\,s & female & 2.63\,s & 8/9 & 3.13\,s & 4/9 \\
+B: backup voice at 0.8\,s & male & 3.26\,s & 4/9 & 3.76\,s & 3/9 \\
+C: backup voice at 0.5\,s & female & 2.35\,s & 7/9 & 2.85\,s & 5/9 \\
+C: backup voice at 0.5\,s & male & 1.80\,s & 5/9 & 2.30\,s & 5/9 \\
+Phase 6 (after all fixes) & female & \textbf{2.02\,s} & 8/9 & \textbf{2.52\,s} & — \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Phase~6 row has a p90 of 3.21\,s. Its answering model was \code{gpt-oss-120b},
+because Qwen's daily budget was exhausted, so the improvement cannot be credited
+to any single change.
+
+\paragraph{Per-stage breakdown.} Speech synthesis is the largest and most
+variable stage: 0.39--1.79\,s to first audio after Phase~6, and up to 3.1\,s in
+slow turns before it. STT took 0.2--0.9\,s and LLM first token 0.26--1.7\,s.
+
+\paragraph{Real browser.} With headless Chromium, a fake microphone, the real VAD
+and the real services, the interface measured 2.40\,s and 2.27\,s from the end of
+speech to the first sound, \emph{including} the VAD window (two runs; this
+verifies the path, it is not a statistic).
+
+\begin{table}[ht]
+\centering\small
+\caption{Silence between spoken sentences on the same real three-sentence reply.}
+\label{tab:pauses}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+& pieces & total length & silent gaps $\geq$ 100\,ms \\
+\midrule
+before & 6 & 21.2\,s & 210, 1162, 1197, 1175, 1152, 1100, 944\,ms \\
+after & 4 & 16.1\,s & 180, 367, 330, 334, 330, 300\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+% 19. Challenges and solutions
+% =========================================================================
+\section{Challenges and Solutions}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}@{}}
+\toprule
+Challenge & Solution (and evidence) \\
+\midrule
+\endhead
+No paid API budget & Groq free tier for STT and LLM, free Microsoft voices through \code{edge-tts}; providers behind interfaces so paid services (Claude, Azure Speech) can be switched on. \\
+Free-tier rate limits (8k tokens/min, 200k/day per model) & Shorter prompt, reply cap lowered from 400 to 300 tokens, automatic fallback to the next model on HTTP 429 and on empty replies; capacity documented (about 95 default-model calls/day). \\
+TTS slow periods (up to 16\,s) & Hedged request to a same-gender backup voice after 0.5\,s; male p50 13.8\,s $\to$ 1.80\,s (Table~\ref{tab:e2e}). \\
+Order numbers garbled by STT & Spoken-number recovery (3/10 $\to$ 10/10), digit-by-digit speech of order numbers. \\
+False action claims by the fallback model & Cancellation became a confirmation-gated tool; the validator files claimed escalations automatically. \\
+Formal Arabic in replies & Measured: 0/6 Qwen replies vs.\ 4/12 \code{gpt-oss-120b} replies contained typical MSA words, so the cause is mainly the fallback model. A prompt rule listing Egyptian replacements was tested (A/B, $n=10$) with no measurable effect; it is kept but unproven. \\
+Formal pronunciation by the voice & Listener-confirmed Egyptian respelling lexicon applied only to the spoken text. \\
+Choppy pauses & Silence trimming and natural pauses; gaps 1.1--1.2\,s $\to$ 0.30--0.37\,s (Table~\ref{tab:pauses}). \\
+Python 3.14 build failure in Codespaces & Upgraded Pydantic to a version with prebuilt wheels; verified on Python 3.12, 3.13 and 3.14. \\
+Restricted container network & SMTP port blocked $\to$ Gmail API over HTTPS; Docker build checked locally through a mirror, then built unmodified in CI. \\
+\bottomrule
+\end{longtable}
+
+% =========================================================================
+% 20. Results and discussion
+% =========================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+\paragraph{Requirements.} All functional and API requirements in
+\code{docs/requirements.md} are implemented, with the evidence listed per row.
+The open items are the live email and Telegram sends, which need the team's
+credentials, and the human evaluation.
+
+\paragraph{Latency.} The median voice turn meets the 3-second target even with
+the 0.5\,s end-of-speech window (2.52\,s in Phase~6), but the target is not met
+for every turn. The measured bottleneck is the free speech-synthesis endpoint,
+whose delay varies over time. The largest expected gain is the official Azure
+Speech service with the same voices, which is implemented but needs an account.
+Shortening the end-of-speech window from 500\,ms to 300--350\,ms could save
+another 0.15--0.2\,s if it does not cut speakers off. That must be checked on
+human recordings.
+
+\paragraph{Dialect.} The Egyptian dialect is the main accuracy risk at every
+stage. Recognition errors are concentrated on colloquial verbs. The fallback model
+drifts to formal Arabic, and the voice reads unvowelled text formally. The
+agent copes with many recognition errors from context; in the browser test it
+still answered the garbled shipping question correctly. The order-number
+recovery shows that a narrow, measured fix can remove a whole class of errors.
+
+\paragraph{Grounding and safety.} No evaluation reply invented a price or a
+number. Earlier live tests did catch the model claiming actions it had not
+performed (``\ar{تم إلغاء طلبك}'', ``your order has been cancelled''). Such
+claims are now prevented: cancellation is a confirmation-gated tool whose outcome
+the system announces, and the validator turns claimed escalations into real
+ones.
+
+\paragraph{Cost.} The whole system runs on free services. The cost is
+capacity: the default model's daily budget is the practical limit on how many
+good-quality Egyptian replies the agent can give each day.
+
+% =========================================================================
+% 21. Limitations and future improvements
+% =========================================================================
+\section{Limitations and Future Improvements}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Synthetic evaluation audio.} All WER and latency results use
+        synthetic speech, which is cleaner than real callers, so the numbers are
+        optimistic. The recorder page and protocol for at least 4 human speakers
+        (at least 120 utterances) are ready (\code{docs/evaluation.md} §6).
+  \item \textbf{No listening test with several raters.} The MOS clip generator and
+        rating sheet are ready (at least 5 raters planned). The pronunciation
+        lexicon so far rests on one listener's judgement. It also applies to MSA
+        replies, which have not been listened to.
+  \item \textbf{Small samples.} Latency rows have 6--9 turns and agent runs one
+        pass per item, so tails and small differences are noisy.
+  \item \textbf{Author bias.} The test sentences, intent rules and prompt share
+        one author.
+  \item \textbf{Live integrations.} Real email and Telegram sends await
+        credentials.
+  \item \textbf{Free services.} The \code{edge-tts} endpoint is unofficial and
+        suitable for a demo only. Daily model budgets limit capacity.
+  \item \textbf{Future work.} Switch to Azure Speech; collect the human
+        recordings and run the MOS test; consider streaming STT to overlap
+        recognition with speech; grow the pronunciation lexicon, including numbers
+        read in Egyptian; and run Qwen-only quality runs on a fresh daily budget.
+\end{itemize}
+
+% =========================================================================
+% 22. Conclusion
+% =========================================================================
+\section{Conclusion}
+
+Neurova AI shows that a usable Egyptian Arabic voice agent can be built entirely
+on free services. It listens in the browser, understands Egyptian and MSA,
+answers from company knowledge in a native Egyptian male or female voice,
+remembers the conversation, and acts only with the caller's confirmation. The
+median turn meets the 3-second target, and every number behind that claim was
+measured and is reproducible from the repository's scripts. The main remaining
+work is evidence, not features: human recordings, a multi-rater listening test,
+and live sends once credentials are available.
+
+% =========================================================================
+% 23. References
+% =========================================================================
+\begin{thebibliography}{99}
+\bibitem{whisper} A.~Radford, J.~W.~Kim, T.~Xu, G.~Brockman, C.~McLeavey and
+  I.~Sutskever, ``Robust Speech Recognition via Large-Scale Weak Supervision,''
+  in \emph{Proc.\ ICML}, 2023. arXiv:2212.04356.
+\bibitem{jurafsky} D.~Jurafsky and J.~H.~Martin, \emph{Speech and Language
+  Processing}, 3rd ed.\ draft. \url{https://web.stanford.edu/~jurafsky/slp3/}
+\bibitem{habash} N.~Y.~Habash, \emph{Introduction to Arabic Natural Language
+  Processing}. Morgan \& Claypool, 2010.
+\bibitem{tailatscale} J.~Dean and L.~A.~Barroso, ``The Tail at Scale,''
+  \emph{Communications of the ACM}, vol.~56, no.~2, pp.~74--80, 2013.
+\bibitem{silero} Silero Team, ``Silero VAD,''
+  \url{https://github.com/snakers4/silero-vad}
+\bibitem{vadweb} ricky0123, ``vad: Voice activity detection for the browser'' (\code{@ricky0123/vad-web}),
+  \url{https://github.com/ricky0123/vad}
+\bibitem{onnxruntime} Microsoft, ``ONNX Runtime,'' \url{https://onnxruntime.ai/}
+\bibitem{langgraph} LangChain, ``LangGraph documentation,''
+  \url{https://langchain-ai.github.io/langgraph/}
+\bibitem{groqdocs} Groq, ``GroqCloud documentation: models, speech-to-text and
+  rate limits,'' \url{https://console.groq.com/docs}
+\bibitem{azurelang} Microsoft, ``Language and voice support for the Speech
+  service,'' \url{https://learn.microsoft.com/azure/ai-services/speech-service/language-support}
+\bibitem{edgetts} rany2, ``edge-tts,'' \url{https://github.com/rany2/edge-tts}
+\bibitem{fastapi} S.~Ram\'irez, ``FastAPI,'' \url{https://fastapi.tiangolo.com/}
+\bibitem{pydantic} Pydantic, ``Pydantic documentation,'' \url{https://docs.pydantic.dev/}
+\bibitem{gmail} Google, ``Gmail API,'' \url{https://developers.google.com/gmail/api}
+\bibitem{telegram} Telegram, ``Telegram Bot API,'' \url{https://core.telegram.org/bots/api}
+\bibitem{docker} Docker, ``Docker documentation,'' \url{https://docs.docker.com/}
+\end{thebibliography}
+
+\end{document}

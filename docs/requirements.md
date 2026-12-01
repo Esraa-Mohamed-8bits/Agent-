@@ -1,10 +1,8 @@
 # Neurova AI — Requirements Analysis & Checklist
 
-> **Source of truth.** The project specification PDF was **not available** in the
-> working environment when this analysis was written. This checklist is derived
-> from the *Master Prompt* (sections 1–18). Once the PDF is provided, every row
-> below must be re-verified against it and any delta added under
-> "Spec deltas" at the bottom.
+> **Source of truth.** Derived from the *Master Prompt* (sections 1–18) and
+> re-verified against the course specification PDF (deltas in §5). Final
+> verification pass: Phase 8, 2026-12-01; every status below names its evidence.
 
 Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a test or measurement · ⚠️ blocked (reason given)
 
@@ -68,25 +66,25 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done & verified by a t
 
 | ID | Requirement | Target / measure | Status |
 |----|-------------|------------------|--------|
-| N-01 | End-of-speech → first audio of reply | **< 3.0 s** p50 under normal conditions; p90 reported too | 🟨 measured, **not yet met for every case**: see docs/benchmarks.md (server-side p50 female 2.6 s, male 3.3 s, before VAD hangover) |
+| N-01 | End-of-speech → first audio of reply | **< 3.0 s** p50 under normal conditions; p90 reported too | 🟨 p50 **met** (Phase 6: 2.02 s, 2.52 s incl. VAD; real browser 2.27–2.40 s), p90 3.21 s: **not met for every turn**; bottleneck = free TTS (docs/evaluation.md §5b) |
 | N-02 | Per-stage latency instrumentation | STT, LLM first token, LLM full, TTS first audio, E2E | ✅ tracker implemented (Phase 1) |
-| N-03 | Streaming LLM and TTS; async I/O; connection reuse | Code review + traces | ⬜ |
+| N-03 | Streaming LLM and TTS; async I/O; connection reuse | Code review + traces | ✅ (streamed LLM → clause chunker → streamed TTS; 120 s keep-alive measured, docs/evaluation.md §5) |
 | N-04 | Secrets only via env vars; `.env.example`; no secrets in git | `.gitignore`, secret scan | ✅ (Phase 1) |
 | N-05 | Rate limiting | 429 on abuse | ✅ (per-client turn limit; outbound limit in Phase 3) |
 | N-06 | Logs never contain raw credentials, emails or phone numbers | Redaction unit tests | ✅ (Phase 1) |
 | N-07 | Graceful handling of external service failures (STT/LLM/TTS/email/Telegram) | Fault-injection tests | 🟨 (LLM/STT/action failures → spoken Arabic apology; tested) |
 | N-08 | Docker + Docker Compose deployment | `docker compose up` smoke test | ✅ (Phase 7; docs/deployment.md §7; CI builds and smoke-tests the image) |
-| N-09 | Automated tests; simulated vs real integration tests clearly separated | `pytest -m "not live"` vs `pytest -m live` | 🟨 |
-| N-10 | App runnable at every phase | CI smoke test | ✅ (Phase 1) |
+| N-09 | Automated tests; simulated vs real integration tests clearly separated | `pytest -m "not live"` vs `pytest -m live` | ✅ (214 simulated tests in CI; live tests for Groq STT, Claude, Gmail/SMTP and Telegram, skipped without credentials) |
+| N-10 | App runnable at every phase | CI smoke test | ✅ (CI builds and smoke-tests the Docker image on every push) |
 
 ## 4. Deliverables
 
 | ID | Deliverable | Status |
 |----|-------------|--------|
-| D-01 | GitHub repo, professional README (all sections in §15) | 🟨 |
-| D-02 | `docs/architecture.md`, `docs/setup.md`, `docs/API.md` | 🟨 |
-| D-03 | LaTeX report `reports/main.tex` with all 23 sections in §13 | ⬜ |
-| D-04 | Demo video script (2–7 min) with recording sequence | ⬜ |
+| D-01 | GitHub repo, professional README (all sections in §15) | ✅ all §15 sections present; team names and video link to be filled in by the team |
+| D-02 | `docs/architecture.md`, `docs/setup.md`, `docs/API.md` | ✅ (+ deployment, evaluation, benchmarks, demo script) |
+| D-03 | LaTeX report `reports/main.tex` with all 23 sections in §13 | ✅ 23 sections, TikZ diagrams, measured results only; builds with XeLaTeX (`reports/main.pdf`); title-page names to be filled in |
+| D-04 | Demo video script (2–7 min) with recording sequence | ✅ script (`docs/demo_script.md`, ~5 min, all 9 §14 items); 🟨 recording by a team member pending |
 | D-05 | Evaluation results: WER, relevance, latency, TTS quality, tool success rate, context retention — **real measurements only** | 🟨 (all measured on synthetic audio / typed text; human recordings + MOS pending, tooling ready) |
 
 ## 5. Spec deltas
@@ -97,3 +95,15 @@ Reviewed against the course specification PDF (8 pages). No conflicts with this 
 * Deliverable D-01: the repository must contain **all project files, source code and relevant resources**.
 * Latency target restated as a *critical requirement*: actual latency must be measured and reported.
 * CrewAI is listed as an allowed (not required) tool; the design uses LangGraph (see architecture.md §2).
+
+## 6. Final verification summary (Phase 8)
+
+Open items, each needing something only the team can provide:
+
+1. **Real email and Telegram sends** (F-20, F-23): configure credentials, then
+   `LIVE_EMAIL_TO=… pytest -m live -k email` and `pytest -m live -k telegram`.
+2. **Human evaluation** (F-04, D-05): recordings via `/recorder.html` (≥ 4 speakers)
+   and MOS ratings (≥ 5 raters); protocol in docs/evaluation.md §6.
+3. **Latency for every turn** (N-01): the median meets the target; the tail needs
+   the official Azure voices (implemented, needs an account).
+4. **Recording the demo video** (D-04) and filling in team names (README, report title page).
