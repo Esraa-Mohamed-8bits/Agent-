@@ -207,3 +207,8 @@ applies only to the text sent to the voice engine; the chat shows normal spellin
 Entries are added only after a listener confirms them. A second comparison
 (version 3 / finer Egyptian vowels without case endings / the same 8% slower) chose
 **finer vowels at normal speed for both voices**, which is now the lexicon spelling.
+A third comparison played four everyday reply sentences (payment, shipping, follow-up,
+free-shipping threshold) as written and respelled; the listener judged the
+**respelling better in all four**, so every word in them was added (batch 2,
+including the linked phrase «تلات آلاف» → «تَلَاتْ تُلَافْ»). Whole words only: longer
+words such as «عندك» or «الشحنة» are not changed.

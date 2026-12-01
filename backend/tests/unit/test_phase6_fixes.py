@@ -33,7 +33,7 @@ def test_merged_prefix_recovered_and_plain_numbers_untouched():
 
 
 def test_order_ids_are_spoken_digit_by_digit():
-    assert speakable("طلبك NV-10234 اتشحن") == "طلبك إن في، 1 0 2 3 4، اتشحن"
+    assert speakable("طلبك NV-10234 اتشحن") == "طَلَبَكْ إن في، 1 0 2 3 4، اِتْشَحَنْ"
 
 
 def test_invisible_characters_removed_before_speech():
