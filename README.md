@@ -44,7 +44,7 @@ Full design, technology comparison and latency plan: [`docs/architecture.md`](do
 
 ## Quick start
 
-Requirements: Python 3.12+, Node 20+, `ffmpeg`, and a free Groq API key.
+Requirements: Python 3.12–3.14 (tested on 3.12, 3.13 and 3.14), Node 22+, `ffmpeg`, and a free Groq API key.
 
 ```bash
 cp .env.example .env                       # set GROQ_API_KEY
