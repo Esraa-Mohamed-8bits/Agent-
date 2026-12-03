@@ -237,3 +237,10 @@ now apply the lexicon, and previews are revalidated (ETag). Regression tests che
 the exact text that reaches the voice engine on all three paths.
 The app name «سيرا» was read with tanween («سيرًا»). Four spellings were compared in
 both voices; «سِيرَا» was judged best and is now in the lexicon (97 entries).
+
+**General rules tested and rejected (2026-12-03).** The lexicon covers about 31% of
+the words in 110 real saved replies (1,830 words). To cover the rest, three
+general rules were tested by ear on three real replies: a final sukun on every
+word, Egyptian number words («خمسة وسبعين»، «تلات تلاف»), and ق → ء. The listener
+judged the **current output (lexicon only) best** in all three sentences, so none
+of the rules was adopted. Coverage grows only through listener-confirmed words.
