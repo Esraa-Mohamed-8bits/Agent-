@@ -42,7 +42,7 @@ def test_batch2_sentences_match_the_confirmed_audio():
 
 def test_phrase_entry_wins_and_single_word_alone_is_untouched():
     assert apply_lexicon("آلاف الطلبات") == "آلاف الطلبات"
-    assert apply_lexicon("تلات أيام") == "تَلَاتْ أيام"
+    assert apply_lexicon("تلات أيام") == "تَلَاتْ أَيَّامْ"  # both words now in the lexicon
 
 
 def test_longer_words_containing_an_entry_are_untouched():
@@ -104,3 +104,27 @@ def test_app_name_is_spoken_without_tanween():
     assert apply_lexicon("أهلًا بيك في سيرا للإلكترونيات! أنا سيرا،") == (
         "أهلًا بيك في سِيرَا للإلكترونيات! أنا سِيرَا،"
     )
+
+
+def test_batch5_sentences_match_the_confirmed_audio():
+    cases = {
+        "تمام، عشان أجهزلك الإيميل محتاجة رقم طلبك وإيميلك.": (
+            "تَمَامْ، عَشَانْ أَجَهِّزْلَكْ الإِيمِيلْ مِحْتَاجَةْ رَأَمْ طَلَبَكْ وِإِيمِيلَكْ."
+        ),
+        "الضمان على اللابتوب سنة كاملة من تاريخ الشراء.": (
+            "الضَّمَانْ عَلَى اللَّابْتُوبْ سَنَةْ كَامْلَةْ مِنْ تَارِيخْ الشِّرَا."
+        ),
+        "خدمة العملاء متاحة يوميًا من 9 الصبح لحد 11 بالليل.": (
+            "خِدْمِتْ الْعُمَلَا مُتَاحَةْ يوميًا مِنْ 9 الصُّبْحْ لِحَدْ 11 بِاللِّيلْ."
+        ),
+        "لو محتاج أي مساعدة تانية قولي.": "لَوْ مِحْتَاجْ أَيْ مُسَاعْدَةْ تَانْيَةْ أُولِّي.",
+        "لو دافع كاش عند الاستلام، بيرجع تحويل بنكي أو محفظة إلكترونية خلال 7 أيام.": (
+            "لَوْ دَافِعْ كَاشْ عَنْدْ الاِسْتِلَامْ، بِيِرْجَعْ تَحْوِيلْ بَنْكِي أو مَحْفَظَةْ إِلِكْتْرُونِيَّةْ خِلَالْ 7 أَيَّامْ."
+        ),
+    }
+    for written, spoken in cases.items():
+        assert apply_lexicon(written) == spoken
+
+
+def test_khedma_alone_is_not_respelled():
+    assert apply_lexicon("خدمة التوصيل") == "خدمة التوصيل"

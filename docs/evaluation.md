@@ -244,3 +244,10 @@ general rules were tested by ear on three real replies: a final sukun on every
 word, Egyptian number words («خمسة وسبعين»، «تلات تلاف»), and ق → ء. The listener
 judged the **current output (lexicon only) best** in all three sentences, so none
 of the rules was adopted. Coverage grows only through listener-confirmed words.
+
+**Batch 5 (2026-12-03): the most frequent uncovered words.** Five real replies
+containing the most frequent words the lexicon missed (تمام، عشان، الضمان، محتاج،
+مساعدة، تاريخ الشراء، خدمة العملاء، تحويل، أيام …) were compared by ear; the
+respelling was judged better in all five. The lexicon now has 132 entries.
+Coverage on the same 110 real replies (1,830 words, same counting method): **31% →
+40%** of words.
