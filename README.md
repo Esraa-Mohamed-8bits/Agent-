@@ -162,5 +162,8 @@ Video link: *to be added after recording.*
 
 ## License
 
-MIT; see [`LICENSE`](LICENSE). Sira Electronics is a fictional company; its
-policies and orders are invented test data.
+Copyright © 2026 Esraa Mohamed. **All rights reserved.** This is proprietary
+software: no permission is granted to use, copy, modify or distribute it without
+the copyright holder's written permission (see [`LICENSE`](LICENSE)). Third-party
+libraries and services keep their own licenses. Sira Electronics is a fictional
+company; its policies and orders are invented test data.
